@@ -270,3 +270,9 @@ signale dans `issues`, et `trigger()` ne renvoie aucune opération et signale un
 Placez l’initialisation qui doit s’exécuter à chaque début de modification dans un gestionnaire de
 `new-record` ou `edit-record`, pas dans `load-record`. Les helpers que votre application passe au
 moteur peuvent avoir leurs propres effets de bord, que form0 ne peut pas annuler.
+
+## MESSAGEBOX
+
+L’application affiche la question. Le rappel s’exécute une fois avec les valeurs actuelles lorsqu’une réponse valide arrive. Les rappels s’exécutent dans de nouveaux contextes gérés et ne capturent pas les variables locales externes. Placez dans `context` les valeurs qui doivent survivre au gestionnaire initial. Les applications présentent des opérations sérialisables puis appellent `engine.resolveUIRequest(requestId, response)`. Le résultat détaillé est identique à celui de `triggerDetailed()`. Appliquez ses opérations dans le flux géré actif ; ne placez pas la réponse derrière le traitement qui l’attend. `engine.cancelUIRequests()` invalide les questions en attente. Les deux méthodes de déclenchement restent synchrones.
+
+[MESSAGEBOX](/core/builtins/events/messagebox)

@@ -41,6 +41,7 @@ const eventDocs = [
   ["on", "ON"],
   ["off", "OFF"],
   ["alert", "ALERT"],
+  ["messagebox", "MESSAGEBOX"],
   ["setvalue", "SETVALUE"],
   ["invalid", "INVALID"],
 ].map(([slug, label]) => doc(`core/builtins/events/${slug}`, label))

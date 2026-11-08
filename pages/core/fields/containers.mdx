@@ -97,18 +97,7 @@ preferred, while `data_name` references are accepted for authored schemas.
 
 ## BuildingPlanSection
 
-When a shared corner changes, adjoining unedited walls keep their lines. Their lengths may adjust
-at the junction. Pinning additionally protects the selected portion's endpoints.
-
-Rooms start as rectangles. Drag a corner to reshape its two adjoining wall portions, including
-diagonal walls and corners in split or jogged rooms. Wall-body drags always stay parallel to the
-wall's starting angle. Diagonal boundary wall drags follow the initial horizontal or vertical
-direction; adjoining walls keep their directions and adjust their lengths at the new intersections.
-Corner travel also follows horizontal/vertical guidance. Hold Alt for free two-axis movement,
-or use **Free drag** on Native. Split internal partitions retain their perpendicular-movement rule.
-**Pin / unpin** then a wall protects its position during the current editing session. Pins are
-editor controls, not saved answers. Shared changes preview together and use the ordinary child/floor
-Save, Cancel and Undo/Redo. Contact snapping recognizes the physical wall band at different zoom levels.
+BuildingPlan version 2 keeps the canvas and ordinary nested Add/Edit/Save/Cancel editors. Each physical wall owns one straight span, including diagonals. A direction change, intentional Split or change of adjacent rooms creates a separate owner even when values match. A 6 m wall partly shared over its middle 2 m becomes three physical pieces of 2 m each.
 
 ```json
 {
@@ -126,210 +115,36 @@ Save, Cancel and Undo/Redo. Contact snapping recognizes the physical wall band a
 }
 ```
 
-Additional attributes:
+Each wall owns two canonical sides. Room-facing rows reference a side. Room coverage on both sides means interior, including a partition within one room; one covered side and one uncovered side means exterior in the current plan. Point contact does not create shared coverage. Outside answers retain their side identity when a room is attached.
 
-- `building_plan`: Compiler-generated topology and binding metadata; author questions through `node_overrides`.
-- `node_overrides`: Overrides for generated nodes.
-- `elements`: Generated nested RepeatableSections and their question definitions.
+The wall editor also provides the other side when it is uncovered or faces the same room, with an Exterior or Opposite face badge. A partition inside one room therefore has two independently editable surfaces. Surface applicability still uses each canonical side’s own room context.
 
-The example above is the hand-authored schema. Expansion adds `elements` and
-`building_plan`; omit both when authoring this field. `elements` contains the actual generated
-RepeatableSection hierarchy. `building_plan` describes its blueprint, generated keys, and bindings.
-Neither attribute stores a respondent's drawn rooms or walls. Add custom questions through
-`node_overrides`, rather than editing the generated `elements` tree.
+Author custom definitions and references through `node_overrides`. The compiler attaches the predefined nodes and a protected inline System fields section. Generated `elements` and `building_plan` metadata do not belong in the authored schema. System names and dimensions are mandatory; coordinates, identities and references remain internal. Construction types and material vocabularies are ordinary editable custom fields.
 
-The earlier example's `building_plan: { nodes: [], edges: [] }` and `elements: []` were redundant
-placeholders that the expander replaced. They were not an instance-geometry format.
+Custom fields, inline Sections and ordinary RepeatableSections may be added inside predefined nodes, outside the protected section. Objects remain available. There is no predefined Observations collection or privileged observation scope; an inspection repeatable behaves like any other authored collection.
 
-Geometry is saved in ordinary child records. In serialized output, each record's answers are under
-`form_values`; floor, room, and wall collections contain child records with their own `form_values`.
-The relevant generated fields are:
+Configure a custom field with `building_plan`: `property` identifies its semantic property; `scope` selects `physical_wall` or `wall_face`; `inherit_to` selects one predefined descendant type. `applies_to` supports `exposure`, `surface` and scoped source conditions. `on_split` is `copy` or `confirm`, defaulting to confirmation for explicit wall-bound custom answers and collections.
 
-| Owner                         | Field before generated suffixes | Stored content                                                         |
-| ----------------------------- | ------------------------------- | ---------------------------------------------------------------------- |
-| Room                          | `room_vertices`                 | Versioned JSON text with metric polygon vertices and stable vertex IDs |
-| Floor-owned physical wall     | `wall_geometry`                 | Versioned JSON text with metric construction segments                  |
-| Room-facing wall row          | `wall_face_model`               | Versioned JSON text with physical-wall references and bound portions   |
-| Floor, room, wall, or opening | Generated `*_model` fields      | Stable identities and relationship/default/override metadata           |
+Compatible providers feed one destination control. Resolution follows destination override, nearest applicable explicit ancestor provider, farther provider, then schema fallback. Inheritance stays live until overridden; Reset restores it. Explicit empty/unknown values preserve intent. Shared-room defaults must agree or receive one common physical resolution. Visibility changes presentation; applicability controls routing. Inline Sections retain their node context; repeated row collections do not inherit or supply ambiguous outbound providers.
 
-Actual output keys depend on expansion and the selected key mode. Opening dimensions and offsets
-are ordinary numeric answers on wall-owned opening records. The record adapter reconstructs a
-structured semantic snapshot from these fields; no separate schema-level geometry object is needed.
+Physical edits from a room address its complete physical piece. Surface edits address the canonical side; outside defaults and calculations use that side’s own context. A split retains the original owner at its reference end, records lineage and rebases openings without changing their identity, world position or dimensions. A division through an opening requires recovery. Rejoin requires collinearity, matching adjacency and compatible override intent and surface answers. Deliberate cuts survive automatic cleanup.
 
-<Callout type="info" title="Experimental BuildingPlan contract">
-  This contract is being developed across matching core, CLI, React, and Native builds. Existing
-  development-format records are not migrated automatically. No IFC or RDF exporter is included.
-</Callout>
+Automatic wall labels identify physical owners consistently in the canvas and system field, including both room views of a shared wall. Retained owners keep their labels; new split or jog pieces receive unused suffixes such as `W4.1`. Other walls are not renumbered. Explicit user labels remain editable and are preserved.
 
-The canvas remains a view of ordinary repeatable records. Selecting an element opens its existing
-row editor; Add, Edit, Save, Cancel, and Remove retain their usual roles. A child Save accepts into
-its parent draft. Floor Save accepts into the form; record persistence still belongs to the host.
-Cancelling a room or wall also reverses the shared geometry changes initiated in that editor.
+At an automatic adjacency junction, an exterior-piece jog can fit its return to the existing neighbouring wall band, keeping that room’s outline fixed and creating shared coverage where appropriate. Wall thickness is accounted for; overlap, pin, opening and answer checks still apply. Canvas operations present required managed questions before accepting geometry. Cancelling a question leaves the accepted geometry unchanged. Alt bypasses snapping while retaining validation and required questions.
 
-Floors own physical walls and observations. Rooms own facing portions that reference those walls;
-physical walls own their doors and windows. Columns, beams, and generic objects remain room-owned.
-Two staggered rooms can share only 2 m of an 8 m continuous wall without creating another physical
-wall. Physical subjects, vertices, segments, and facing portions have stable IDs separate from
-repeatable row IDs and schema keys. Stored geometry uses metric coordinates.
+Text and numeric controls keep normal change and blur events, with no new Done/Enter action. Internal decisions run after a changed, valid completed edit; unchanged or invalid blur opens no question. Discrete choices complete on selection. Save finishes the focused edit and resolves pending decisions. Cancel closes the draft without forcing a new blur question.
 
-The editing hierarchy remains floor → room → column/beam/object/wall → door/window.
-The floor's canonical physical-wall and observation collections are internal storage, not separate
-editors or navigation entries. Shared physical questions are shown in the ordinary room wall row.
-An Observations child editor appears there only when observation questions are explicitly configured;
-it is absent from the default workflow.
+Internal decisions use the managed question service directly and cannot be changed through authored event code or helper overrides. `editingPolicy.inheritedChangePolicy` is `ask` by default on every host. CLI Settings alone exposes `ask` or `apply`. A topology operation asks once when inherited physical values change: use new defaults, preserve previous values through overrides, or cancel. Source-only changes do not ask. Automatic mode preserves explicit overrides and geometry/opening checks. Changing the preference alone changes no data or history.
 
-Custom wall questions belong to the room side by default. Use `node_overrides.walls.field_bindings`
-to opt a custom question into another scope:
+`editingPolicy.thicknessAnchor` retains `room_face` and `midline`. Snapping, edge auto-pan, pins and corner/parallel-wall gestures retain their existing controls. Preview, questions, remapping and accepted geometry form one reversible transaction. Nested cancellation and stale-editor guards apply throughout.
 
-```js
-field_bindings: {
-  construction_material: { scope: 'physical_wall', inherit: true },
-  surface_condition: { scope: 'room_face' },
-  measured_moisture: { scope: 'observation' },
-}
-```
+Persistence remains ordinary nested records with version-2 JSON-string model/geometry carriers. `segments` contains exactly one geometric span and owns no physical properties. Canonical wall/side records are saved once; room projections are excluded. Version-1 development schemas and records are rejected clearly, without migration. Costing, quantity builtins, reform integration and export adapters are outside this contract.
 
-These names refer to ordinary question definitions in `walls.extra_elements`; retain their normal
-field attributes. Physical answers are evaluated in the physical subject's context. Room questions
-may read declared physical bindings. A physical calculation cannot take its meaning from one
-room's private answers. Observation questions belong to explicit dated observation entries with
-coverage and evidence; inherited defaults never create measurements or evidence.
+CLI schema editing shows virtual predefined nodes, protected system routing entries and inherited custom-control placement entries. Custom presentation uses `property_overrides`; system routing uses reference-only `system_bindings`. Editing these entries preserves the authored definitions rather than writing expanded controls back to the raw schema.
 
-Suitable properties can opt into live inheritance. Wall thickness and wall height initially support
-it. Resolution is: explicit segment/wall override, then one distinct explicit adjacent-room default, then
-floor fallback, then schema fallback. Equal room defaults agree; differing defaults require one
-shared wall resolution. Height is never inferred from storey height. An explicit empty or unknown
-answer is distinct from inheritance. Source labels show the effective value's origin; resetting an
-override restores live inheritance. Requiredness and value checks apply to the effective value.
+A thickness setback or a junction cap supplied by the incident wall material is derived profile geometry, without another physical wall or a separate set of answers. A genuine jog return remains a physical run even when shorter than the wall thickness. Profile references retain geometry continuity through record reloads and later edits.
 
-Canvas previews do not write accepted form state. Completed gestures commit one operation. Moving
-a room detaches its shared sides and reconciles attachments at the destination. Shared-face edits
-can adjust a neighbour over only the bound extent and create a valid local jog. Opening widths stay
-fixed during ordinary stretches. Invalid geometry or openings leave the last valid layout intact
-and report a conflict. Undo and Redo restore complete operations without replaying row lifecycle
-events. Generic objects remain form-managed.
+Obsolete automatic adjacency boundaries disappear when the remaining coverage and answer intent agree. Deliberate cuts and different physical or surface answers remain. Retained straight automatic boundaries are selectable with Rejoin; incompatible adjacency or answers receive an explanation instead of being silently merged.
 
-The canvas draws physical wall material at its effective thickness, including segment overrides,
-and shows each hosted opening once across that wall band. Room-facing rows remain the selection
-and editing targets. Valid junctions draw without internal duplicate strokes; drawing a junction
-does not merge physical identities or answers. Explicit unknown thickness uses a dashed schematic
-line rather than an invented width. These footprints are derived and are not stored in the record.
-CLI preview prioritizes the room being edited when portions overlap; React and Native restrict
-wall editing to the active room. The first view includes exterior wall material near the floor
-origin; later gestures do not recenter it. By default, a thickness change anchors the active room's face, or
-the stable reference face for floor-wide edits. Changing 0.20 m to 0.30 m keeps that face fixed and
-moves the opposite face by 0.10 m, subject to layout validation. Conflicting explicit room defaults
-still require one common wall resolution.
-
-When a new jog return meets an existing wall, compatible contact shares that physical subject.
-The active room face stays fixed and the opposite face is spaced by the effective thickness,
-avoiding a double-width strip. Its room-facing row may therefore carry the existing wall's label.
-Detaching a room reconciles the stationary wall's saved extents with its remaining faces while
-preserving identity, hosted opening positions and dated observation context. Independently authored
-partitions and host lengths required by retained openings remain intact.
-
-Each straight facing portion has its own ordinary wall row. **Split** creates explicit editable
-portions of a straight wall, preserving its physical identity, hosted openings and original
-observations. Choose a point with magnetic alignment or enter a distance from the marked `0` end.
-The cut stays after straightening and save/reload.
-**Rejoin** removes a chosen cut once its portions are contiguous, collinear and have compatible
-answers. Offset portions or conflicting answers produce an inline explanation; a cut through an
-opening is refused. Each command is one reversible operation using the normal child/floor draft.
-React and Native offer these commands inside the active room. On Native, select a wall in Select
-mode for exact distance entry. Session callers use `split_face` (`faceId`, `offset` in metres) and
-`rejoin_cut` (`cutId`). Editing cut references persist with metric vertices as `editingCutId`;
-physical `split_wall` / `join_walls` remain separate construction operations.
-For an explicitly split portion, the single existing **Thickness** field edits that physical span.
-There is no additional thickness field or scope question. Shared room sides show the same value;
-the rest of the wall keeps its own effective thickness. Overrides are stored on construction
-segments, while room/floor defaults stay live and Reset restores inheritance. By default, the active face stays
-anchored; the opposite face may step at a thickness change. Rejoin preserves meaningful thickness
-divisions. Other physical-wall questions keep their declared scope. Magnetic guides also use
-stationary edges in the same room and their extension lines, so valid returns can straighten exactly.
-Split internal partitions move perpendicular to their original run and keep connected returns.
-Rejoin before moving or reshaping the whole partition. Save or Cancel an open wall entry before
-using Rejoin to remove that entry.
-
-A valid jog can turn four rows into six. New independent runs receive separate physical wall
-identities by default; partial sharing alone does not split a continuous wall.
-`editingPolicy: { preserveWallGrouping: true }` preserves physical grouping
-for future operations, while keeping the separate facing rows. `separate_wall` can explicitly separate
-selected construction segments (`wallId`, optional `segmentIds`). Neither choice describes a renovation
-or creates new survey evidence. Surviving identities and source references are retained.
-
-Local wall/corner edits use connected physical midlines before deriving room-facing boundaries and
-material. Unedited adjoining supporting lines stay fixed; their endpoints can slide. Physical subject
-grouping does not decide propagation or clipping. Intentional interior partitions remain visible.
-Existing segment axes, facing bindings and clear room vertices retain the version 1 record contract;
-the junction network is derived rather than saved as another graph.
-
-`editingPolicy.thicknessAnchor` selects `'room_face'` (default) or `'midline'`. The default holds the
-active-room face, or the stable reference face for a floor-wide change. Midline mode holds the axis
-and moves both faces by half the thickness change. CLI Settings exposes the choice under Building
-Plan Editing. Web/Native keep the code-defined default without another standard visible control.
-The preference applies to future edits, including ordinary wall-row thickness answers; changing it
-alone changes neither geometry nor Undo history. Observations remain unchanged in both modes.
-
-Magnetic alignment and gentle edge auto-pan are enabled by default and can be switched independently
-with `editingPolicy.snapping` and `editingPolicy.edgeAutoPan`. CLI preview exposes these preferences
-and physical grouping in Settings; React and Native show alignment and pan controls. Desktop Alt
-bypasses snapping during a gesture. Guides account for wall thickness and zoom; stationary wall
-extensions help remove tiny jogs. Pan stops on release/cancellation without changing zoom or
-recentering. These are editor preferences, not record answers. Rejected edits show one recovery
-message and retain the accepted layout. Scoped diagnostics remain available through the shared API.
-
-Wall alignment uses supporting midlines and their extensions when axis geometry is available.
-Equal-thickness opposite faces keep the physical thickness gap; unequal-thickness runs align by their
-axes rather than forcing their inside faces onto one line. Compatible constraints can snap both axes
-during one move. A completed compatible contact is reconciled as shared geometry; alignment without
-contact does not merge physical subjects. Captured walls extend to resized corners and shared
-junctions account for thickness, including straight realignment and reversed returns.
-
-A corner cutting partly through a door/window requires confirmation when the canvas gesture ends.
-Cancel keeps the accepted layout. Confirm keeps the proposed position and removes the listed
-physical openings from every room view; associated observation deletion is disclosed. Geometry,
-opening removal, and any confirmed observation cascade form one Undo/Redo operation. A stale
-confirmation cannot overwrite newer answers. An opening wholly outside the edited room's facing
-extent stays on its surviving physical host. API hosts can provide `confirmOpeningRemoval` on the
-canvas controller; its default declines removal. Ordinary row writes return the scoped conflict
-without silently deleting an opening.
-
-Save or cancel a separately open editor for an affected opening before repeating the move.
-
-The portable APIs are exported from `form0-core` and `form0-core/building-plan`:
-
-| API                                                  | Purpose                                                                            |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `createBuildingPlanSession`                          | Snapshots, previews, commits, checkpoints, history, and diagnostics                |
-| `readBuildingPlanRecord` / `writeBuildingPlanRecord` | Canonical repeatable records and versioned semantic snapshots                      |
-| `createBuildingPlanRecordSession`                    | Scoped row writes and effective-value presentation                                 |
-| `createBuildingPlanEditor`                           | Existing nested editor lifetimes and shared transactions                           |
-| `isBuildingPlanInternalCollection`                   | Presentation filter for canonical collections and unconfigured observation editors |
-
-Use the metadata returned by `expandBuildingPlanSchema` rather than guessing generated field keys.
-Room-side physical fields and hosted-opening lists are projections: standard serialization omits
-those copies and retains the canonical floor/wall records once. Preserve the model identity and
-geometry fields when storing or reloading a record. Canvas pan, zoom, selection, and unfinished
-pointer/touch previews are transient UI state.
-
-The raw record is verbose: generated keys identify fields, and geometry/model fields contain escaped
-JSON text to preserve the ordinary field-value contract. For inspection or application processing,
-decode a saved record into plain semantic objects:
-
-```js
-import {
-  expandBuildingPlanSchema,
-  buildFormRecordSnapshot,
-  readBuildingPlanRecord,
-} from "form0-core"
-
-const expanded = expandBuildingPlanSchema(schema)
-const runtime = buildFormRecordSnapshot(expanded.schema, savedRecord)
-const plan = readBuildingPlanRecord({ meta: expanded.buildingPlanMeta[0], record: runtime })
-// plan.floors[0].rooms[0].vertices
-// plan.floors[0].walls[0].segments
-```
-
-This decoded view is reconstructed on demand; submission does not store another independent copy.
-Coordinates are floor-local metres with x to the right and y down. A room-facing binding identifies
-its wall/segment and the covered distance interval along that segment, so partial sharing is explicit.
+CLI Settings also provides **Copy custom answers automatically**, corresponding to `editingPolicy.copyCustomAnswersAutomatically`. It starts off in CLI and core sessions, and on in React and React Native. Turning it on explicitly authorizes copying custom scalar answers and nested records during future splits, including fields whose `on_split` is `confirm`. Turning it off restores those copy questions. This preference is independent of inherited-value reviews: conflicts, readonly protection, opening recovery and authored MESSAGEBOX calls remain active. Changing either preference alone changes no collected data or history. Cancelling a canvas operation also clears its rejected preview and handles, including pointer movement while a reply is pending.

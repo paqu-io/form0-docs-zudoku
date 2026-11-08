@@ -97,20 +97,7 @@ mentre negli schemi scritti a mano sono accettati anche i riferimenti tramite `d
 
 ## BuildingPlanSection
 
-Modificando un vertice condiviso, le pareti adiacenti non modificate mantengono il proprio
-allineamento. La lunghezza può adattarsi alla giunzione. Il blocco protegge anche gli estremi del tratto.
-
-Le stanze iniziano come rettangoli. Trascinare un vertice modifica i due tratti di parete adiacenti,
-comprese pareti diagonali e vertici di stanze suddivise o con rientranze. Il trascinamento di una
-parete rimane parallelo al suo orientamento iniziale. Le pareti diagonali del perimetro seguono la
-direzione orizzontale o verticale iniziale; le pareti adiacenti mantengono la direzione e adattano
-la lunghezza alle nuove intersezioni. Anche i vertici seguono una guida orizzontale o verticale.
-Tenere premuto Alt per muoversi liberamente sui due assi, oppure usare **Free drag** su Native.
-Le pareti interne suddivise mantengono la regola di movimento perpendicolare. Scegliere **Pin / unpin**
-e poi una parete per fissarne la posizione durante la sessione di modifica corrente. I blocchi sono
-controlli dell'editor, non risposte salvate. Le modifiche condivise vengono mostrate insieme e usano
-i normali comandi Save, Cancel e Undo/Redo dell'elemento e del piano. L'allineamento considera lo
-spessore fisico della parete ai diversi livelli di zoom.
+BuildingPlan versione 2 conserva il canvas e gli editor annidati Add/Edit/Save/Cancel. Ogni muro fisico possiede un solo tratto rettilineo, comprese le diagonali. Un cambio di direzione, una divisione intenzionale o un cambio delle stanze adiacenti crea un proprietario distinto anche con valori uguali. Un muro di 6 m condiviso solo nei 2 m centrali diventa tre pezzi fisici da 2 m.
 
 ```json
 {
@@ -128,217 +115,36 @@ spessore fisico della parete ai diversi livelli di zoom.
 }
 ```
 
-Attributi aggiuntivi:
+Ogni muro possiede due lati canonici. Le righe delle stanze fanno riferimento a un lato. Spazio di stanza su entrambi i lati significa interno, anche per una partizione nella stessa stanza; un lato coperto e uno scoperto significa esterno nel piano attuale. Il contatto puntuale non crea copertura condivisa. Le risposte esterne conservano l’identità del lato quando si collega una stanza.
 
-- `building_plan`: metadati di topologia e collegamento generati dal compilatore; definire le domande tramite `node_overrides`.
-- `node_overrides`: override per i nodi generati.
-- `elements`: RepeatableSections annidate e definizioni delle domande generate.
+L’editor del muro mostra anche l’altro lato quando è scoperto o affaccia sulla stessa stanza, con il badge Exterior o Opposite face. Una partizione nella stessa stanza ha quindi due superfici modificabili separatamente. L’applicabilità continua a usare il contesto di stanza di ciascun lato canonico.
 
-L'esempio precedente è lo schema scritto dall'autore. L'espansione aggiunge `elements` e
-`building_plan`; omettere entrambi nella definizione del campo. `elements` contiene la vera
-gerarchia di RepeatableSections generate. `building_plan` ne descrive il modello, le chiavi
-generate e i collegamenti. Nessuno dei due memorizza stanze o pareti disegnate dall'utente.
-Aggiungere le domande tramite `node_overrides`, senza modificare l'albero `elements` generato.
+Definisci campi e riferimenti personalizzati tramite `node_overrides`. Il compilatore aggiunge nodi predefiniti e una sezione integrata protetta di campi di sistema. Gli `elements` generati e i metadati `building_plan` non fanno parte dello schema scritto dall’autore. Nomi e dimensioni di sistema sono obbligatori; coordinate, identità e riferimenti restano interni. Tipi costruttivi e materiali sono normali campi personalizzati modificabili.
 
-I precedenti `building_plan: { nodes: [], edges: [] }` ed `elements: []` erano segnaposto ridondanti
-che l'espansione sostituiva. Non definivano il formato della geometria di una risposta.
+Puoi aggiungere campi, sezioni integrate e sezioni ripetibili ordinarie nei nodi predefiniti, fuori dalla sezione protetta. Gli oggetti restano disponibili. Non esiste più una raccolta Observations predefinita né un ambito privilegiato di osservazione; una raccolta di ispezioni segue le normali regole dell’autore.
 
-La geometria viene salvata nei normali record figli. Le risposte di ciascun record serializzato
-sono in `form_values`; le raccolte di piani, stanze e pareti contengono record figli con un proprio
-`form_values`. I principali campi generati sono:
+Configura un campo con `building_plan`: `property` identifica la proprietà semantica; `scope` sceglie `physical_wall` o `wall_face`; `inherit_to` sceglie un tipo discendente predefinito. `applies_to` supporta `exposure`, `surface` e condizioni di origine nel relativo ambito. `on_split` vale `copy` o `confirm`, con conferma predefinita per risposte e raccolte esplicite associate al muro.
 
-| Proprietario                              | Campo prima dei suffissi generati | Contenuto salvato                                                               |
-| ----------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
-| Stanza                                    | `room_vertices`                   | Testo JSON con versione, vertici metrici del poligono e identificativi stabili  |
-| Parete fisica appartenente al piano       | `wall_geometry`                   | Testo JSON con versione e segmenti costruttivi metrici                          |
-| Riga della faccia di parete di una stanza | `wall_face_model`                 | Testo JSON con versione, riferimenti alla parete fisica e porzioni collegate    |
-| Piano, stanza, parete o apertura          | Campi `*_model` generati          | Identità stabili e metadati di relazioni, valori predefiniti e valori espliciti |
+Fornitori compatibili alimentano un solo controllo di destinazione. La risoluzione segue la risposta esplicita della destinazione, il fornitore antenato esplicito applicabile più vicino, uno più lontano e il valore dello schema. L’eredità resta attiva fino a una modifica esplicita; Reset la ripristina. Valori esplicitamente vuoti o sconosciuti mantengono l’intento. I valori delle stanze che condividono un muro devono coincidere o ricevere una risposta fisica comune. La visibilità riguarda la presentazione; l’applicabilità controlla l’instradamento. Le sezioni integrate mantengono il contesto; le raccolte ripetute non vengono ereditate e non forniscono valori ambigui.
 
-Le chiavi effettive dipendono dall'espansione e dalla modalità delle chiavi scelta. Dimensioni e
-posizioni delle aperture restano normali risposte numeriche nei relativi record figli della parete.
-L'adattatore ricostruisce un'istantanea semantica strutturata; non serve un altro oggetto di
-geometria nello schema.
+Una modifica fisica da una stanza riguarda l’intero pezzo fisico. Una risposta di superficie appartiene al lato canonico; i calcoli esterni usano il contesto di quel lato. Una divisione conserva l’identità originale all’estremo di riferimento, registra la provenienza e ricalcola i riferimenti delle aperture senza cambiare identità, posizione mondiale o dimensioni. Una divisione attraverso un’apertura richiede una risoluzione. Rejoin richiede collinearità, la stessa adiacenza e risposte e intento di modifica compatibili. Le divisioni deliberate sopravvivono alla pulizia automatica.
 
-<Callout type="info" title="Contratto sperimentale di BuildingPlan">
-  Il contratto è in sviluppo in versioni coordinate di core, CLI, React e Native. I record del
-  vecchio formato di sviluppo non vengono migrati automaticamente. Non è incluso alcun esportatore
-  IFC o RDF.
-</Callout>
+Le etichette automatiche identificano i muri fisici in modo coerente nel canvas e nel campo di sistema, comprese le due viste di un muro condiviso. I proprietari mantenuti conservano l’etichetta; i nuovi pezzi di una divisione o di una rientranza ricevono suffissi disponibili come `W4.1`. Gli altri muri non vengono rinumerati. Le etichette esplicite dell’utente restano modificabili e vengono conservate.
 
-Il canvas rappresenta normali record ripetibili. Selezionare un elemento apre il relativo editor di
-riga; Add, Edit, Save, Cancel e Remove mantengono il proprio ruolo. Save su un figlio accetta le
-modifiche nella bozza del genitore. Save sul piano le accetta nel modulo; la persistenza del record
-rimane responsabilità dell'applicazione. Annullare una stanza o una parete ripristina anche le
-modifiche condivise alla geometria avviate in quell'editor.
+In una giunzione automatica di adiacenza, il ritorno di una rientranza su un pezzo esterno può adattarsi alla fascia del muro vicino esistente, mantenendo fisso il contorno di quella stanza e creando copertura condivisa dove necessario. Si tiene conto dello spessore; restano attivi i controlli su sovrapposizioni, blocchi, aperture e risposte. Il canvas presenta le domande gestite necessarie prima di accettare la geometria. Annullarle conserva la geometria accettata. Alt esclude l’allineamento magnetico, mantenendo validazione e domande necessarie.
 
-I piani contengono pareti fisiche e osservazioni. Le stanze contengono porzioni di faccia che
-riferiscono le pareti; porte e finestre appartengono alla parete fisica. Pilastri, travi e oggetti
-generici rimangono associati alla stanza. Due stanze sfalsate possono condividere solo 2 m di una
-parete continua di 8 m. Soggetti fisici, vertici, segmenti e porzioni hanno identità stabili distinte
-dagl'identificatori delle righe e dalle chiavi dello schema. Le coordinate sono metriche.
+I controlli testuali e numerici mantengono change e blur, senza aggiungere Done/Enter. Le decisioni interne seguono una modifica completata, valida ed effettiva; un blur invariato o invalido non apre domande. Le selezioni discrete si completano con la scelta. Save termina la modifica attiva e risolve le decisioni pendenti. Cancel chiude la bozza senza forzare una nuova domanda blur.
 
-La gerarchia di modifica resta piano → stanza → pilastro/trave/oggetto/parete → porta/finestra.
-Le raccolte canoniche di pareti fisiche e osservazioni del piano sono archiviazione interna, senza
-editor o voci di navigazione separati. Le domande fisiche condivise appaiono nella normale riga
-della parete della stanza. Un editor figlio Observations appare solo se sono configurate
-esplicitamente domande di osservazione; non fa parte del flusso predefinito.
+Le decisioni interne usano direttamente il servizio di domande e non si modificano tramite eventi o funzioni ausiliarie dell’autore. `editingPolicy.inheritedChangePolicy` vale `ask` per impostazione predefinita ovunque. Solo CLI Settings espone `ask` o `apply`. Un’operazione topologica chiede una volta se cambiano valori fisici ereditati: nuovi valori, conservazione esplicita dei precedenti o annullamento. Il solo cambio di origine non chiede conferma. La modalità automatica conserva risposte esplicite e controlli geometrici. Cambiare la preferenza non modifica dati o cronologia.
 
-Le domande personalizzate sulle pareti appartengono inizialmente al lato della stanza. Usa
-`node_overrides.walls.field_bindings` per scegliere un altro ambito:
+`editingPolicy.thicknessAnchor` conserva `room_face` e `midline`. Allineamento, scorrimento automatico, blocchi e gesti mantengono i controlli esistenti. Anteprima, domande, rimappatura e geometria accettata formano una transazione reversibile. Restano attivi annullamento annidato e protezioni dagli editor scaduti.
 
-```js
-field_bindings: {
-  construction_material: { scope: 'physical_wall', inherit: true },
-  surface_condition: { scope: 'room_face' },
-  measured_moisture: { scope: 'observation' },
-}
-```
+La persistenza conserva normali record annidati e stringhe JSON di modello/geometria in versione 2. `segments` contiene esattamente un tratto geometrico senza proprietà fisiche proprie. I proprietari canonici vengono salvati una sola volta; le proiezioni sono escluse. Schemi e record di sviluppo in versione 1 vengono rifiutati senza migrazione. Costi, funzioni di quantità, integrazione reform ed esportatori restano fuori dal contratto.
 
-I nomi corrispondono a normali domande in `walls.extra_elements`, con i rispettivi attributi. Le
-risposte fisiche vengono valutate nel contesto del soggetto fisico. Le domande della stanza possono
-leggere proprietà fisiche dichiarate. Un calcolo fisico non deve dipendere dalle risposte private
-di una stanza. Le osservazioni hanno data, copertura e prove esplicite; i valori ereditati non creano
-mai misurazioni o prove.
+L’editor CLI mostra nodi virtuali predefiniti, riferimenti protetti dei campi di sistema e voci di posizionamento per i controlli personalizzati ereditati. La presentazione usa `property_overrides`; l’instradamento del sistema usa riferimenti in `system_bindings`. Modificare queste voci conserva le definizioni scritte senza salvare i controlli generati nello schema originale.
 
-Le proprietà adatte possono attivare l'ereditarietà dinamica, inizialmente per spessore e altezza
-della parete. La precedenza è: valore esplicito del segmento o della parete, un unico valore esplicito distinto
-delle stanze adiacenti, valore del piano, valore dello schema. Valori uguali concordano; valori
-diversi richiedono una risoluzione condivisa sulla parete. L'altezza non deriva mai dall'altezza del
-piano. Un valore esplicitamente vuoto o sconosciuto è distinto dall'ereditare. Le etichette mostrano
-l'origine; il ripristino riattiva l'ereditarietà. Obbligatorietà e validazione usano il valore effettivo.
+Un arretramento dovuto allo spessore o una chiusura di giunzione già fornita dal materiale delle pareti incidenti è geometria di profilo derivata, senza un’altra parete fisica né risposte indipendenti. Un vero ritorno di una risega resta un tratto fisico anche se più corto dello spessore della parete. I riferimenti del profilo mantengono la continuità geometrica dopo il caricamento del record e nelle modifiche successive.
 
-Le anteprime non modificano lo stato accettato. Ogni gesto completato conferma un'operazione.
-Spostare una stanza separa i suoi lati condivisi e riconcilia i collegamenti a destinazione. Una
-modifica a una faccia condivisa può adattare solo l'estensione collegata del vicino e creare un
-rientro valido. La larghezza delle aperture resta fissa negli allungamenti normali. Una geometria
-non valida mantiene l'ultima disposizione valida e mostra un conflitto. Undo e Redo ripristinano
-operazioni complete senza ripetere eventi del ciclo di vita. Gli oggetti generici si gestiscono nel modulo.
+I confini automatici di adiacenza obsoleti scompaiono quando coincidono la copertura restante e l’intenzione delle risposte. Restano i tagli deliberati e le risposte fisiche o superficiali diverse. I confini automatici rettilinei conservati sono selezionabili con Rejoin; adiacenze o risposte incompatibili ricevono una spiegazione anziché una fusione silenziosa.
 
-Il canvas disegna il materiale delle pareti con lo spessore effettivo, inclusi i valori espliciti
-dei segmenti, e mostra ogni apertura una sola volta nella fascia della parete. Le righe delle facce
-restano i riferimenti per selezione e modifica. Le giunzioni valide si disegnano senza tratti interni
-duplicati; il disegno non unisce identità fisiche o risposte. Uno spessore esplicitamente sconosciuto
-appare come linea schematica tratteggiata, senza inventare una larghezza. Queste forme sono derivate
-e non vengono salvate nel record. La CLI dà priorità alla stanza in modifica quando le porzioni si
-sovrappongono; React e Native limitano la modifica alla stanza attiva. La vista iniziale comprende
-il materiale esterno vicino all'origine; i gesti successivi non la ricentrano. Per impostazione predefinita, un cambio di spessore
-mantiene ferma la faccia della stanza attiva, oppure la faccia di riferimento stabile per modifiche
-del piano. Passare da 0,20 m a 0,30 m mantiene quella faccia e sposta l'opposta di 0,10 m, previa
-validazione della geometria. Valori espliciti di stanza contrastanti richiedono ancora una
-risoluzione comune sulla parete.
-
-Quando un nuovo ritorno del rientro incontra una parete esistente, il contatto compatibile condivide
-quel soggetto fisico. La faccia della stanza attiva resta ferma e quella opposta viene distanziata
-dello spessore effettivo, senza raddoppiare la fascia. La riga della faccia può quindi avere l'etichetta della parete esistente.
-Separare una stanza riconcilia le estensioni salvate della parete ferma con le facce rimaste,
-conservando identità, posizioni delle aperture e contesto delle osservazioni datate. Le partizioni
-create indipendentemente e le lunghezze necessarie per ospitare le aperture conservate restano intatte.
-
-Ogni porzione rettilinea della faccia ha la propria normale riga di parete. **Split** crea porzioni
-modificabili esplicite di una parete diritta, conservando identità fisica, aperture e osservazioni
-originali. Scegliere un punto con allineamento magnetico o inserire una distanza dall'estremità
-indicata con `0`. Il taglio rimane dopo riallineamento
-e salvataggio/ricaricamento. **Rejoin** rimuove il taglio scelto quando le porzioni sono contigue,
-collineari e hanno risposte compatibili. Porzioni spostate o risposte contrastanti mostrano una
-spiegazione; un taglio attraverso un'apertura viene rifiutato. Ogni comando è un'operazione reversibile
-nel normale draft. React e Native li offrono nella stanza attiva; in Native selezionare una parete
-in modalità Select per inserire la distanza esatta. La sessione accetta `split_face` (`faceId`,
-`offset` in metri) e `rejoin_cut` (`cutId`). I vertici metrici conservano il riferimento `editingCutId`;
-`split_wall` / `join_walls` rimangono operazioni fisiche distinte.
-Per una porzione divisa esplicitamente, l'unico campo **Thickness** esistente modifica quel tratto
-fisico. Non si aggiungono campi di spessore né domande sull'ambito. Le facce condivise mostrano lo
-stesso valore; il resto mantiene il proprio spessore effettivo. Le sostituzioni si salvano sui segmenti
-di costruzione; i valori predefiniti restano attivi e Reset ripristina l'ereditarietà. Per impostazione predefinita, la faccia attiva
-rimane ancorata; quella opposta può formare un gradino al cambio di spessore. Rejoin conserva le
-divisioni significative. Le altre domande fisiche mantengono l'ambito dichiarato. Le guide magnetiche
-usano anche bordi fermi della stessa stanza e i loro prolungamenti, per riallineare esattamente i
-raccordi validi.
-Le porzioni di tramezzi interni si spostano perpendicolarmente al tracciato originale, mantenendo
-i raccordi collegati. Usare Rejoin prima di spostare o rimodellare l'intero tramezzo. Salvare o
-annullare una voce di parete aperta prima di eliminarla con Rejoin.
-
-Un rientro valido può portare da quattro righe a sei. I nuovi tratti indipendenti ricevono identità
-fisiche separate per impostazione predefinita; la sola condivisione parziale non divide una parete continua.
-`editingPolicy: { preserveWallGrouping: true }` conserva il raggruppamento fisico nelle operazioni
-future, mantenendo righe distinte. `separate_wall` separa esplicitamente i segmenti (`wallId`,
-`segmentIds` facoltativo). Queste scelte non descrivono una ristrutturazione né creano prove di misura.
-Identità esistenti e riferimenti alle fonti vengono conservati.
-
-Le modifiche locali usano gli assi fisici collegati prima di ricavare facce e materiale. Le rette di
-supporto adiacenti non modificate restano fisse; gli estremi possono scorrere. Il raggruppamento fisico
-non determina propagazione o ritaglio. I tramezzi interni intenzionali restano visibili. Assi, vincoli
-delle facce e vertici interni mantengono il contratto record versione 1; la rete delle giunzioni viene
-ricavata, senza salvare un altro grafo.
-
-`editingPolicy.thicknessAnchor` sceglie `'room_face'` (predefinito) o `'midline'`. Il primo mantiene
-la faccia della stanza attiva, o la faccia di riferimento stabile per modifiche dell'intero piano.
-Il secondo fissa l'asse e sposta entrambe le facce di metà della variazione di spessore. Settings della
-CLI espone la scelta in Building Plan Editing; web/Native mantengono il valore definito nel codice,
-senza un altro controllo visibile standard. Si applica alle modifiche future, comprese le risposte
-di spessore nelle righe normali. Cambiare la preferenza non modifica geometria o cronologia Undo.
-Le osservazioni restano invariate in entrambe le modalità.
-
-Allineamento magnetico e scorrimento delicato ai bordi sono attivi per impostazione predefinita e
-regolabili separatamente con `editingPolicy.snapping` e `editingPolicy.edgeAutoPan`. Settings espone
-queste preferenze e il raggruppamento fisico nella CLI; React e Native mostrano controlli di allineamento
-e scorrimento. Alt sospende l'allineamento durante un gesto desktop. Le guide considerano spessore e
-zoom; le estensioni fisse aiutano a eliminare piccoli rientri. Lo scorrimento termina al rilascio o
-all'annullamento, senza zoom o ricentramento. Sono preferenze dell'editor, non risposte del record.
-Un rifiuto mostra un'indicazione utile e conserva la geometria accettata. L'API comune conserva i
-diagnostici per ambito.
-
-L'allineamento delle pareti usa assi e prolungamenti quando è disponibile la geometria dell'asse.
-Le facce opposte di uguale spessore mantengono quella distanza; tratti di spessore diverso allineano
-gli assi, senza forzare le facce interne sulla stessa retta. Un movimento può allineare entrambi gli
-assi. Un contatto compatibile viene riconciliato come geometria condivisa; l'allineamento senza
-contatto non unisce identità fisiche. Le pareti raggiungono i nuovi angoli e le giunzioni considerano
-lo spessore, anche tornando a una linea retta o invertendo un ritorno.
-
-Un angolo che taglia parzialmente una porta o finestra richiede conferma al termine del gesto.
-Annullare conserva la pianta accettata. Confermare mantiene la posizione proposta e rimuove le aperture
-fisiche indicate da tutte le viste; l'eliminazione delle osservazioni associate viene dichiarata.
-Geometria ed eliminazioni confermate costituiscono una sola operazione Undo/Redo. Una conferma obsoleta
-non sovrascrive nuove risposte. Un'apertura interamente fuori dalla faccia della stanza modificata
-rimane sulla parete fisica. Gli host possono fornire `confirmOpeningRemoval` al controller; il
-comportamento predefinito rifiuta la rimozione. Le normali scritture delle righe restituiscono il
-conflitto nel relativo ambito senza eliminare aperture silenziosamente.
-
-Salvare o annullare un editor aperto dell'apertura interessata prima di ripetere il movimento.
-
-Le API portabili sono esportate da `form0-core` e `form0-core/building-plan`:
-
-| API                                                  | Funzione                                                                                 |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `createBuildingPlanSession`                          | Snapshot, anteprime, conferma, punti di controllo, cronologia e diagnostica              |
-| `readBuildingPlanRecord` / `writeBuildingPlanRecord` | Record ripetibili canonici e snapshot semantici con versione                             |
-| `createBuildingPlanRecordSession`                    | Scritture di riga circoscritte e presentazione dei valori effettivi                      |
-| `createBuildingPlanEditor`                           | Ciclo degli editor annidati esistenti e transazioni condivise                            |
-| `isBuildingPlanInternalCollection`                   | Filtro di presentazione per raccolte canoniche ed editor di osservazione non configurati |
-
-Usa i metadati di `expandBuildingPlanSchema` per risolvere le chiavi generate. Campi fisici ed elenchi
-di aperture mostrati dalla stanza sono proiezioni: la serializzazione normale omette queste copie
-e conserva una sola volta i record canonici. Conserva i campi di identità e geometria durante
-salvataggio e ricaricamento. Panoramica, zoom, selezione e gesti incompleti sono stato transitorio.
-
-Il record grezzo è verboso: le chiavi generate identificano i campi, e i campi di geometria/modello
-contengono testo JSON con escape per mantenere il normale contratto dei valori. Per ispezione o
-elaborazione applicativa, decodifica il record salvato in normali oggetti semantici:
-
-```js
-import {
-  expandBuildingPlanSchema,
-  buildFormRecordSnapshot,
-  readBuildingPlanRecord,
-} from "form0-core"
-
-const expanded = expandBuildingPlanSchema(schema)
-const runtime = buildFormRecordSnapshot(expanded.schema, savedRecord)
-const plan = readBuildingPlanRecord({ meta: expanded.buildingPlanMeta[0], record: runtime })
-// plan.floors[0].rooms[0].vertices
-// plan.floors[0].walls[0].segments
-```
-
-Questa vista viene ricostruita su richiesta; l'invio non memorizza un'altra copia indipendente.
-Le coordinate sono metri locali al piano, con x verso destra e y verso il basso. Ogni collegamento
-di faccia indica la parete/il segmento e l'intervallo di distanza coperto lungo il segmento,
-rendendo esplicita la condivisione parziale.
+CLI Settings offre anche **Copia automaticamente le risposte personalizzate**, tramite `editingPolicy.copyCustomAnswersAutomatically`. Inizialmente è disattivato in CLI e nelle sessioni del nucleo, e attivato in React e React Native. Attivarlo autorizza esplicitamente la copia di risposte scalari personalizzate e record annidati nelle divisioni future, inclusi i campi con `on_split` uguale a `confirm`. Disattivarlo ripristina queste domande. La preferenza è indipendente dalla revisione dei valori ereditati: restano attivi conflitti, protezione di sola lettura, recupero delle aperture e MESSAGEBOX dell’autore. Cambiare le preferenze non modifica dati o cronologia. Annullare un’operazione del canvas elimina anche l’anteprima rifiutata e le sue maniglie, anche se il puntatore si muove mentre si attende una risposta.
