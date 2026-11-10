@@ -119,7 +119,7 @@ Each wall owns two canonical sides. Room-facing rows reference a side. Room cove
 
 The wall editor also provides the other side when it is uncovered or faces the same room, with an Exterior or Opposite face badge. A partition inside one room therefore has two independently editable surfaces. Surface applicability still uses each canonical side’s own room context.
 
-Author custom definitions and references through `node_overrides`. The compiler attaches the predefined nodes and a protected inline System fields section. Generated `elements` and `building_plan` metadata do not belong in the authored schema. System names and dimensions are mandatory; coordinates, identities and references remain internal. Construction types and material vocabularies are ordinary editable custom fields.
+Author custom definitions and references through `node_overrides`. The compiler attaches the predefined nodes and a protected inline System fields section. Generated `elements` and `building_plan` metadata do not belong in the authored schema. System requiredness is compiler-owned and may be unconditional, conditional or optional; coordinates, identities and references remain internal. Construction types and material vocabularies are ordinary editable custom fields.
 
 Custom fields, inline Sections and ordinary RepeatableSections may be added inside predefined nodes, outside the protected section. Objects remain available. There is no predefined Observations collection or privileged observation scope; an inspection repeatable behaves like any other authored collection.
 
@@ -149,4 +149,34 @@ At a three-room junction, the strip above the shared divider can also be supplie
 
 Obsolete automatic adjacency boundaries disappear when the remaining coverage and answer intent agree. Deliberate cuts and different physical or surface answers remain. Retained straight automatic boundaries are selectable with Rejoin; incompatible adjacency or answers receive an explanation instead of being silently merged.
 
+Automatic adjacency stations do not pin room corners. When an edit crosses one, expired automatic coverage and derived thickness shoulders contract with the new outline. Geometry overrides on a disappearing automatic piece do not transfer to another piece; distinct custom answers and records remain protected, and affected openings use the existing explicit removal review.
+
 CLI Settings also provides **Copy custom answers automatically**, corresponding to `editingPolicy.copyCustomAnswersAutomatically`. It starts off in CLI and core sessions, and on in React and React Native. Turning it on explicitly authorizes copying custom scalar answers and nested records during future splits, including fields whose `on_split` is `confirm`. Turning it off restores those copy questions. This preference is independent of inherited-value reviews: conflicts, readonly protection, opening recovery and authored MESSAGEBOX calls remain active. Changing either preference alone changes no collected data or history. Cancelling a canvas operation also clears its rejected preview and handles, including pointer movement while a reply is pending.
+
+### Floor system controls and measurement units
+
+System controls are protected independently of requiredness. Floor names include Land survey, Basement floor, Ground floor, Upper floor, Roof, Mezzanine and Other. Upper/basement numbers appear immediately after Name and become required for their corresponding choice; they are integers with min 1 / max -1 respectively.
+
+| Field                                   | English SI label                                  | inherit_to | Wall ownership |
+| --------------------------------------- | ------------------------------------------------- | ---------- | -------------- |
+| `floor_name`                            | Name                                              | —          | —              |
+| `floor_upper_number`                    | Upper floor number                                | —          | —              |
+| `floor_basement_number`                 | Basement floor number                             | —          | —              |
+| `floor_elevation`                       | Story elevation [m]                               | rooms      | —              |
+| `floor_height`                          | Structural clear height [m]                       | rooms      | —              |
+| `floor_interior_wall_thickness`         | Interior predominant wall thickness [mm]          | walls      | physical_wall  |
+| `floor_interior_wall_plaster`           | Select a default status for interior wall plaster | walls      | wall_face      |
+| `floor_interior_wall_plaster_thickness` | Interior plaster thickness [mm]                   | walls      | wall_face      |
+| `floor_exterior_wall_thickness`         | Exterior predominant wall thickness [mm]          | walls      | physical_wall  |
+| `floor_exterior_wall_plaster`           | Select a default status for exterior wall plaster | walls      | wall_face      |
+| `floor_exterior_wall_plaster_thickness` | Exterior plaster thickness [mm]                   | walls      | wall_face      |
+
+Elevation uses the ground-floor finished surface as zero. Structural clear height runs from finished floor to the underside of the floor/roof structure above, ignoring suspended ceilings. Both provide live room defaults with override and Reset to inheritance. Height and predominant wall thickness are optional for Land survey and Roof; otherwise they are required.
+
+Plaster status is optional. Selecting Plastered reveals and requires the plaster-layer thickness. The interior provider covers every room-facing surface, including the inside of exterior walls; the exterior provider covers outside surfaces. A blank status is unknown. Plaster properties remain separate from physical wall thickness and are not drawn on the canvas yet. Explicit face plaster overrides copy on Split; inherited values resolve independently for each piece.
+
+Set `form.measurement_system` to `si` (default) or `imperial`. Elevation/height/ordinary lengths display in m or decimal ft; wall/plaster thickness displays in mm or decimal in. System measurement answers, calculations and canonical geometry remain in metres. For example, 300 mm is stored as 0.3. Counts and ordinary custom NumericFields are not converted. Split-distance controls use the selected length unit.
+
+Pass a dynamic `locale` prop (`en`, `fr`, `it`, `es`, including regional variants) to React/Native FormRenderer or either starter Form0Form wrapper. CLI uses its configured language. Locale changes translate managed labels, descriptions and choice display labels without remounting engines or modifying answers, choice values or Undo history. Unsupported languages fall back to English. Authored custom labels retain their authored text.
+
+Notes is optional editable starter text stored on the floor, with no inheritance. Generated room controls use `room_elevation` and `room_structural_clear_height`; plaster uses one `wall_plaster` and one `wall_plaster_thickness` control per canonical side.

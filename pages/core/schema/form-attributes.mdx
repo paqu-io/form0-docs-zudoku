@@ -442,3 +442,11 @@ Optional direct form property:
 review when child calculated values change; it does not grant permission to submit retained values.
 The host must explicitly enable retention. Hosts may require confirmation but cannot weaken authored
 confirmation. Draft preparation preserves accepted child values without a dialog.
+
+## measurement_system
+
+Measurement profile for BuildingPlan system controls. Optional: `si` (default) or `imperial`. SI displays lengths in metres and thicknesses in millimetres; Imperial uses decimal feet and inches. Canonical measurements remain metres; unitless and ordinary custom numeric answers are unchanged. Language is supplied dynamically by the host through `locale`, independently of units.
+
+```json
+{ "form": { "measurement_system": "si" } }
+```

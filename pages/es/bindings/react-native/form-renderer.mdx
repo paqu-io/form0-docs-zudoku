@@ -257,3 +257,11 @@ cambian valores, validación, registros ni recuentos de evaluaciones.
 
 1. Sustituye `1` por el identificador de texto de una de las opciones del campo y vuelve a abrir el
    formulario. La opción queda seleccionada, y la consola no muestra ningún informe.
+
+## locale
+
+`locale` es una prop dinámica de presentación para etiquetas de sistema BuildingPlan, descripciones y etiquetas de opciones: `en` (predeterminado), `fr`, `it`, `es`, con variantes regionales y fallback inglés. Pase directamente el idioma de la aplicación; los cambios conservan borradores y sesiones de motor. Las unidades vienen de `schema.form.measurement_system`; las medidas de sistema guardadas permanecen en metros.
+
+```jsx
+<FormRenderer schema={schema} locale={applicationLanguage} />
+```

@@ -267,3 +267,11 @@ nombre d’évaluations.
 
 1. Remplacez `1` par l’identifiant textuel d’un des choix du champ, puis rouvrez le formulaire. Le
    choix est sélectionné, et la console n’affiche aucun rapport.
+
+## locale
+
+`locale` est une prop dynamique de présentation des libellés système BuildingPlan, descriptions et libellés des choix : `en` (défaut), `fr`, `it`, `es`, avec variantes régionales et repli anglais. Passez directement la langue de l’application ; son changement conserve brouillons et sessions moteur. Les unités proviennent de `schema.form.measurement_system` ; les mesures système enregistrées restent en mètres.
+
+```jsx
+<FormRenderer schema={schema} locale={applicationLanguage} />
+```

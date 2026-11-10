@@ -243,3 +243,11 @@ or evaluation counts.
 
 1. Replace `1` with the string ID of one of the field's choices, and open the form again. The choice
    is selected, and the console shows no report.
+
+## locale
+
+`locale` is a dynamic presentation prop for BuildingPlan system labels, descriptions and choice display labels: `en` (default), `fr`, `it`, `es`, with regional variants accepted and English fallback. Pass application language directly; changing it preserves open drafts and engine sessions. Measurement units come from `schema.form.measurement_system`; stored system measurements remain metres.
+
+```jsx
+<FormRenderer schema={schema} locale={applicationLanguage} />
+```

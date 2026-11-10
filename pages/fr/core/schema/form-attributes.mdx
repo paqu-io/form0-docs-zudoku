@@ -443,3 +443,11 @@ de form : `"repeatable_recalculation": "automatic" | "confirm"`. L’omission si
 Confirm demande une revue lorsque des calculs enfants changent ; cela n’autorise pas la soumission de
 valeurs conservées. L’hôte doit l’activer explicitement. Il peut exiger une confirmation, sans affaiblir
 celle du schéma. Les brouillons conservent les valeurs acceptées sans dialogue.
+
+## measurement_system
+
+Profil des unités des contrôles système BuildingPlan. Facultatif : `si` (défaut) ou `imperial`. SI affiche les longueurs en mètres et épaisseurs en millimètres ; Imperial utilise pieds et pouces décimaux. Les mesures canoniques restent en mètres ; les réponses numériques ordinaires et sans unité ne changent pas. La langue provient de la prop dynamique `locale`, indépendamment des unités.
+
+```json
+{ "form": { "measurement_system": "si" } }
+```

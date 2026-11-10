@@ -256,3 +256,11 @@ l'intero lotto. I report non cambiano valori, validazione, record o conteggi del
 
 1. Sostituisci `1` con l'identificatore testuale di una delle scelte del campo e apri di nuovo il
    modulo. La scelta risulta selezionata, e la console non mostra alcun report.
+
+## locale
+
+`locale` è una prop dinamica di presentazione per etichette di sistema BuildingPlan, descrizioni ed etichette delle scelte: `en` (predefinito), `fr`, `it`, `es`, con varianti regionali e fallback inglese. Passare direttamente la lingua dell’applicazione; le modifiche conservano bozze aperte e sessioni motore. Le unità provengono da `schema.form.measurement_system`; le misure di sistema salvate rimangono metri.
+
+```jsx
+<FormRenderer schema={schema} locale={applicationLanguage} />
+```

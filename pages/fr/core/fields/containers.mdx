@@ -119,7 +119,7 @@ Chaque mur possède deux côtés canoniques. Les lignes présentées dans une pi
 
 L’éditeur du mur présente aussi l’autre côté lorsqu’il est découvert ou donne sur la même pièce, avec le badge Exterior ou Opposite face. Une cloison dans une même pièce possède ainsi deux surfaces modifiables indépendamment. L’applicabilité utilise toujours le contexte de pièce de chaque côté canonique.
 
-Définissez les questions et références personnalisées dans `node_overrides`. Le compilateur ajoute les nœuds prédéfinis et une section intégrée protégée de champs système. Les `elements` générés et les métadonnées `building_plan` ne font pas partie du schéma rédigé. Noms et dimensions système sont obligatoires ; coordonnées, identités et références restent internes. Types constructifs et matériaux sont des champs personnalisés modifiables.
+Définissez les questions et références personnalisées dans `node_overrides`. Le compilateur ajoute les nœuds prédéfinis et une section intégrée protégée de champs système. Les `elements` générés et les métadonnées `building_plan` ne font pas partie du schéma rédigé. Le compilateur définit si chaque champ système est obligatoire, conditionnel ou facultatif ; coordonnées, identités et références restent internes. Types constructifs et matériaux sont des champs personnalisés modifiables.
 
 Les champs, sections intégrées et sections répétables ordinaires peuvent être ajoutés dans les nœuds prédéfinis, hors de la section protégée. Les objets restent disponibles. Il n’existe plus de collection Observations prédéfinie ni de contexte privilégié d’observation ; une collection d’inspection suit les règles ordinaires.
 
@@ -149,4 +149,34 @@ Un retrait d’épaisseur ou un capuchon de jonction déjà fourni par le matér
 
 Les limites automatiques d’adjacence devenues inutiles disparaissent lorsque la couverture restante et l’intention des réponses concordent. Les coupes délibérées et les réponses physiques ou de surface différentes sont conservées. Les limites automatiques droites conservées sont sélectionnables avec Rejoin ; les adjacences ou réponses incompatibles reçoivent une explication au lieu d’une fusion silencieuse.
 
+Les points automatiques d’adjacence ne fixent pas les angles des pièces. Lorsqu’une modification les franchit, la couverture automatique disparue et les profils d’épaisseur dérivés se rétractent avec le nouveau contour. Les dérogations géométriques d’un tronçon automatique qui disparaît ne sont pas transférées à un autre tronçon ; les réponses et enregistrements personnalisés distincts restent protégés, et les ouvertures concernées passent par la confirmation explicite de suppression existante.
+
 CLI Settings propose aussi **Copier automatiquement les réponses personnalisées**, via `editingPolicy.copyCustomAnswersAutomatically`. Ce réglage est désactivé initialement dans CLI et les sessions du noyau, et activé dans React et React Native. L’activer autorise explicitement la copie des réponses scalaires personnalisées et des enregistrements imbriqués lors des divisions futures, y compris pour les champs dont `on_split` vaut `confirm`. Le désactiver rétablit ces questions. Ce réglage reste indépendant des révisions des valeurs héritées : conflits, protection en lecture seule, récupération des ouvertures et MESSAGEBOX de l’auteur restent actifs. Changer ces préférences ne modifie ni données ni historique. Annuler une opération du canevas efface aussi l’aperçu rejeté et ses poignées, même si le pointeur bouge pendant l’attente d’une réponse.
+
+### Champs système des niveaux et unités de mesure
+
+La protection des champs système est indépendante de leur caractère obligatoire. Les choix de niveau comprennent Terrain, Sous-sol, Rez-de-chaussée, Étage, Toiture, Mezzanine et Autre. Les numéros d’étage/sous-sol apparaissent juste après Nom et deviennent obligatoires pour le choix correspondant ; ce sont des entiers de minimum 1 / maximum -1.
+
+| Champ                                   | Libellé SI                                      | inherit_to | Propriétaire du mur |
+| --------------------------------------- | ----------------------------------------------- | ---------- | ------------------- |
+| `floor_name`                            | Nom                                             | —          | —                   |
+| `floor_upper_number`                    | Numéro de l’étage                               | —          | —                   |
+| `floor_basement_number`                 | Numéro du sous-sol                              | —          | —                   |
+| `floor_elevation`                       | Altitude du niveau [m]                          | rooms      | —                   |
+| `floor_height`                          | Hauteur libre sous structure [m]                | rooms      | —                   |
+| `floor_interior_wall_thickness`         | Épaisseur prédominante des murs intérieurs [mm] | walls      | physical_wall       |
+| `floor_interior_wall_plaster`           | État par défaut de l’enduit intérieur           | walls      | wall_face           |
+| `floor_interior_wall_plaster_thickness` | Épaisseur de l’enduit intérieur [mm]            | walls      | wall_face           |
+| `floor_exterior_wall_thickness`         | Épaisseur prédominante des murs extérieurs [mm] | walls      | physical_wall       |
+| `floor_exterior_wall_plaster`           | État par défaut de l’enduit extérieur           | walls      | wall_face           |
+| `floor_exterior_wall_plaster_thickness` | Épaisseur de l’enduit extérieur [mm]            | walls      | wall_face           |
+
+L’altitude prend pour zéro le sol fini du rez-de-chaussée. La hauteur libre sous structure va du sol fini à la sous-face du plancher ou de la toiture, sans tenir compte des faux plafonds. Ces valeurs sont héritées par les pièces, avec modification locale et réinitialisation de l’héritage. Hauteur et épaisseurs prédominantes sont facultatives pour Terrain et Toiture, obligatoires sinon.
+
+L’état de l’enduit est facultatif. Le choix Enduit présent affiche et rend obligatoire l’épaisseur de sa couche. Le fournisseur intérieur couvre toutes les faces donnant sur une pièce, y compris l’intérieur des murs extérieurs ; le fournisseur extérieur couvre les faces découvertes. Une réponse vide signifie inconnu. L’enduit reste distinct de l’épaisseur physique du mur et n’est pas encore dessiné sur le plan. Les réponses explicites d’enduit sont copiées lors d’une division ; les valeurs héritées sont recalculées pour chaque pièce physique.
+
+Définissez `form.measurement_system` à `si` (par défaut) ou `imperial`. Altitudes, hauteurs et longueurs s’affichent en m ou ft décimaux ; les épaisseurs de mur/enduit en mm ou in décimaux. Les mesures système, calculs et géométries canoniques restent en mètres : 300 mm est enregistré comme 0.3. Les comptes et NumericFields personnalisés ordinaires ne sont pas convertis. La distance de division suit le même profil.
+
+Passez la prop dynamique `locale` (`en`, `fr`, `it`, `es`, variantes régionales acceptées) à FormRenderer React/Native ou au composant Form0Form des applications de démarrage. CLI utilise sa langue configurée. Les libellés système, descriptions et libellés des choix changent sans recréer les moteurs ni modifier réponses, valeurs des choix ou historique. Une langue non prise en charge utilise l’anglais. Les textes personnalisés rédigés restent inchangés.
+
+Notes est un texte de démarrage facultatif et modifiable, local au niveau et sans héritage. Les contrôles de pièce générés sont `room_elevation` et `room_structural_clear_height` ; chaque côté canonique possède un `wall_plaster` et un `wall_plaster_thickness`.
