@@ -1,9 +1,23 @@
-# form0-docs-zudoku
+<p align="center">
+  <img
+    src=".github/assets/form0-icon.svg"
+    alt="form0 icon"
+    width="100"
+  />
+</p>
 
-[![CI](https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml)
-[![Docs](https://img.shields.io/badge/docs-docs.form0.dev-2563eb)](https://docs.form0.dev)
-[![Website](https://img.shields.io/badge/site-form0.dev-0f172a)](https://form0.dev)
-![GitHub License](https://img.shields.io/github/license/paqu-io/form0-docs-zudoku)
+<h1 align="center">form0-docs-zudoku</h1>
+
+<p align="center">
+  Multilingual documentation for the form0 open-source ecosystem.
+</p>
+
+<p align="center">
+  <a href="https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml"><img alt="CI" src="https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml/badge.svg"></a>
+  <a href="https://docs.form0.dev"><img alt="Documentation" src="https://img.shields.io/badge/docs-docs.form0.dev-2563eb"></a>
+  <a href="https://form0.dev"><img alt="Website" src="https://img.shields.io/badge/site-form0.dev-0f172a"></a>
+  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/paqu-io/form0-docs-zudoku"></a>
+</p>
 
 > [!NOTE]
 > form0 is in active development and is available to use today. Its schema format and core
