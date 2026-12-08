@@ -1,3 +1,5 @@
+import { ShieldCheck } from "zudoku/icons"
+import { Tooltip, TooltipContent, TooltipTrigger } from "zudoku/ui/Tooltip"
 import { showPreferences } from "vanilla-cookieconsent/dist/cookieconsent.esm.js"
 import { DEFAULT_LOCALE } from "../i18n/constants.js"
 import { t } from "../utils/i18n.js"
@@ -21,8 +23,29 @@ export function SiteFooter() {
 
   return (
     <div className="w-full">
-      <div className="mx-auto flex max-w-screen-2xl flex-col items-center gap-6 px-4 py-8 lg:px-8 sm:flex-row sm:justify-between">
-        <div className="hidden sm:block sm:flex-1" />
+      <div className="mx-auto flex max-w-screen-2xl flex-col items-center gap-6 px-4 py-8 lg:px-8 xl:flex-row xl:justify-between">
+        <div className="flex justify-center xl:flex-1 xl:justify-start">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <a
+                href={`${FORM0_ORIGIN}${locale === DEFAULT_LOCALE ? "/" : `/${locale}`}#faq`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby="footer-post-quantum-description"
+                className="inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                {t("common.footer.postQuantumTls", {}, { locale })}
+              </a>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={6} className="max-w-64">
+              {t("common.footer.postQuantumTlsDescription", {}, { locale })}
+            </TooltipContent>
+          </Tooltip>
+          <span id="footer-post-quantum-description" className="sr-only">
+            {t("common.footer.postQuantumTlsDescription", {}, { locale })}
+          </span>
+        </div>
 
         <div className="flex flex-col items-center gap-1.5 text-center">
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -75,7 +98,7 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-5 sm:flex-1">
+        <div className="flex items-center justify-end gap-5 xl:flex-1">
           {SOCIAL_LINKS.map((social) => (
             <a
               key={social.id}
