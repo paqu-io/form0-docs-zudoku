@@ -9,44 +9,73 @@ deployed or submitted to a real IndexNow endpoint. Promote the intended source h
 through the normal main-branch process; existing feature-branch changes are not automatically
 approved for release by these checks.
 
-Full `npm run check` passed (including build, IndexNow tests and artifact validation).
+Full `npm run check` passed after the Zudoku 0.94.1 upgrade: formatting, four-locale
+i18n/navigation/page parity, **26** docs/toolchain tests, **22** IndexNow tests,
+lint, production build and artifact validation. A clean `npm ci --no-audit --no-fund`
+install passed from the refreshed lockfile. These are local executions of the GitHub
+quality commands; the GitHub-hosted PR run is still pending.
 
 IndexNow regression tests: **22 passed**, including state durability, interruption recovery,
 202 retention, wrong-key/stale-page rejection, nested/flat prerenders, body JSON-LD,
 noindex policy, code-highlight stability and bounded verification retries. Checked manifests
-include only the generated sitemap's canonical/indexable pages. An isolated `npm ci --ignore-scripts --no-audit --no-fund` also passed with the
-committed dependency inputs. YAML parsing, deployment
-step ordering and shared retry/deploy concurrency groups were validated locally.
+include only the generated sitemap's canonical/indexable pages. YAML parsing, deployment step ordering and shared retry/deploy concurrency
+groups were validated locally.
 
 ## Security snapshot
+
+Refreshed on **2026-12-09** after upgrading Zudoku from **0.86.0 to 0.94.1**.
 
 | Audit                   | Total | High | Critical |
 | ----------------------- | ----: | ---: | -------: |
 | Production dependencies |     0 |    0 |        0 |
-| Full dependency tree    |     8 |    4 |        0 |
+| Full dependency tree    |     0 |    0 |        0 |
 
-Landings use aligned React Router 7.18.5; docs use an 8.5.1 override within their existing major. All four pin cross-spawn 7.1.1. Docs pin piscina 5.3.2; form0 docs also patch their existing GraphQL Tools override to 12.0.2. No framework major upgrade or forced audit fix was applied.
+The previous full-tree audit had eight package findings (four high and four moderate).
+The newer framework supplies patched Hono, Glob, Zod and other build dependencies,
+and replaces the older TOML parsing chain. Eight obsolete root override entries were
+removed. The only remaining override is scoped to `@tailwindcss/typography`:
+`postcss-selector-parser` **6.1.5**, a same-major patch for its pinned 6.0.10 dependency.
+See the [selector-parser advisory](https://github.com/advisories/GHSA-rj75-hqrm-r3gf).
 
-The production audit gate remains blocking. The full-tree audit is visible but informational,
-not an all-clear security result. A dev dependency can affect the browser bundle or build
-execution: do not assume these findings are unreachable. Remaining high findings need
-separate reachability/patch review; transitive parent findings can share the same cause.
+The existing GitHub workflow policy is unchanged: the production audit gate is blocking
+and the full-tree audit is informational. Both currently pass locally. Refresh before
+release with `npm run security:audit:prod` and `npm run security:audit:all`.
 
-| Remaining package      | Severity | Reported affected range |
-| ---------------------- | -------- | ----------------------- |
-| remark-mdx-frontmatter | high     | <=5.2.0                 |
-| toml                   | high     | <=5.0.0                 |
-| zod                    | high     | <4.6.6                  |
-| zudoku                 | high     | <=0.94.0                |
+## Zudoku upgrade compatibility review
 
-Refresh before release with `npm run security:audit:prod` and
-`npm run security:audit:all`; npm advisories can change after this snapshot.
-Full audit output links the individual upstream advisories and dependency paths.
+The stable npm release is pinned exactly to 0.94.1. Available upstream release notes
+from 0.87 through 0.94.0 and the published 0.94.1 package metadata/source were reviewed,
+including the [0.89 changes](https://github.com/zuplo/zudoku/releases/tag/v0.89.0),
+[0.91 routing/Markdown changes](https://github.com/zuplo/zudoku/releases/tag/v0.91.0),
+and [0.94 changes](https://github.com/zuplo/zudoku/releases/tag/v0.94.0).
+
+| Area                          | Outcome                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node requirements             | New minimum is 22.22.0; the existing local/CI Node 24.22.1 satisfies it.                                                                                                                                                                                                                                                |
+| Navigation/config schema      | Already uses the current navigation/plugins API; no config migration needed. Stricter route/redirect checks pass.                                                                                                                                                                                                       |
+| MDX/frontmatter and discovery | Real YAML/TOML metadata-export and glob-discovery compatibility tests pass, alongside existing YAML/CLI/GraphQL tests. All 536 current pages use YAML.                                                                                                                                                                  |
+| Native dependency updates     | Vite, GraphQL Yoga, Zod and the new frontmatter chain build and validate without broad version overrides.                                                                                                                                                                                                               |
+| Published routes/content      | All 536 canonical page fingerprints match the pre-upgrade build exactly: zero added, changed or removed URLs due to this upgrade.                                                                                                                                                                                       |
+| Mobile drawer integration     | Browser testing found that the custom close action's synthetic overlay click no longer dismissed the upgraded Radix drawer. It now invokes the drawer's Escape dismissal path, preserving controlled state and focus restoration. The close button and section-link navigation were retested with real pointer clicks.  |
+| Browser acceptance            | 32 combinations of four locales, four viewport widths (390/768/1280/1440), and light/dark themes passed, including footer geometry. Separate desktop/mobile pointer journeys passed for language changes, section navigation, Pagefind search, cookies and post-quantum tooltips; no browser page errors were observed. |
+
+No documentation content, SEO policy or product choices were changed for the upgrade.
+The browser checks are local acceptance checks, not an additional GitHub workflow gate.
+
+For manual acceptance after deployment:
+
+1. Open the quickstart on a mobile-width viewport and open the navigation menu.
+2. Switch themes and close the menu with its close button; expect it to dismiss.
+3. Reopen the menu and choose French; expect the French quickstart and translated UI.
+4. Open the menu and choose Guides; expect the localized guide and a dismissed drawer.
+5. Open Search and search for `validation`; expect results from the built Pagefind index.
+6. Open Manage cookies in the footer; expect the preferences dialog.
+7. Hover or keyboard-focus the footer post-quantum link; expect its existing tooltip.
 
 ## Publication and rollout
 
 The initial fast crawl was HTTP 429 rate-limited. The paced implementation subsequently
-verified all **528** current live canonical pages successfully, without submissions. The implementation now paces real docs GETs at two per second and honors bounded Retry-After responses. The first production baseline can take several minutes; verify preparation succeeds before considering notification setup complete.
+verified all **528** then-live canonical pages successfully, without submissions. The implementation now paces real docs GETs at two per second and honors bounded Retry-After responses. The first production baseline can take several minutes; verify preparation succeeds before considering notification setup complete.
 
 1. Review the security findings and any failing deployment gates above.
 2. Promote/push this host's intended changes to main through the existing workflow.

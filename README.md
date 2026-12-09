@@ -156,4 +156,4 @@ second, so a large docs site can take several minutes. Rate-limit and transient 
 responses get bounded retries honoring Retry-After; an unverified baseline fails closed.
 
 See [INDEXNOW_DEPLOYMENT.md](INDEXNOW_DEPLOYMENT.md) for the dated check results,
-remaining security findings and the release walkthrough.
+current security audit results, Zudoku upgrade review and the release walkthrough.
