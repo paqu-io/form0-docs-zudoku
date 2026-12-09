@@ -16,10 +16,12 @@ en el modo de visualización.
 
 ## Modo de apertura de las filas repetibles
 
-`repeatableEntryMode` acepta `readonly` (predeterminado) o `edit` para las
+`repeatableEntryMode` acepta `readonly` o `edit` para las
 [filas de secciones repetibles](/es/core/fields/containers#repeatablesection) existentes en todos
-los niveles de anidamiento. Las filas existentes se abren en modo de visualización con Edit si el
-registro padre permite editar; las nuevas se abren en modo de edición. Un padre de solo lectura
+los niveles de anidamiento. Sin la opción, las filas existentes se abren en el modo actual del
+registro: en edición mientras se edita el registro (`mode="edit"`, o tras Edit), y en
+visualización en otro caso. `readonly` las abre en modo de visualización, con Edit si el registro
+padre permite editar; las nuevas se abren en modo de edición. Un padre de solo lectura
 permite consultar sus descendientes, pero impide editarlos, añadirlos o eliminarlos. La opción de
 edición directa no anula las restricciones del padre.
 

@@ -1,0 +1,54 @@
+---
+title: MESSAGEBOX
+description: Preguntas gestionadas con botones y entrada de texto opcional.
+---
+
+<PageBadges />
+
+La aplicación muestra la pregunta. La función de respuesta se ejecuta una vez con los valores actuales cuando llega una respuesta válida.
+
+```js
+ON("blur", "amount", function () {
+  MESSAGEBOX(
+    {
+      title: "Confirm",
+      message: "Apply this value?",
+      buttons: [
+        { id: "apply", label: "Apply" },
+        { id: "cancel", label: "Cancel" },
+      ],
+      input: true,
+      placeholder: "Optional note",
+      context: { original: $amount },
+    },
+    function (reply) {
+      if (!reply.cancelled && reply.value === "apply") {
+        SETVALUE("amount", reply.context.original)
+      }
+    },
+  )
+})
+```
+
+## Opciones
+
+`MESSAGEBOX(options, callback)`
+
+- `title`, `message`: string.
+- `buttons`: `string[]` | `{ id, label }[]`.
+- `input`: boolean; `placeholder`: string.
+- `context`: portable object.
+
+Utiliza identificadores de botón estables para traducir las etiquetas. Un botón de texto usa el mismo texto como identificador y etiqueta.
+
+El resultado contiene `value`, `input`, `cancelled` y una copia defensiva de `context`. Al cerrar el diálogo, `cancelled` es true.
+
+## Duración
+
+Las funciones se ejecutan en ámbitos gestionados nuevos y no capturan variables locales externas. Guarda en `context` los valores que deban sobrevivir al manejador original.
+
+El lote original termina antes de que la función lea valores. Cerrar una pregunta no deshace escrituras anteriores. Los editores cerrados, cambios de modo y solicitudes caducadas rechazan respuestas posteriores.
+
+Las aplicaciones presentan operaciones serializables y llaman a `engine.resolveUIRequest(requestId, response)`. Devuelve el mismo resultado detallado que `triggerDetailed()`. Aplica sus operaciones en el flujo gestionado activo; no pongas la respuesta detrás del despacho que la espera. `engine.cancelUIRequests()` invalida las preguntas pendientes. Ambos métodos de despacho siguen siendo síncronos.
+
+Las preguntas no están disponibles en manejadores de validación y cierre. `blur` sigue disparándose al salir de un campo compatible; MESSAGEBOX nunca filtra llamadas del autor silenciosamente. BuildingPlan comprueba por separado que el valor haya cambiado y sea válido.

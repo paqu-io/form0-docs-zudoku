@@ -1,0 +1,54 @@
+---
+title: MESSAGEBOX
+description: Managed questions with buttons and optional text input.
+---
+
+<PageBadges />
+
+The host shows the question. The callback runs once with current field values when a valid reply arrives.
+
+```js
+ON("blur", "amount", function () {
+  MESSAGEBOX(
+    {
+      title: "Confirm",
+      message: "Apply this value?",
+      buttons: [
+        { id: "apply", label: "Apply" },
+        { id: "cancel", label: "Cancel" },
+      ],
+      input: true,
+      placeholder: "Optional note",
+      context: { original: $amount },
+    },
+    function (reply) {
+      if (!reply.cancelled && reply.value === "apply") {
+        SETVALUE("amount", reply.context.original)
+      }
+    },
+  )
+})
+```
+
+## Options
+
+`MESSAGEBOX(options, callback)`
+
+- `title`, `message`: string.
+- `buttons`: `string[]` | `{ id, label }[]`.
+- `input`: boolean; `placeholder`: string.
+- `context`: portable object.
+
+Use stable button IDs when labels are translated. String buttons use the string as both ID and label.
+
+The result contains `value`, `input`, `cancelled` and a defensive copy of `context`. Dismissal sets `cancelled` to true.
+
+## Lifetime
+
+Callbacks run in fresh managed scopes and cannot capture outer local variables. Put values that must survive the original handler in `context`.
+
+The original batch settles before the callback reads values. Dismissing a question does not undo earlier writes. Closed editors, changed modes and stale requests reject later replies.
+
+Custom hosts present serializable operations, then call `engine.resolveUIRequest(requestId, response)`. It returns the same detailed result as `triggerDetailed()`. Apply its operations through the active managed flow; do not queue the reply behind the dispatch waiting for it. `engine.cancelUIRequests()` invalidates pending questions. Both event dispatch methods remain synchronous.
+
+Questions are unavailable in validation and close handlers. `blur` still fires whenever focus leaves a supported field; authored calls are never silently filtered by MESSAGEBOX. BuildingPlan uses a separate internal changed-value and validation guard.

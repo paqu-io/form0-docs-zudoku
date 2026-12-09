@@ -249,3 +249,9 @@ reports a warning.
 Put setup that must run whenever editing begins in a `new-record` or `edit-record` handler, not in
 `load-record`. Helpers your application passes to the engine can have their own side effects, which
 form0 cannot undo.
+
+## MESSAGEBOX
+
+The host shows the question. The callback runs once with current field values when a valid reply arrives. Callbacks run in fresh managed scopes and cannot capture outer local variables. Put values that must survive the original handler in `context`. Custom hosts present serializable operations, then call `engine.resolveUIRequest(requestId, response)`. It returns the same detailed result as `triggerDetailed()`. Apply its operations through the active managed flow; do not queue the reply behind the dispatch waiting for it. `engine.cancelUIRequests()` invalidates pending questions. Both event dispatch methods remain synchronous.
+
+[MESSAGEBOX](/core/builtins/events/messagebox)

@@ -1,0 +1,260 @@
+---
+title: Vision et orientation
+description: Pourquoi form0 construit des règles partagées et exécutables pour les observations faites par des personnes, des agents IA et des machines, ce qui existe aujourd'hui et ce qui reste une orientation.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+form0 est un écosystème open source pour définir, tester et exécuter les règles de la collecte de
+données structurées et des évaluations. Aujourd'hui, ces règles s'exécutent dans vos applications
+web, mobiles et headless. Nous imaginons un avenir dans lequel des personnes, des agents IA et des
+machines créent et utilisent les mêmes définitions, quelle que soit la manière dont une observation
+est faite.
+
+<Callout type="note" title="Une orientation, pas un calendrier de versions">
+  Cette page décrit la direction que prend form0. Ce qui fait déjà partie de form0 est présenté
+  comme disponible ; tout le reste est indiqué comme proposé ou exploratoire.
+</Callout>
+
+## Une réalité. De nombreux observateurs. Des règles partagées.
+
+Les logiciels de formulaires traditionnels partent du principe qu'une personne observe quelque
+chose, regarde un formulaire visuel et saisit des réponses. Cette interface est un détail
+d'implémentation. Le problème de fond reste le même quand le formulaire disparaît : décider ce qui est
+observé, ce que signifie chaque valeur, comment les valeurs sont liées, quelles données sont
+obligatoires, quels calculs s'appliquent et ce qui constitue un enregistrement valide.
+
+Une même inspection pourrait être produite de manières très différentes :
+
+- Une ingénieure de terrain mesure des fissures et saisit les valeurs sur un téléphone.
+- Un collègue dicte l'évaluation à voix haute.
+- Un assistant IA interprète une photographie et propose des valeurs à vérifier.
+- Un instrument relève des mesures environnementales sur place.
+- Un système automatisé inspecte une structure là où la connectivité est limitée.
+
+Le premier cas fonctionne aujourd'hui. Les autres vont d'intégrations que vous pourriez construire
+dès maintenant à des scénarios de recherche. Dans tous les cas, le plus difficile n'est pas
+d'afficher des contrôles, mais de s'accorder sur les règles. form0 vise à rendre ces règles
+rédigeables, compréhensibles, testables et exécutables par chaque participant.
+
+## Le cycle de vie complet
+
+La vision va au-delà d'une IA qui remplit des formulaires. Il s'agit de rendre la définition complète
+d'une évaluation utilisable par les personnes comme par les machines, afin qu'elles collaborent sans
+que chacune implémente sa propre copie des règles métier.
+
+| Étape      | Personnes                                               | Agents IA ou machines                                               | Rôle de form0                                                |
+| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Définir    | Conçoivent champs, contraintes et formules              | Proposent ou affinent des définitions                               | Schéma portable et opérations prises en charge               |
+| Comprendre | Examinent exigences et signification                    | Inspectent types, relations, règles et choix valides                | Métadonnées structurées de création et d'exécution           |
+| Tester     | Examinent cas limites et résultats attendus             | Génèrent des scénarios et comparent les résultats                   | Évaluation déterministe et diagnostics                       |
+| Collecter  | Observent et saisissent des valeurs                     | Proposent des valeurs à partir du langage, de médias ou de capteurs | État d'exécution partagé et validation                       |
+| Évaluer    | Examinent les données incomplètes ou incohérentes       | Exploitent des retours lisibles par machine                         | Conditions, calculs et validation                            |
+| Réutiliser | Déploient des définitions entre équipes et applications | Invoquent des définitions entre agents ou appareils                 | Moteur indépendant du framework et enregistrements portables |
+| Gouverner  | Approuvent, versionnent et auditent les évaluations     | N'agissent que dans le cadre des permissions accordées              | Schémas versionnés gouvernés par votre application           |
+
+## La place de form0
+
+1. **Observation :** une personne, un instrument ou un système intelligent perçoit ou mesure quelque
+   chose.
+2. **Interprétation :** une personne ou un modèle spécialisé propose des valeurs structurées.
+3. **Règles :** un schéma form0 définit les champs, les conditions, les calculs, la validation et la
+   structure de sortie, et le moteur évalue les valeurs proposées par rapport à ce schéma.
+4. **Enregistrement :** les valeurs et les résultats dérivés deviennent un enregistrement structuré
+   pour votre application.
+5. **Décision :** des personnes, des logiciels et des machines l'examinent, le stockent, l'analysent,
+   l'échangent ou agissent en conséquence.
+
+form0 prend en charge l'étape 3. Les autres étapes reviennent aux personnes, aux modèles, aux
+instruments et à votre application. form0 ne fait pas de perception, et réussir la validation ne
+rend pas une donnée exacte.
+
+## Ce qui fonctionne aujourd'hui
+
+form0-core évalue déjà des schémas en mode headless, dans Node.js et dans le navigateur, sans aucune interface. Une application ou un script peut définir des valeurs, évaluer le schéma et lire ce qui est visible, ce qui est obligatoire, les valeurs qui échouent à la validation et l'enregistrement qui en résulte. Consultez [Sortie et enregistrements](/fr/core/output-records).
+
+Le CLI fait de même avec les valeurs que vous fournissez, ce qui est utile pour les tests et l'automatisation. Consultez [Exécuter avec des valeurs](/fr/cli/schemas/run-values).
+
+Ce qui manque encore, c'est une vue compacte de cet état pensée pour les machines : ce qui manque, ce qui est autorisé et ce qui peut être fait ensuite. C'est là que commence l'Horizon 01.
+
+## Horizon 01 : Un langage commun pour les humains et les agents IA
+
+**Objectif :** permettre aux personnes et aux agents IA d'inspecter, de créer, de modifier, de tester
+et de remplir les mêmes définitions d'évaluation grâce à une interface compacte et structurée, sans
+dépendre de captures d'écran d'un formulaire affiché.
+
+Fondations qui existent aujourd'hui :
+
+- Une évaluation pilotée par schéma qui s'exécute en mode headless dans Node.js, dans le navigateur
+  et dans React Native.
+- Des conditions, des calculs, une validation et des événements, évalués par un seul moteur.
+- La définition de valeurs et la lecture de l'état évalué depuis le code.
+- Des exécutions du CLI avec des valeurs fournies, et des tests de schéma.
+- Des [métadonnées d'IA](/fr/core/ai-metadata) facultatives sur les formulaires et les champs, que
+  le moteur ignore et que les outils peuvent lire.
+- La [création assistée par IA](/fr/cli/ai-authoring/overview) dans le CLI, actuellement en
+  préversion.
+
+Travaux proposés :
+
+- Une vue explicite du schéma destinée aux agents : types pris en charge, signification des champs,
+  opérations autorisées et exigences applicables à un instant donné.
+- Des cycles d'exécution lisibles par machine : inspecter, proposer ou définir des valeurs, évaluer,
+  recevoir des diagnostics, résoudre les données manquantes et récupérer le résultat.
+- Des erreurs structurées stables et des deltas d'état couvrant la visibilité, les exigences, les
+  règles de lecture seule, les options autorisées et les champs calculés.
+- Des adaptateurs légers pour les outils et les protocoles qu'utilisent les agents, le moteur form0-core restant la seule référence.
+- Des tests de parité qui font passer une même évaluation par React, React Native et l'usage
+  headless, sections répétables comprises, en documentant les écarts.
+- Des limites d'auteur, des contrôles de permissions et un versionnage des schémas documentés.
+
+## Horizon 02 : Des observations aux preuves structurées
+
+**Objectif :** pouvoir proposer des observations structurées à partir de la voix, du texte,
+d'images, de vidéos ou d'instruments, avec des personnes qui les vérifient et les corrigent quand
+c'est important.
+
+Intégrations possibles :
+
+- Des descriptions orales converties en valeurs candidates.
+- L'interprétation d'images ou de vidéos convertie en observations typées.
+- Des données de capteurs et de localisation accompagnées d'unités, d'horodatages et de contexte.
+- Des questions de suivi pour les données manquantes, guidées par les mêmes règles de schéma.
+- Des références aux preuves sources transmises à l'application hôte.
+- Une revue, une correction et une approbation avant tout usage à fort enjeu.
+
+form0-core n'intégrera ni la reconnaissance vocale, ni la vision par ordinateur, ni le stockage des
+médias, ni l'identité, ni le processus de revue. Ce sont des responsabilités d'adaptateurs ou de
+l'application hôte ; le moteur évalue les valeurs proposées selon le schéma partagé. Pour des
+enregistrements d'origine automatique, une application peut avoir besoin de références aux preuves,
+d'unités, de l'heure de capture, de la version du schéma, du type d'émetteur, de la version du modèle
+ou de l'instrument, de métadonnées de confiance, de revues et d'un historique des corrections. Les
+valeurs de confiance ne sont pas, par défaut, des probabilités calibrées.
+
+## Horizon 03 : Des évaluations structurées au-delà des interfaces humaines
+
+**Objectif :** permettre à des machines connectées, des capteurs et des systèmes automatisés de fournir des observations structurées selon des règles d'évaluation partagées et portables.
+
+Parmi les exemples : des systèmes d'inspection automatisés, des stations environnementales et des capteurs
+distants. Quand cela a du sens, les évaluations pourraient s'exécuter en périphérie et se
+synchroniser plus tard, comme form0 évalue déjà les formulaires sur l'appareil dans les applications
+mobiles, avec ou sans connexion.
+
+Cet horizon soulève des questions ouvertes sur les unités physiques, l'heure de l'observation, la
+localisation, l'identité du système observateur, l'étalonnage des capteurs, la provenance, les seuils
+de revue, la sécurité opérationnelle et la confiance.
+
+Il ne signifie pas que form0 pilote des machines ou des systèmes automatisés, prend des décisions de
+sécurité autonomes ou confirme qu'une mesure de capteur reflète l'état réel du monde.
+
+## Limites
+
+Ce qui reste dans form0 :
+
+- Le format de schéma et les opérations de création.
+- L'état déterministe de l'évaluation : validation, conditions et calculs.
+- Les diagnostics, les tests et l'évaluation par programme.
+- La forme portable de l'enregistrement, et les adaptateurs qui exposent le moteur à différents
+  environnements.
+- Lorsqu'elles seront développées, des descriptions compactes et lisibles par machine des actions
+  valides et de l'état évalué.
+
+Ce qui reste dans votre application, ou dans reform, la plateforme hébergée construite sur form0 :
+
+- L'authentification, l'autorisation, les organisations et le multi-tenant.
+- Le stockage, l'hébergement, le chiffrement des données stockées et la synchronisation.
+- Le cycle de vie des preuves et des médias, et les intégrations de fichiers et de capteurs.
+- Les processus de revue et d'approbation humaines.
+- L'inférence d'IA externe et les intégrations avec des capteurs et des systèmes automatisés.
+- Le stockage de la provenance, l'historique d'audit, les rapports et l'automatisation au-delà d'une
+  seule évaluation.
+
+form0 ne deviendra pas un moteur de workflow généraliste. L'état conditionnel des formulaires et les
+calculs d'évaluation relèvent du cœur. Les approbations entre organisations, l'attribution de tâches
+et les processus de longue durée relèvent des applications hôtes.
+
+<Callout type="info" title="Valider n'est pas vérifier">
+  Un moteur de règles déterministe peut toujours rejeter un champ manquant ou calculer un score
+  dérivé. Il ne peut pas prouver qu'une IA a bien interprété une image, qu'une personne a déclaré
+  honnêtement ou qu'un capteur était étalonné.
+</Callout>
+
+## Sécurité
+
+Les schémas form0 peuvent contenir des expressions et des scripts d'événements JavaScript, qui sont
+du code exécutable. Les modes `SAFE` et `CUSTOM` fournissent des contrôles de validation et de
+configuration ; ce ne sont pas des bacs à sable. Un schéma écrit ou modifié par un agent IA n'est pas
+fiable tant qu'une personne de confiance ne l'a pas relu, et il ne doit pas s'exécuter dans un
+contexte privilégié de navigateur, de serveur, de CLI ou de mobile sans isolation.
+
+Pistes que nous étudions, qui ne sont pas des prérequis pour utiliser form0 aujourd'hui :
+
+- Un profil de règles déclaratif et restreint pour les schémas d'auteurs non fiables.
+- Une exécution isolée pour les schémas auxquels on ne peut pas faire confiance.
+- Des étapes de revue et d'approbation avant la mise en service d'un schéma rédigé par un agent.
+
+Lisez [Sécurité des schémas exécutables](/fr/core/security) et la
+[politique de sécurité de form0-core](https://github.com/paqu-io/form0-core/blob/main/SECURITY.md)
+avant d'exécuter des schémas que vous n'avez pas écrits.
+
+## Disponible aujourd'hui et proposé
+
+| Capacité                                                                    | Statut                                                   |
+| --------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Évaluation headless dans Node.js et le navigateur                           | Disponible                                               |
+| Conditions, calculs, validation et événements                               | Disponible                                               |
+| Bindings React et React Native                                              | Disponible                                               |
+| Exécutions du CLI avec des valeurs fournies, et tests de schéma             | Disponible                                               |
+| Métadonnées d'IA sur les formulaires et les champs                          | Disponible : lues par les outils, ignorées par le moteur |
+| Création de schémas assistée par IA dans le CLI                             | Préversion                                               |
+| Vue destinée aux agents des champs, des exigences et des prochaines actions | Proposé (Horizon 01)                                     |
+| Erreurs structurées stables et deltas d'état                                | Proposé (Horizon 01)                                     |
+| Adaptateurs pour les outils et les protocoles qu'utilisent les agents       | Proposé (Horizon 01)                                     |
+| Références aux preuves et à la provenance des valeurs proposées             | Proposé, dans l'application hôte (Horizon 02)            |
+| Évaluations fournies par des instruments et des machines                    | Exploration à long terme (Horizon 03)                    |
+
+## Questions
+
+### Pourquoi les règles d'évaluation comptent-elles si l'IA peut générer et remplir des formulaires ?
+
+Générer des réponses n'est pas la même chose qu'appliquer de façon cohérente ce qu'exige une
+évaluation valide. form0 fournit des schémas, des conditions, une validation et des calculs
+réutilisables, évalués de la même façon quel que soit le modèle ou l'interface qui a produit les
+valeurs.
+
+### Les agents IA peuvent-ils travailler avec form0 sans regarder un formulaire graphique ?
+
+Oui, à un niveau de base. form0-core évalue les schémas en mode headless, et le CLI exécute des
+schémas avec des valeurs fournies. Un protocole dédié aux agents est une orientation, pas encore une
+interface disponible pour tous.
+
+### form0 est-il conçu pour interpréter des photos, la voix ou des données de capteurs ?
+
+Pas directement. Un logiciel spécialisé transforme ces entrées en valeurs proposées, et form0 les
+évalue par rapport à une définition partagée. Votre application reste responsable des preuves, de la
+revue, des permissions et de la persistance.
+
+### form0 peut-il vérifier qu'une observation physique est vraie ?
+
+Non. La validation déterministe vérifie les règles définies pour une évaluation. Elle ne peut pas
+établir qu'une photographie a été bien interprétée, qu'un capteur était étalonné ou qu'une
+observation reflète le monde physique.
+
+### form0 pourrait-il un jour prendre en charge des évaluations réalisées par des systèmes automatisés ?
+
+Cela fait partie de notre exploration à long terme. Un système automatisé ou un capteur connecté pourrait fournir
+des observations évaluées par le même schéma portable. form0 n'aurait pas besoin de piloter la
+machine ni de réaliser lui-même la perception.
+
+## Contribuer
+
+form0 est développé de manière ouverte. Pour discuter de cette orientation, signaler un manque ou
+proposer une interface, ouvrez une issue sur GitHub :
+
+- [form0-core](https://github.com/paqu-io/form0-core) : le moteur, le schéma et la future vue
+  destinée aux agents.
+- [form0-cli](https://github.com/paqu-io/form0-cli) : la création, les exécutions, les tests et les
+  futurs adaptateurs.
+- [form0-docs-zudoku](https://github.com/paqu-io/form0-docs-zudoku) : cette documentation.

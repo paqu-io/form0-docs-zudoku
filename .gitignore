@@ -33,3 +33,6 @@ yarn-error.log*
 *.tsbuildinfo
 
 .tmp
+
+# Private publication ledger and generated manifest; never deploy these.
+/indexnow/

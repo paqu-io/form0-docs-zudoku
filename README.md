@@ -1,9 +1,23 @@
-# form0-docs-zudoku
+<p align="center">
+  <img
+    src=".github/assets/form0-icon.svg"
+    alt="form0 icon"
+    width="100"
+  />
+</p>
 
-[![CI](https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml)
-[![Docs](https://img.shields.io/badge/docs-docs.form0.dev-2563eb)](https://docs.form0.dev)
-[![Website](https://img.shields.io/badge/site-form0.dev-0f172a)](https://form0.dev)
-![GitHub License](https://img.shields.io/github/license/paqu-io/form0-docs-zudoku)
+<h1 align="center">form0-docs-zudoku</h1>
+
+<p align="center">
+  Multilingual documentation for the form0 open-source ecosystem.
+</p>
+
+<p align="center">
+  <a href="https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml"><img alt="CI" src="https://github.com/paqu-io/form0-docs-zudoku/actions/workflows/deploy-docs.yml/badge.svg"></a>
+  <a href="https://docs.form0.dev"><img alt="Documentation" src="https://img.shields.io/badge/docs-docs.form0.dev-2563eb"></a>
+  <a href="https://form0.dev"><img alt="Website" src="https://img.shields.io/badge/site-form0.dev-0f172a"></a>
+  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/paqu-io/form0-docs-zudoku"></a>
+</p>
 
 > [!NOTE]
 > form0 is in active development and is available to use today. Its schema format and core
@@ -105,3 +119,41 @@ contribute documentation corrections, translations, examples, and site improveme
 ## 📄 License
 
 [MIT](./LICENSE)
+
+## IndexNow
+
+`npm run build` generates a checked semantic publication manifest outside the webroot.
+Only indexable canonical HTML URLs in this site's generated sitemap participate; private,
+untranslated/noindex pages, assets, previews and playground are excluded. Public API
+**documentation** pages remain eligible on docs hosts, not private API endpoints.
+
+- `npm run test:indexnow`: isolated notification/state regression tests (no real submissions).
+- `npm run indexnow:plan`: read-only comparison of the built manifest against production.
+- `npm run indexnow:verify`: read-only public key check **after deployment**.
+
+The production main workflow captures the live baseline before rsync, persists a durable
+outbox, then verifies the public key and changed pages before notifying IndexNow. Unchanged
+pages are not bulk-submitted. HTTP 200 is receipt, not an indexing guarantee; HTTP 202 and
+failed requests retain pending work. Notification failure never rolls back the deployed site.
+The existing workflow trigger and quality/production audit gates are unchanged. Full-tree
+security advisories are also reported, informationally; dev dependencies may still affect
+browser bundles or the build and need review rather than being assumed unreachable.
+
+Each host has its own public key (`public/1b4c96ff2ee0f6523d0b94fda96f909c.txt`) and SSH ledger:
+`~/.local/state/form0-docs-zudoku/indexnow/state.json`, outside `/var/www/docs.form0.dev`.
+The deployment account needs normal SSH read/write access to that private directory using
+the existing DEPLOY_HOST/PORT/USER/SSH_KEY settings. No new API secret is required. The SSH
+connection timeout is bounded at 90 seconds; diagnostic categories redact remote output.
+Do not loosen deployment-key restrictions blindly if preparation fails.
+
+After deploying, review **Prepare durable IndexNow publication state** and **Verify publication
+and notify IndexNow** in GitHub Actions. If needed, run **Retry docs.form0.dev IndexNow notifications**
+from main, which shares the deploy concurrency lock and does not redeploy. Recovery state
+artifacts last 90 days; never publish them into the webroot or delete the authoritative ledger.
+
+The first docs baseline reads the existing sitemap pages at no more than two GETs per
+second, so a large docs site can take several minutes. Rate-limit and transient gateway
+responses get bounded retries honoring Retry-After; an unverified baseline fails closed.
+
+See [INDEXNOW_DEPLOYMENT.md](INDEXNOW_DEPLOYMENT.md) for the dated check results,
+current security audit results, Zudoku upgrade review and the release walkthrough.

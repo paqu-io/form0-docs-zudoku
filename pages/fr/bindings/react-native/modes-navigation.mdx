@@ -17,10 +17,12 @@ confirmation d’abandon.
 
 ## Mode d’ouverture des lignes répétables
 
-`repeatableEntryMode` accepte `readonly` (par défaut) ou `edit` pour les
+`repeatableEntryMode` accepte `readonly` ou `edit` pour les
 [lignes de sections répétables](/fr/core/fields/containers#repeatablesection) existantes à tous les
-niveaux d’imbrication. Les lignes existantes s’ouvrent en consultation avec Edit si leur parent
-permet la modification ; les nouvelles s’ouvrent en modification. Un parent en lecture seule permet
+niveaux d’imbrication. Sans cette option, les lignes existantes s’ouvrent dans le mode courant de
+l’enregistrement : en modification pendant sa modification (`mode="edit"`, ou après Edit), en
+consultation sinon. `readonly` les ouvre en consultation, avec Edit si leur parent permet la
+modification ; les nouvelles s’ouvrent en modification. Un parent en lecture seule permet
 de consulter ses descendants, mais empêche leur modification, leur ajout et leur suppression.
 L’option de modification directe ne contourne pas les restrictions du parent.
 

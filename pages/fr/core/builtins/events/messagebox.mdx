@@ -1,0 +1,54 @@
+---
+title: MESSAGEBOX
+description: Questions gérées avec boutons et saisie de texte facultative.
+---
+
+<PageBadges />
+
+L’application affiche la question. Le rappel s’exécute une fois avec les valeurs actuelles lorsqu’une réponse valide arrive.
+
+```js
+ON("blur", "amount", function () {
+  MESSAGEBOX(
+    {
+      title: "Confirm",
+      message: "Apply this value?",
+      buttons: [
+        { id: "apply", label: "Apply" },
+        { id: "cancel", label: "Cancel" },
+      ],
+      input: true,
+      placeholder: "Optional note",
+      context: { original: $amount },
+    },
+    function (reply) {
+      if (!reply.cancelled && reply.value === "apply") {
+        SETVALUE("amount", reply.context.original)
+      }
+    },
+  )
+})
+```
+
+## Options
+
+`MESSAGEBOX(options, callback)`
+
+- `title`, `message`: string.
+- `buttons`: `string[]` | `{ id, label }[]`.
+- `input`: boolean; `placeholder`: string.
+- `context`: portable object.
+
+Utilisez des identifiants de bouton stables pour traduire les libellés. Un bouton texte utilise ce texte comme identifiant et libellé.
+
+Le résultat contient `value`, `input`, `cancelled` et une copie défensive de `context`. La fermeture du dialogue définit `cancelled` à true.
+
+## Durée de vie
+
+Les rappels s’exécutent dans de nouveaux contextes gérés et ne capturent pas les variables locales externes. Placez dans `context` les valeurs qui doivent survivre au gestionnaire initial.
+
+Le lot initial se termine avant la lecture des valeurs par le rappel. Fermer une question n’annule pas les écritures précédentes. Les éditeurs fermés, changements de mode et requêtes périmées rejettent les réponses ultérieures.
+
+Les applications présentent des opérations sérialisables puis appellent `engine.resolveUIRequest(requestId, response)`. Le résultat détaillé est identique à celui de `triggerDetailed()`. Appliquez ses opérations dans le flux géré actif ; ne placez pas la réponse derrière le traitement qui l’attend. `engine.cancelUIRequests()` invalide les questions en attente. Les deux méthodes de déclenchement restent synchrones.
+
+Les questions sont interdites pendant la validation et la fermeture. `blur` se déclenche toujours quand le champ compatible perd le focus ; MESSAGEBOX ne filtre jamais silencieusement les appels de l’auteur. BuildingPlan vérifie séparément que la valeur a changé et est valide.

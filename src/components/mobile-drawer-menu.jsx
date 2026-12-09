@@ -48,7 +48,15 @@ function findDrawerMounts() {
 }
 
 function closeHeaderDrawer() {
-  document.querySelector("[data-vaul-overlay]")?.click()
+  const drawer = findHeaderDrawer()
+  if (drawer?.getAttribute("data-state") !== "open") return
+
+  // Radix dismisses on outside pointer events, not a synthetic overlay click.
+  // Use the drawer's existing Escape handling so its controlled state and
+  // focus restoration stay in sync for both the close button and section links.
+  drawer.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+  )
 }
 
 function DrawerCloseButton() {
