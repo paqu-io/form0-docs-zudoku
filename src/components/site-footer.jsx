@@ -23,11 +23,11 @@ export function SiteFooter() {
 
   return (
     <div className="w-full">
-      <div className="mx-auto max-w-screen-2xl px-4 py-8 lg:px-8 grid items-center justify-items-center gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
-        <div aria-hidden="true" className="hidden xl:block" />
+      <div className="mx-auto max-w-screen-2xl px-4 py-8 lg:px-8 grid items-center justify-items-center gap-6 xl:gap-y-1.5 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+        <div aria-hidden="true" className="hidden xl:block xl:col-start-1 xl:row-start-2" />
 
-        <div className="flex min-w-0 w-full flex-col items-center gap-1.5 text-center text-xs">
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <div className="flex min-w-0 w-full flex-col items-center gap-1.5 text-center text-xs xl:contents">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 xl:col-span-3 xl:col-start-1 xl:row-start-1">
             <a
               href={localizedHref(FORM0_ORIGIN, "/privacy", locale)}
               className={legalLinkClass}
@@ -56,30 +56,34 @@ export function SiteFooter() {
             <button type="button" onClick={() => showPreferences()} className={legalLinkClass}>
               {t("common.footer.manageCookies", {}, { locale })}
             </button>
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className={dotClass}>
+                ·
+              </span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a
+                    href={`${FORM0_ORIGIN}${locale === DEFAULT_LOCALE ? "/" : `/${locale}`}#faq`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-describedby="footer-post-quantum-description"
+                    className="inline-flex items-center gap-2 text-xs text-muted-foreground/70 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  >
+                    <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                    {t("common.footer.postQuantumTls", {}, { locale })}
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={6} className="max-w-64">
+                  {t("common.footer.postQuantumTlsDescription", {}, { locale })}
+                </TooltipContent>
+              </Tooltip>
+              <span id="footer-post-quantum-description" className="sr-only">
+                {t("common.footer.postQuantumTlsDescription", {}, { locale })}
+              </span>
+            </span>
           </div>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <a
-                href={`${FORM0_ORIGIN}${locale === DEFAULT_LOCALE ? "/" : `/${locale}`}#faq`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-describedby="footer-post-quantum-description"
-                className="inline-flex items-center gap-2 text-xs text-muted-foreground/70 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-              >
-                <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
-                {t("common.footer.postQuantumTls", {}, { locale })}
-              </a>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={6} className="max-w-64">
-              {t("common.footer.postQuantumTlsDescription", {}, { locale })}
-            </TooltipContent>
-          </Tooltip>
-          <span id="footer-post-quantum-description" className="sr-only">
-            {t("common.footer.postQuantumTlsDescription", {}, { locale })}
-          </span>
-
-          <p className="flex flex-wrap items-center justify-center gap-x-2 text-xs text-muted-foreground/70">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 text-xs text-muted-foreground/70 xl:col-start-2 xl:row-start-2">
             <span>{t("common.footer.copyright", { year }, { locale })}</span>
             <span aria-hidden="true" className={dotClass}>
               ·
@@ -98,7 +102,7 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-5 xl:justify-self-end">
+        <div className="flex items-center justify-end gap-5 xl:justify-self-end xl:col-start-3 xl:row-start-2">
           {SOCIAL_LINKS.map((social) => (
             <a
               key={social.id}
