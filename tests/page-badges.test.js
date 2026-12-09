@@ -40,4 +40,6 @@ test("unknown routes have no badges", () => {
   assert.deepEqual(badgesForPath("/api"), [])
   assert.deepEqual(badgesForPath("/getting-started/how-form0-compares"), [])
   assert.deepEqual(badgesForPath("/it/getting-started/how-form0-compares"), [])
+  assert.deepEqual(badgesForPath("/getting-started/vision-and-direction"), [])
+  assert.deepEqual(badgesForPath("/es/getting-started/vision-and-direction"), [])
 })

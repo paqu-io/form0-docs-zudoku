@@ -442,3 +442,11 @@ opzionale di form: `"repeatable_recalculation": "automatic" | "confirm"`. Se ome
 Confirm richiede revisione quando cambiano calcoli figli; non autorizza l’invio di valori mantenuti.
 L’host deve abilitarlo esplicitamente. Può richiedere conferma, senza indebolire quella dello schema.
 Le bozze mantengono valori figli accettati senza dialogo.
+
+## measurement_system
+
+Profilo delle unità dei controlli di sistema BuildingPlan. Facoltativo: `si` (predefinito) o `imperial`. SI mostra lunghezze in metri e spessori in millimetri; Imperial usa piedi e pollici decimali. Le misure canoniche rimangono metri; i normali valori numerici personalizzati e senza unità non cambiano. La lingua è fornita dinamicamente tramite `locale`, indipendentemente dalle unità.
+
+```json
+{ "form": { "measurement_system": "si" } }
+```

@@ -97,6 +97,8 @@ aunque en los esquemas escritos a mano también se aceptan referencias por `data
 
 ## BuildingPlanSection
 
+BuildingPlan versión 2 conserva el lienzo y los editores anidados habituales Add/Edit/Save/Cancel. Cada muro físico posee un tramo recto, incluidas las diagonales. Un cambio de dirección, una división intencionada o un cambio de habitaciones adyacentes crea otro propietario, aunque coincidan los valores. Un muro de 6 m compartido solo en sus 2 m centrales se convierte en tres piezas físicas de 2 m.
+
 ```json
 {
   "type": "BuildingPlanSection",
@@ -109,18 +111,72 @@ aunque en los esquemas escritos a mano también se aceptan referencias por `data
   "visible_conditions": null,
   "read_only": false,
   "read_only_conditions": null,
-  "building_plan": { "nodes": [], "edges": [] },
-  "node_overrides": null,
-  "elements": []
+  "node_overrides": null
 }
 ```
 
-Atributos adicionales:
+Cada muro posee dos lados canónicos. Las filas orientadas a una habitación referencian un lado. Con espacio de habitación a ambos lados es interior, incluso una partición dentro de la misma habitación; con un lado ocupado y el otro descubierto es exterior en el plano actual. El contacto puntual no crea cobertura compartida. Las respuestas exteriores conservan su identidad al adjuntar una habitación.
 
-- `building_plan`: estructura que describe la topología del plano.
-- `node_overrides`: modificaciones que se aplican a los nodos generados.
+El editor del muro también ofrece el otro lado cuando está descubierto o da a la misma habitación, con la etiqueta Exterior u Opposite face. Una partición dentro de una habitación tiene así dos superficies editables de forma independiente. La aplicabilidad de las superficies sigue usando el contexto de habitación de cada lado canónico.
 
-<Callout type="info" title="Building plan expansion">
-  BuildingPlanSection se expande en RepeatableSection anidadas en tiempo de ejecución. Pronto
-  ampliaremos esta documentación con ejemplos completos.
-</Callout>
+Escribe definiciones y referencias personalizadas mediante `node_overrides`. El compilador añade los nodos predefinidos y una sección integrada protegida de campos del sistema. Los `elements` generados y los metadatos `building_plan` no pertenecen al esquema de autor. El compilador determina si cada control de sistema es obligatorio, condicional u opcional; las coordenadas, identidades y referencias permanecen internas. Los tipos constructivos y materiales son campos personalizados editables.
+
+Puedes añadir campos, secciones integradas y secciones repetibles normales dentro de los nodos predefinidos, fuera de la sección protegida. Los objetos siguen disponibles. No hay una colección Observations predefinida ni un ámbito privilegiado de observaciones; una colección de inspección se comporta como cualquier colección del autor.
+
+Configura un campo con `building_plan`: `property` identifica la propiedad semántica; `scope` selecciona `physical_wall` o `wall_face`; `inherit_to` selecciona un tipo descendiente predefinido. `applies_to` admite `exposure`, `surface` y condiciones de origen con ámbito. `on_split` acepta `copy` o `confirm`; por defecto pide confirmar las respuestas y colecciones explícitas asociadas al muro.
+
+Los proveedores compatibles alimentan un único control de destino. La resolución sigue la respuesta explícita del destino, el proveedor antecesor explícito aplicable más cercano, uno más lejano y el valor del esquema. La herencia permanece activa hasta sobrescribirla; Reset la restaura. Los valores vacíos o desconocidos explícitos conservan la intención. Los valores de habitaciones que comparten un muro deben coincidir o resolverse con una respuesta física común. La visibilidad afecta la presentación; la aplicabilidad controla el enrutamiento. Las secciones integradas conservan su contexto; las colecciones repetidas no se heredan ni proporcionan valores ambiguos.
+
+Una edición física desde una habitación afecta a su pieza física completa. Una edición de superficie afecta al lado canónico; los cálculos exteriores usan el contexto propio de ese lado. La división conserva al propietario original en su extremo de referencia, registra el linaje y reubica las referencias de las aberturas sin cambiar identidad, posición mundial o dimensiones. Una división a través de una abertura exige recuperación. Rejoin requiere colinealidad, la misma adyacencia y respuestas e intención de sobrescritura compatibles. Las divisiones deliberadas sobreviven a la limpieza automática.
+
+Las etiquetas automáticas identifican de forma coherente a los muros físicos en el lienzo y en el campo de sistema, incluidas las dos vistas de un muro compartido. Los propietarios conservados mantienen su etiqueta; las piezas nuevas de una división o un quiebro reciben sufijos disponibles como `W4.1`. Los demás muros no se renumeran. Las etiquetas explícitas del usuario siguen siendo editables y se conservan.
+
+En una unión automática por adyacencia, el retorno de un quiebro de una pieza exterior puede ajustarse a la franja del muro vecino existente, manteniendo fijo el contorno de esa habitación y creando cobertura compartida donde corresponda. Se tiene en cuenta el espesor; siguen vigentes los controles de solapamiento, bloqueos, aberturas y respuestas. El lienzo presenta las preguntas gestionadas necesarias antes de aceptar la geometría. Cancelarlas conserva la geometría aceptada. Alt omite el ajuste magnético, conservando la validación y las preguntas necesarias.
+
+Los controles de texto y número conservan change y blur, sin añadir Done/Enter. Las decisiones internas se ejecutan tras completar una edición válida y modificada; un blur sin cambios o inválido no abre preguntas. Las selecciones discretas se completan al elegir. Save termina la edición enfocada y resuelve decisiones pendientes. Cancel cierra el borrador sin forzar otra pregunta de blur.
+
+Las decisiones internas usan directamente el servicio de preguntas y no se pueden alterar desde eventos o funciones auxiliares del autor. `editingPolicy.inheritedChangePolicy` vale `apply` por defecto en todas las aplicaciones: las operaciones topológicas usan los nuevos valores heredados. CLI Settings expone `ask` o `apply`; las demás aplicaciones definen `ask` en el código. Con `ask`, una operación topológica pregunta una vez si cambia valores físicos heredados: usar nuevos valores, conservar los anteriores como respuestas explícitas o cancelar. Los cambios solo de origen no preguntan. El modo automático conserva respuestas explícitas y comprobaciones geométricas. Cambiar la preferencia no modifica datos ni historial.
+
+`editingPolicy.thicknessAnchor` conserva `room_face` y `midline`. Alineación, desplazamiento automático, fijaciones y gestos mantienen sus controles. Vista previa, preguntas, referencias y geometría aceptada forman una transacción reversible. Se conservan la cancelación anidada y las protecciones contra editores obsoletos.
+
+La persistencia sigue usando registros anidados con modelos y geometría como cadenas JSON de versión 2. `segments` contiene exactamente un tramo geométrico sin propiedades físicas propias. Los registros canónicos se guardan una vez; se excluyen las proyecciones de habitación. Los esquemas y registros de desarrollo de versión 1 se rechazan sin migración. Costes, funciones de cantidades, integración reform y exportadores quedan fuera del contrato.
+
+El editor CLI muestra nodos virtuales predefinidos, referencias protegidas de campos del sistema y entradas para colocar controles personalizados heredados. La presentación personalizada usa `property_overrides`; el enrutamiento del sistema usa referencias en `system_bindings`. Editar esas entradas conserva las definiciones del autor sin guardar controles expandidos en el esquema original.
+
+Un retranqueo de espesor o una tapa de unión cubierta por el material de los muros incidentes es geometría de perfil derivada, sin otro muro físico ni respuestas independientes. Un retorno real de un quiebro sigue siendo un tramo físico aunque sea más corto que el espesor del muro. Las referencias de perfil conservan la continuidad geométrica tras recargar el registro y en ediciones posteriores.
+
+En una unión de tres habitaciones, la franja sobre el muro divisorio compartido también puede ser material de unión, sin otra fila de muro. Los cambios de espesor completan automáticamente la esquina exterior entre las franjas de los muros adyacentes y actualizan de forma coherente el contorno del espacio libre de la habitación vecina. Al reducir el espesor, ese espacio vuelve a quedar libre. Se protegen los cortes deliberados y las respuestas independientes.
+
+Los límites automáticos de adyacencia obsoletos desaparecen si coinciden la cobertura restante y la intención de las respuestas. Se conservan los cortes deliberados y las respuestas físicas o superficiales diferentes. Los límites automáticos rectos conservados se pueden seleccionar con Rejoin; las adyacencias o respuestas incompatibles reciben una explicación en lugar de fusionarse silenciosamente.
+
+Los puntos automáticos de adyacencia no fijan las esquinas de las habitaciones. Cuando una edición los cruza, la cobertura automática desaparecida y los perfiles de espesor derivados se contraen siguiendo el nuevo contorno. Las excepciones geométricas de un tramo automático que desaparece no se transfieren a otro tramo; las respuestas y registros personalizados distintos siguen protegidos y las aberturas afectadas usan la confirmación explícita de eliminación existente.
+
+CLI Settings también ofrece **Copiar automáticamente las respuestas personalizadas**, mediante `editingPolicy.copyCustomAnswersAutomatically`. Empieza desactivado en CLI y las sesiones del núcleo, y activado en React y React Native. Activarlo autoriza explícitamente copiar respuestas escalares personalizadas y registros anidados en divisiones futuras, incluidos campos cuyo `on_split` es `confirm`. Desactivarlo restaura esas preguntas. Esta preferencia es independiente de las revisiones de valores heredados: siguen activos los conflictos, la protección de solo lectura, la recuperación de aberturas y MESSAGEBOX del autor. Cambiar cualquiera de las preferencias no modifica datos ni historial. Cancelar una operación del lienzo también elimina la vista previa rechazada y sus controles, incluso si se mueve el puntero mientras se espera una respuesta.
+
+### Controles de sistema de plantas y unidades de medida
+
+La protección de los controles de sistema es independiente de su obligatoriedad. Las plantas incluyen Levantamiento del terreno, Sótano, Planta baja, Planta superior, Cubierta, Entreplanta y Otro. Los números de planta superior/sótano aparecen justo después de Nombre y son obligatorios para la selección correspondiente; son enteros con mínimo 1 / máximo -1.
+
+| Campo                                   | Etiqueta SI                                      | inherit_to | Propietario del muro |
+| --------------------------------------- | ------------------------------------------------ | ---------- | -------------------- |
+| `floor_name`                            | Nombre                                           | —          | —                    |
+| `floor_upper_number`                    | Número de planta superior                        | —          | —                    |
+| `floor_basement_number`                 | Número de sótano                                 | —          | —                    |
+| `floor_elevation`                       | Cota de la planta [m]                            | rooms      | —                    |
+| `floor_height`                          | Altura libre estructural [m]                     | rooms      | —                    |
+| `floor_interior_wall_thickness`         | Espesor predominante de muros interiores [mm]    | walls      | physical_wall        |
+| `floor_interior_wall_plaster`           | Estado predeterminado del enlucido interior      | walls      | wall_face            |
+| `floor_interior_wall_plaster_thickness` | Espesor del enlucido interior [mm]               | walls      | wall_face            |
+| `floor_exterior_wall_thickness`         | Espesor predominante de muros exteriores [mm]    | walls      | physical_wall        |
+| `floor_exterior_wall_plaster`           | Estado predeterminado del revestimiento exterior | walls      | wall_face            |
+| `floor_exterior_wall_plaster_thickness` | Espesor del revestimiento exterior [mm]          | walls      | wall_face            |
+
+La cota usa como cero el suelo terminado de la planta baja. La altura libre estructural va del suelo terminado a la cara inferior del forjado o cubierta, ignorando falsos techos. Ambas proporcionan valores heredados a las habitaciones, con modificación local y restablecimiento de la herencia. Altura y espesores predominantes son opcionales para Levantamiento del terreno y Cubierta, obligatorios en los demás casos.
+
+El estado del enlucido es opcional. Seleccionar Con enlucido muestra y exige el espesor de su capa. El proveedor interior cubre todas las caras orientadas a habitaciones, incluidas las interiores de muros exteriores; el exterior cubre las caras descubiertas. Una respuesta vacía significa desconocido. El enlucido permanece separado del espesor físico del muro y aún no se dibuja en el plano. Las respuestas explícitas de enlucido se copian al dividir; los valores heredados se resuelven para cada pieza.
+
+Establezca `form.measurement_system` en `si` (predeterminado) o `imperial`. Cotas, alturas y longitudes se muestran en m o ft decimales; los espesores de muro/enlucido en mm o in decimales. Las medidas de sistema, cálculos y geometría canónica permanecen en metros: 300 mm se guarda como 0.3. Los recuentos y NumericFields personalizados ordinarios no se convierten. La distancia de división usa el mismo perfil.
+
+Pase la prop dinámica `locale` (`en`, `fr`, `it`, `es`, incluidas variantes regionales) a FormRenderer React/Native o al componente Form0Form de las aplicaciones iniciales. CLI usa su idioma configurado. Cambian las etiquetas de sistema, descripciones y etiquetas de opciones sin recrear motores ni modificar respuestas, valores de opciones o historial. Los idiomas no admitidos usan inglés. Los textos personalizados conservan su contenido original.
+
+Notes es texto inicial opcional y editable, local a la planta y sin herencia. Los controles generados en habitaciones son `room_elevation` y `room_structural_clear_height`; cada cara canónica tiene `wall_plaster` y `wall_plaster_thickness`.

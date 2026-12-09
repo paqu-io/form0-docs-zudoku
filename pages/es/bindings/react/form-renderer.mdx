@@ -23,22 +23,22 @@ secciones y genera registros estructurados al enviar.
 
 ## Propiedades esenciales
 
-| Propiedad               | Finalidad                                                                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schema`                | Un esquema form0 que contiene `form.elements`.                                                                                                                                    |
-| `initialValues`         | Valores iniciales de los campos no repetibles.                                                                                                                                    |
-| `initialSnapshot`       | Restaura a la vez los valores sin procesar, el estado de las secciones repetibles y las marcas de tiempo.                                                                         |
-| `overrideValues`        | Aplica valores prioritarios sobre los valores iniciales.                                                                                                                          |
-| `onSubmit`              | Recibe el registro estructurado y los metadatos del envío.                                                                                                                        |
-| `submissionDiagnostics` | Controla los informes de fallos de guardado (activos) y los bloqueos de validación (inactivos).                                                                                   |
-| `submissionOptions`     | Define las opciones de revisión, los mensajes y `validateHiddenValues`.                                                                                                           |
-| `onResolveHiddenValue`  | Permite que tu aplicación [corrija un valor oculto](/es/bindings/react/values-snapshots-submission#resolver-un-valor-oculto-que-no-pasa-la-validación) que no pasa la validación. |
-| `initialFreshness`      | Restaura el `freshness` guardado de un registro.                                                                                                                                  |
-| `eventDiagnostics`      | Controla los informes de eventos fallidos (activos).                                                                                                                              |
-| `onSnapshotChange`      | Observa los snapshots iniciales y los de cambios del usuario.                                                                                                                     |
-| `mode`                  | Empieza en modo `edit` o `readonly`.                                                                                                                                              |
-| `repeatableEntryMode`   | Apertura de [filas de secciones repetibles](/es/core/fields/containers#repeatablesection) existentes: `readonly` (predeterminado) o `edit`; las nuevas se abren en edición.       |
-| `formWidth`             | Ancho máximo del formulario, como `100%`. El valor predeterminado es `30vw`.                                                                                                      |
+| Propiedad               | Finalidad                                                                                                                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                | Un esquema form0 que contiene `form.elements`.                                                                                                                                                                  |
+| `initialValues`         | Valores iniciales de los campos no repetibles.                                                                                                                                                                  |
+| `initialSnapshot`       | Restaura a la vez los valores sin procesar, el estado de las secciones repetibles y las marcas de tiempo.                                                                                                       |
+| `overrideValues`        | Aplica valores prioritarios sobre los valores iniciales.                                                                                                                                                        |
+| `onSubmit`              | Recibe el registro estructurado y los metadatos del envío.                                                                                                                                                      |
+| `submissionDiagnostics` | Controla los informes de fallos de guardado (activos) y los bloqueos de validación (inactivos).                                                                                                                 |
+| `submissionOptions`     | Define las opciones de revisión, los mensajes y `validateHiddenValues`.                                                                                                                                         |
+| `onResolveHiddenValue`  | Permite que tu aplicación [corrija un valor oculto](/es/bindings/react/values-snapshots-submission#resolver-un-valor-oculto-que-no-pasa-la-validación) que no pasa la validación.                               |
+| `initialFreshness`      | Restaura el `freshness` guardado de un registro.                                                                                                                                                                |
+| `eventDiagnostics`      | Controla los informes de eventos fallidos (activos).                                                                                                                                                            |
+| `onSnapshotChange`      | Observa los snapshots iniciales y los de cambios del usuario.                                                                                                                                                   |
+| `mode`                  | Empieza en modo `edit` o `readonly`.                                                                                                                                                                            |
+| `repeatableEntryMode`   | Apertura de [filas de secciones repetibles](/es/core/fields/containers#repeatablesection) existentes: `readonly` o `edit`; de forma predeterminada el modo actual del registro; las nuevas se abren en edición. |
+| `formWidth`             | Ancho máximo del formulario, como `100%`. El valor predeterminado es `30vw`.                                                                                                                                    |
 
 ## Interfaz y estado propios de la aplicación
 
@@ -251,3 +251,11 @@ cambian valores, validación, registros ni recuentos de evaluaciones.
 
 1. Sustituye `1` por el identificador de texto de una de las opciones del campo y vuelve a abrir el
    formulario. La opción queda seleccionada, y la consola no muestra ningún informe.
+
+## locale
+
+`locale` es una prop dinámica de presentación para etiquetas de sistema BuildingPlan, descripciones y etiquetas de opciones: `en` (predeterminado), `fr`, `it`, `es`, con variantes regionales y fallback inglés. Pase directamente el idioma de la aplicación; los cambios conservan borradores y sesiones de motor. Las unidades vienen de `schema.form.measurement_system`; las medidas de sistema guardadas permanecen en metros.
+
+```jsx
+<FormRenderer schema={schema} locale={applicationLanguage} />
+```

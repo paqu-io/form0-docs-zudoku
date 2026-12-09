@@ -1,0 +1,250 @@
+---
+title: Vision and direction
+description: Why form0 is building shared, executable rules for observations made by people, AI agents, and machines, what exists today, and what is still a direction.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+form0 is an open-source ecosystem for defining, testing, and executing the rules of structured data
+collection and assessment. Today those rules run in your web, mobile, and headless applications. We
+envision a future in which people, AI agents, and machines author and use the same definitions,
+however an observation is made.
+
+<Callout type="note" title="A direction, not a release schedule">
+  This page describes where form0 is heading. What is already part of form0 is described as
+  available; everything else is marked as proposed or exploratory.
+</Callout>
+
+## One reality. Many observers. Shared rules.
+
+Traditional form software assumes that a person observes something, looks at a visual form, and
+types answers. That interface is an implementation detail. The underlying problem stays the same
+when the form disappears: deciding what is observed, what each value means, how values relate,
+which data is required, which calculations apply, and what counts as a valid record.
+
+The same inspection could be produced in very different ways:
+
+- A field engineer measures cracks and enters the values on a phone.
+- A colleague dictates the assessment by voice.
+- An AI assistant interprets a photograph and proposes values for review.
+- An instrument captures environmental measurements on site.
+- An automated system inspects a structure where connectivity is limited.
+
+The first of these works today. The others range from integrations you could build now to research
+scenarios. In every case the hard part is not rendering controls. It is agreeing on the rules. form0
+aims to make those rules authorable, understandable, testable, and executable for every participant.
+
+## The complete lifecycle
+
+The vision covers more than AI filling in forms. It is about making the whole assessment definition
+usable by both people and machines, so they can collaborate on it without each implementing its own
+copy of the business rules.
+
+| Stage      | People                                   | AI agents or machines                                  | form0's role                                      |
+| ---------- | ---------------------------------------- | ------------------------------------------------------ | ------------------------------------------------- |
+| Define     | Design fields, constraints, and formulas | Propose or refine definitions                          | Portable schema and supported operations          |
+| Understand | Review requirements and meaning          | Inspect types, relationships, rules, and valid choices | Structured authoring and execution metadata       |
+| Test       | Review edge cases and expected outcomes  | Generate scenarios and compare results                 | Deterministic evaluation and diagnostics          |
+| Collect    | Observe and enter values                 | Propose values from language, media, or sensors        | Shared runtime state and validation               |
+| Evaluate   | Review incomplete or inconsistent data   | Consume machine-readable feedback                      | Conditions, calculations, and validation          |
+| Reuse      | Deploy definitions across teams and apps | Invoke definitions across agents or devices            | Framework-independent engine and portable records |
+| Govern     | Approve, version, and audit assessments  | Operate only within granted permissions                | Versioned schemas that your application governs   |
+
+## How form0 fits
+
+1. **Observation:** a person, an instrument, or an intelligent system perceives or measures
+   something.
+2. **Interpretation:** a person or a specialized model proposes structured values.
+3. **Rules:** a form0 schema defines fields, conditions, calculations, validation, and output
+   structure, and the engine evaluates the proposed values against it.
+4. **Record:** values and derived results become a structured record for your application.
+5. **Decision:** people, software, and machines review, store, analyze, exchange, or act on it.
+
+form0 owns step 3. The other steps belong to people, models, instruments, and your application.
+form0 does not perform perception, and passing validation does not make an input accurate.
+
+## What works today
+
+form0-core already evaluates schemas headlessly, in Node.js and in the browser, without any UI. An
+application or a script can set values, evaluate the schema, and read back what is visible, what is
+required, which values fail validation, and the resulting record. See
+[Output and records](/core/output-records).
+
+The CLI does the same with values you supply, which is useful for tests and automation. See
+[Run with values](/cli/schemas/run-values).
+
+What is still missing is a compact, machine-oriented view of that state: what is missing, what is
+allowed, and what can be done next. That is where Horizon 01 starts.
+
+## Horizon 01: A common language for humans and AI agents
+
+**Goal:** people and AI agents can inspect, create, modify, test, and complete the same assessment
+definitions through a compact, structured interface, without relying on screenshots of a rendered
+form.
+
+Foundations that exist today:
+
+- Schema-driven evaluation that runs headlessly in Node.js, in the browser, and in React Native.
+- Conditions, calculations, validation, and events, evaluated by one engine.
+- Setting values and reading the evaluated state from code.
+- CLI runs with supplied values, and schema tests.
+- Optional [AI metadata](/core/ai-metadata) on forms and fields, which the engine ignores and
+  tooling can read.
+- [AI-assisted authoring](/cli/ai-authoring/overview) in the CLI, currently in preview.
+
+Proposed next work:
+
+- An explicit agent-facing view of a schema: supported types, field meaning, allowed operations, and
+  the requirements that apply right now.
+- Machine-readable execution cycles: inspect, propose or set values, evaluate, receive diagnostics,
+  resolve missing inputs, and retrieve the result.
+- Stable structured errors and state deltas, covering visibility, requirements, read-only rules,
+  allowed options, and calculated fields.
+- Thin adapters for the tools and protocols that agents use, with the form0-core engine remaining the
+  single authority.
+- Parity tests that run one assessment through React, React Native, and headless use, including
+  repeatable sections, with any gaps documented.
+- Documented authorship boundaries, permission checks, and schema versioning.
+
+## Horizon 02: From observations to structured evidence
+
+**Goal:** structured observations can be proposed from speech, text, images, video, or instruments,
+with people reviewing and correcting them where it matters.
+
+Potential integrations:
+
+- Voice descriptions mapped to candidate values.
+- Image or video interpretation mapped to typed observations.
+- Sensor and location data attached with units, timestamps, and context.
+- Follow-up questions for missing data, driven by the same schema rules.
+- References to source evidence handed to the host application.
+- Review, correction, and approval before high-consequence use.
+
+form0-core will not absorb speech recognition, computer vision, media storage, identity, or the
+review workflow. Those are adapters or host responsibilities; the engine evaluates proposed values
+under the shared schema. For machine-originated records, a host may need evidence references, units,
+capture time, the schema version, the type of originator, the model or instrument version,
+confidence metadata, reviews, and correction history. Confidence values are not calibrated
+probabilities by default.
+
+## Horizon 03: Structured assessments beyond human interfaces
+
+**Goal:** connected machines, sensors, and automated systems contribute structured observations
+under shared, portable assessment rules.
+
+Examples include automated inspection systems, environmental stations, and remote sensors. Where it makes
+sense, assessments could run at the edge and synchronize later, the way form0 already evaluates
+forms on the device in mobile apps, with or without a connection.
+
+This horizon raises open questions about physical units, observation time, location, the identity
+of the observing system, sensor calibration, provenance, review thresholds, operational safety, and
+trust.
+
+It does not mean that form0 controls machines or automated systems, makes autonomous safety
+decisions, or confirms that a sensor reading reflects the true state of the world.
+
+## Boundaries
+
+What stays in form0:
+
+- The schema format and authoring operations.
+- Deterministic assessment state: validation, conditions, and calculations.
+- Diagnostics, testing, and programmatic evaluation.
+- The portable record shape, and adapters that expose the engine to different runtimes.
+- When developed, compact machine-readable descriptions of valid actions and evaluated state.
+
+What stays in your application, or in reform, the hosted platform built on form0:
+
+- Authentication, authorization, organizations, and tenancy.
+- Storage, hosting, encryption of stored data, and synchronization.
+- The evidence and media lifecycle, and file and sensor integrations.
+- Human review and approval workflows.
+- External AI inference, and integrations with sensors and automated systems.
+- Provenance storage, audit history, reporting, and automation beyond a single assessment.
+
+form0 is not becoming a general workflow engine. Conditional form state and assessment calculations
+belong in the core. Cross-organization approvals, task assignment, and long-running processes belong
+in host applications.
+
+<Callout type="info" title="Validation is not verification">
+  A deterministic rule engine can consistently reject a missing field or compute a derived score. It
+  cannot prove that an AI interpreted an image correctly, that a person reported honestly, or that a
+  sensor was calibrated.
+</Callout>
+
+## Security
+
+form0 schemas can contain JavaScript expressions and event scripts, which are executable code. The
+`SAFE` and `CUSTOM` modes provide validation and configuration controls; they are not sandboxes. A
+schema written or changed by an AI agent is untrusted until someone you trust has reviewed it, and
+it must not run in a privileged browser, server, CLI, or mobile context without isolation.
+
+Directions we are investigating, which are not prerequisites for using form0 today:
+
+- A constrained declarative rules profile for schemas from untrusted authors.
+- Isolated execution for schemas that cannot be trusted.
+- Review and approval gates before an agent-authored schema goes live.
+
+Read [Executable schema security](/core/security) and the
+[form0-core security policy](https://github.com/paqu-io/form0-core/blob/main/SECURITY.md) before
+running schemas you did not write.
+
+## Available today and proposed
+
+| Capability                                                  | Status                                            |
+| ----------------------------------------------------------- | ------------------------------------------------- |
+| Headless evaluation in Node.js and the browser              | Available                                         |
+| Conditions, calculations, validation, and events            | Available                                         |
+| React and React Native bindings                             | Available                                         |
+| CLI runs with supplied values, and schema tests             | Available                                         |
+| Form and field AI metadata                                  | Available: read by tooling, ignored by the engine |
+| AI-assisted schema authoring in the CLI                     | Preview                                           |
+| Agent-facing view of fields, requirements, and next actions | Proposed (Horizon 01)                             |
+| Stable structured errors and state deltas                   | Proposed (Horizon 01)                             |
+| Adapters for the tools and protocols that agents use        | Proposed (Horizon 01)                             |
+| Evidence and provenance references for proposed values      | Proposed, in the host application (Horizon 02)    |
+| Assessments contributed by instruments and machines         | Long-term exploration (Horizon 03)                |
+
+## Questions
+
+### Why do assessment rules matter if AI can generate and complete forms?
+
+Generating answers is different from consistently enforcing what a valid assessment requires. form0
+provides reusable schemas, conditions, validation, and calculations that are evaluated the same way
+whichever model or interface produced the values.
+
+### Can AI agents work with form0 without looking at a graphical form?
+
+Yes, at a basic level. form0-core evaluates schemas headlessly, and the CLI runs schemas with
+supplied values. A dedicated agent-facing protocol is a direction, not a generally available
+interface yet.
+
+### Is form0 meant to interpret photos, speech, or sensor data?
+
+Not directly. Specialized software turns those inputs into proposed values, and form0 evaluates them
+against a shared definition. Your application stays responsible for evidence, review, permissions,
+and persistence.
+
+### Can form0 verify that a physical observation is true?
+
+No. Deterministic validation checks the rules defined for an assessment. It cannot establish that a
+photograph was interpreted correctly, that a sensor was calibrated, or that an observation reflects
+the physical world.
+
+### Could form0 eventually support assessments made by automated systems?
+
+That is part of our long-term exploration. An automated system or a connected sensor could supply
+observations for evaluation by the same portable schema. form0 would not need to control the machine or perform
+perception itself.
+
+## Contribute
+
+form0 is developed in the open. To discuss this direction, report a gap, or propose an interface,
+open an issue on GitHub:
+
+- [form0-core](https://github.com/paqu-io/form0-core): the engine, the schema, and the future
+  agent-facing view.
+- [form0-cli](https://github.com/paqu-io/form0-cli): authoring, runs, tests, and future adapters.
+- [form0-docs-zudoku](https://github.com/paqu-io/form0-docs-zudoku): this documentation.

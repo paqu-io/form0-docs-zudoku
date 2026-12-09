@@ -258,3 +258,9 @@ listeners, y el registro sigue siendo legible. `triggerDetailed()` lo informa en
 Pon la inicialización que debe ejecutarse siempre que empieza la edición en un manejador de
 `new-record` o `edit-record`, no en `load-record`. Los helpers que tu aplicación pasa al motor
 pueden tener sus propios efectos secundarios, que form0 no puede deshacer.
+
+## MESSAGEBOX
+
+La aplicación muestra la pregunta. La función de respuesta se ejecuta una vez con los valores actuales cuando llega una respuesta válida. Las funciones se ejecutan en ámbitos gestionados nuevos y no capturan variables locales externas. Guarda en `context` los valores que deban sobrevivir al manejador original. Las aplicaciones presentan operaciones serializables y llaman a `engine.resolveUIRequest(requestId, response)`. Devuelve el mismo resultado detallado que `triggerDetailed()`. Aplica sus operaciones en el flujo gestionado activo; no pongas la respuesta detrás del despacho que la espera. `engine.cancelUIRequests()` invalida las preguntas pendientes. Ambos métodos de despacho siguen siendo síncronos.
+
+[MESSAGEBOX](/core/builtins/events/messagebox)

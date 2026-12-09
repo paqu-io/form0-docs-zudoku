@@ -23,22 +23,22 @@ sections, et produit des enregistrements structurés lors de la soumission.
 
 ## Propriétés essentielles
 
-| Propriété               | Rôle                                                                                                                                                                                           |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schema`                | Un schéma form0 contenant `form.elements`.                                                                                                                                                     |
-| `initialValues`         | Valeurs initiales des champs non répétables.                                                                                                                                                   |
-| `initialSnapshot`       | Restaure ensemble les valeurs brutes, l’état des sections répétables et les horodatages.                                                                                                       |
-| `overrideValues`        | Applique des valeurs prioritaires sur les valeurs initiales.                                                                                                                                   |
-| `onSubmit`              | Reçoit l’enregistrement structuré et les métadonnées de soumission.                                                                                                                            |
-| `submissionDiagnostics` | Contrôle les rapports d’échec d’enregistrement (activés) et les blocages de validation (désactivés).                                                                                           |
-| `submissionOptions`     | Définit les options de revue, les messages et `validateHiddenValues`.                                                                                                                          |
-| `onResolveHiddenValue`  | Permet à votre application de [corriger une valeur masquée](/fr/bindings/react/values-snapshots-submission#résoudre-une-valeur-masquée-qui-échoue-à-la-validation) qui échoue à la validation. |
-| `initialFreshness`      | Restaure le `freshness` sauvegardé d’un enregistrement.                                                                                                                                        |
-| `eventDiagnostics`      | Contrôle les rapports d’événements en échec (activés).                                                                                                                                         |
-| `onSnapshotChange`      | Observe les snapshots d’initialisation et de modification par l’utilisateur.                                                                                                                   |
-| `mode`                  | Démarre en mode `edit` ou `readonly`.                                                                                                                                                          |
-| `repeatableEntryMode`   | Ouverture des [lignes de sections répétables](/fr/core/fields/containers#repeatablesection) existantes : `readonly` (par défaut) ou `edit` ; les nouvelles s’ouvrent en modification.          |
-| `formWidth`             | Largeur maximale du formulaire, par exemple `100%`. La valeur par défaut est `30vw`.                                                                                                           |
+| Propriété               | Rôle                                                                                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                | Un schéma form0 contenant `form.elements`.                                                                                                                                                                                |
+| `initialValues`         | Valeurs initiales des champs non répétables.                                                                                                                                                                              |
+| `initialSnapshot`       | Restaure ensemble les valeurs brutes, l’état des sections répétables et les horodatages.                                                                                                                                  |
+| `overrideValues`        | Applique des valeurs prioritaires sur les valeurs initiales.                                                                                                                                                              |
+| `onSubmit`              | Reçoit l’enregistrement structuré et les métadonnées de soumission.                                                                                                                                                       |
+| `submissionDiagnostics` | Contrôle les rapports d’échec d’enregistrement (activés) et les blocages de validation (désactivés).                                                                                                                      |
+| `submissionOptions`     | Définit les options de revue, les messages et `validateHiddenValues`.                                                                                                                                                     |
+| `onResolveHiddenValue`  | Permet à votre application de [corriger une valeur masquée](/fr/bindings/react/values-snapshots-submission#résoudre-une-valeur-masquée-qui-échoue-à-la-validation) qui échoue à la validation.                            |
+| `initialFreshness`      | Restaure le `freshness` sauvegardé d’un enregistrement.                                                                                                                                                                   |
+| `eventDiagnostics`      | Contrôle les rapports d’événements en échec (activés).                                                                                                                                                                    |
+| `onSnapshotChange`      | Observe les snapshots d’initialisation et de modification par l’utilisateur.                                                                                                                                              |
+| `mode`                  | Démarre en mode `edit` ou `readonly`.                                                                                                                                                                                     |
+| `repeatableEntryMode`   | Ouverture des [lignes de sections répétables](/fr/core/fields/containers#repeatablesection) existantes : `readonly` ou `edit` ; par défaut le mode courant de l’enregistrement ; les nouvelles s’ouvrent en modification. |
+| `formWidth`             | Largeur maximale du formulaire, par exemple `100%`. La valeur par défaut est `30vw`.                                                                                                                                      |
 
 ## Interface et état gérés par l’application
 
@@ -261,3 +261,11 @@ nombre d’évaluations.
 
 1. Remplacez `1` par l’identifiant textuel d’un des choix du champ, puis rouvrez le formulaire. Le
    choix est sélectionné, et la console n’affiche aucun rapport.
+
+## locale
+
+`locale` est une prop dynamique de présentation des libellés système BuildingPlan, descriptions et libellés des choix : `en` (défaut), `fr`, `it`, `es`, avec variantes régionales et repli anglais. Passez directement la langue de l’application ; son changement conserve brouillons et sessions moteur. Les unités proviennent de `schema.form.measurement_system` ; les mesures système enregistrées restent en mètres.
+
+```jsx
+<FormRenderer schema={schema} locale={applicationLanguage} />
+```

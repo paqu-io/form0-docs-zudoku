@@ -258,3 +258,9 @@ listener, e il record resta leggibile. `triggerDetailed()` lo riporta in `issues
 Metti l'inizializzazione che deve essere eseguita a ogni inizio di modifica in un gestore di
 `new-record` o `edit-record`, non in `load-record`. Gli helper che la tua applicazione passa al
 motore possono avere effetti collaterali propri, che form0 non può annullare.
+
+## MESSAGEBOX
+
+L’applicazione mostra la domanda. Il callback viene eseguito una volta con i valori attuali quando arriva una risposta valida. I callback vengono eseguiti in nuovi ambiti gestiti e non catturano variabili locali esterne. Inserisci in `context` i valori che devono sopravvivere al gestore originale. Le applicazioni presentano operazioni serializzabili, poi chiamano `engine.resolveUIRequest(requestId, response)`. Il risultato dettagliato è lo stesso di `triggerDetailed()`. Applica le operazioni nel flusso gestito attivo; non accodare la risposta dietro il dispatch che la sta aspettando. `engine.cancelUIRequests()` invalida le domande pendenti. Entrambi i metodi di dispatch restano sincroni.
+
+[MESSAGEBOX](/core/builtins/events/messagebox)

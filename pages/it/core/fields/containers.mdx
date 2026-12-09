@@ -97,6 +97,8 @@ mentre negli schemi scritti a mano sono accettati anche i riferimenti tramite `d
 
 ## BuildingPlanSection
 
+BuildingPlan versione 2 conserva il canvas e gli editor annidati Add/Edit/Save/Cancel. Ogni muro fisico possiede un solo tratto rettilineo, comprese le diagonali. Un cambio di direzione, una divisione intenzionale o un cambio delle stanze adiacenti crea un proprietario distinto anche con valori uguali. Un muro di 6 m condiviso solo nei 2 m centrali diventa tre pezzi fisici da 2 m.
+
 ```json
 {
   "type": "BuildingPlanSection",
@@ -109,18 +111,72 @@ mentre negli schemi scritti a mano sono accettati anche i riferimenti tramite `d
   "visible_conditions": null,
   "read_only": false,
   "read_only_conditions": null,
-  "building_plan": { "nodes": [], "edges": [] },
-  "node_overrides": null,
-  "elements": []
+  "node_overrides": null
 }
 ```
 
-Attributi aggiuntivi:
+Ogni muro possiede due lati canonici. Le righe delle stanze fanno riferimento a un lato. Spazio di stanza su entrambi i lati significa interno, anche per una partizione nella stessa stanza; un lato coperto e uno scoperto significa esterno nel piano attuale. Il contatto puntuale non crea copertura condivisa. Le risposte esterne conservano l’identità del lato quando si collega una stanza.
 
-- `building_plan`: struttura che descrive la topologia del piano.
-- `node_overrides`: override per i nodi generati.
+L’editor del muro mostra anche l’altro lato quando è scoperto o affaccia sulla stessa stanza, con il badge Exterior o Opposite face. Una partizione nella stessa stanza ha quindi due superfici modificabili separatamente. L’applicabilità continua a usare il contesto di stanza di ciascun lato canonico.
 
-<Callout type="info" title="Building plan expansion">
-  BuildingPlanSection si espande in RepeatableSection annidate in fase di esecuzione. Presto
-  amplieremo questa documentazione con esempi completi.
-</Callout>
+Definisci campi e riferimenti personalizzati tramite `node_overrides`. Il compilatore aggiunge nodi predefiniti e una sezione integrata protetta di campi di sistema. Gli `elements` generati e i metadati `building_plan` non fanno parte dello schema scritto dall’autore. Il compilatore stabilisce se i campi di sistema sono obbligatori, condizionali o facoltativi; coordinate, identità e riferimenti restano interni. Tipi costruttivi e materiali sono normali campi personalizzati modificabili.
+
+Puoi aggiungere campi, sezioni integrate e sezioni ripetibili ordinarie nei nodi predefiniti, fuori dalla sezione protetta. Gli oggetti restano disponibili. Non esiste più una raccolta Observations predefinita né un ambito privilegiato di osservazione; una raccolta di ispezioni segue le normali regole dell’autore.
+
+Configura un campo con `building_plan`: `property` identifica la proprietà semantica; `scope` sceglie `physical_wall` o `wall_face`; `inherit_to` sceglie un tipo discendente predefinito. `applies_to` supporta `exposure`, `surface` e condizioni di origine nel relativo ambito. `on_split` vale `copy` o `confirm`, con conferma predefinita per risposte e raccolte esplicite associate al muro.
+
+Fornitori compatibili alimentano un solo controllo di destinazione. La risoluzione segue la risposta esplicita della destinazione, il fornitore antenato esplicito applicabile più vicino, uno più lontano e il valore dello schema. L’eredità resta attiva fino a una modifica esplicita; Reset la ripristina. Valori esplicitamente vuoti o sconosciuti mantengono l’intento. I valori delle stanze che condividono un muro devono coincidere o ricevere una risposta fisica comune. La visibilità riguarda la presentazione; l’applicabilità controlla l’instradamento. Le sezioni integrate mantengono il contesto; le raccolte ripetute non vengono ereditate e non forniscono valori ambigui.
+
+Una modifica fisica da una stanza riguarda l’intero pezzo fisico. Una risposta di superficie appartiene al lato canonico; i calcoli esterni usano il contesto di quel lato. Una divisione conserva l’identità originale all’estremo di riferimento, registra la provenienza e ricalcola i riferimenti delle aperture senza cambiare identità, posizione mondiale o dimensioni. Una divisione attraverso un’apertura richiede una risoluzione. Rejoin richiede collinearità, la stessa adiacenza e risposte e intento di modifica compatibili. Le divisioni deliberate sopravvivono alla pulizia automatica.
+
+Le etichette automatiche identificano i muri fisici in modo coerente nel canvas e nel campo di sistema, comprese le due viste di un muro condiviso. I proprietari mantenuti conservano l’etichetta; i nuovi pezzi di una divisione o di una rientranza ricevono suffissi disponibili come `W4.1`. Gli altri muri non vengono rinumerati. Le etichette esplicite dell’utente restano modificabili e vengono conservate.
+
+In una giunzione automatica di adiacenza, il ritorno di una rientranza su un pezzo esterno può adattarsi alla fascia del muro vicino esistente, mantenendo fisso il contorno di quella stanza e creando copertura condivisa dove necessario. Si tiene conto dello spessore; restano attivi i controlli su sovrapposizioni, blocchi, aperture e risposte. Il canvas presenta le domande gestite necessarie prima di accettare la geometria. Annullarle conserva la geometria accettata. Alt esclude l’allineamento magnetico, mantenendo validazione e domande necessarie.
+
+I controlli testuali e numerici mantengono change e blur, senza aggiungere Done/Enter. Le decisioni interne seguono una modifica completata, valida ed effettiva; un blur invariato o invalido non apre domande. Le selezioni discrete si completano con la scelta. Save termina la modifica attiva e risolve le decisioni pendenti. Cancel chiude la bozza senza forzare una nuova domanda blur.
+
+Le decisioni interne usano direttamente il servizio di domande e non si modificano tramite eventi o funzioni ausiliarie dell’autore. `editingPolicy.inheritedChangePolicy` vale `apply` per impostazione predefinita ovunque: le operazioni topologiche usano i nuovi valori ereditati. CLI Settings espone `ask` o `apply`; gli altri host impostano `ask` nel codice. Con `ask`, un’operazione topologica chiede una volta se cambiano valori fisici ereditati: nuovi valori, conservazione esplicita dei precedenti o annullamento. Il solo cambio di origine non chiede conferma. La modalità automatica conserva risposte esplicite e controlli geometrici. Cambiare la preferenza non modifica dati o cronologia.
+
+`editingPolicy.thicknessAnchor` conserva `room_face` e `midline`. Allineamento, scorrimento automatico, blocchi e gesti mantengono i controlli esistenti. Anteprima, domande, rimappatura e geometria accettata formano una transazione reversibile. Restano attivi annullamento annidato e protezioni dagli editor scaduti.
+
+La persistenza conserva normali record annidati e stringhe JSON di modello/geometria in versione 2. `segments` contiene esattamente un tratto geometrico senza proprietà fisiche proprie. I proprietari canonici vengono salvati una sola volta; le proiezioni sono escluse. Schemi e record di sviluppo in versione 1 vengono rifiutati senza migrazione. Costi, funzioni di quantità, integrazione reform ed esportatori restano fuori dal contratto.
+
+L’editor CLI mostra nodi virtuali predefiniti, riferimenti protetti dei campi di sistema e voci di posizionamento per i controlli personalizzati ereditati. La presentazione usa `property_overrides`; l’instradamento del sistema usa riferimenti in `system_bindings`. Modificare queste voci conserva le definizioni scritte senza salvare i controlli generati nello schema originale.
+
+Un arretramento dovuto allo spessore o una chiusura di giunzione già fornita dal materiale delle pareti incidenti è geometria di profilo derivata, senza un’altra parete fisica né risposte indipendenti. Un vero ritorno di una risega resta un tratto fisico anche se più corto dello spessore della parete. I riferimenti del profilo mantengono la continuità geometrica dopo il caricamento del record e nelle modifiche successive.
+
+In una giunzione tra tre stanze, anche la fascia sopra il divisorio condiviso può essere materiale di giunzione, senza un’ulteriore riga parete. Le modifiche dello spessore completano automaticamente l’angolo esterno tra le fasce delle pareti adiacenti e aggiornano coerentemente il contorno dello spazio libero della stanza vicina. Riducendo lo spessore, quello spazio torna libero. Restano protetti i tagli intenzionali e le risposte indipendenti.
+
+I confini automatici di adiacenza obsoleti scompaiono quando coincidono la copertura restante e l’intenzione delle risposte. Restano i tagli deliberati e le risposte fisiche o superficiali diverse. I confini automatici rettilinei conservati sono selezionabili con Rejoin; adiacenze o risposte incompatibili ricevono una spiegazione anziché una fusione silenziosa.
+
+I punti automatici di adiacenza non bloccano gli angoli delle stanze. Quando una modifica li supera, la copertura automatica scomparsa e i profili di spessore derivati si contraggono seguendo il nuovo contorno. Le deroghe geometriche di un tratto automatico che scompare non vengono trasferite a un altro tratto; risposte e record personalizzati distinti restano protetti e le aperture interessate usano la conferma esplicita di rimozione già prevista.
+
+CLI Settings offre anche **Copia automaticamente le risposte personalizzate**, tramite `editingPolicy.copyCustomAnswersAutomatically`. Inizialmente è disattivato in CLI e nelle sessioni del nucleo, e attivato in React e React Native. Attivarlo autorizza esplicitamente la copia di risposte scalari personalizzate e record annidati nelle divisioni future, inclusi i campi con `on_split` uguale a `confirm`. Disattivarlo ripristina queste domande. La preferenza è indipendente dalla revisione dei valori ereditati: restano attivi conflitti, protezione di sola lettura, recupero delle aperture e MESSAGEBOX dell’autore. Cambiare le preferenze non modifica dati o cronologia. Annullare un’operazione del canvas elimina anche l’anteprima rifiutata e le sue maniglie, anche se il puntatore si muove mentre si attende una risposta.
+
+### Campi di sistema dei piani e unità di misura
+
+La protezione dei campi di sistema è indipendente dalla loro obbligatorietà. I piani includono Rilievo del terreno, Piano interrato, Piano terra, Piano superiore, Copertura, Soppalco e Altro. I numeri del piano superiore/interrato compaiono subito dopo Nome e diventano obbligatori per la scelta corrispondente; sono interi con minimo 1 / massimo -1.
+
+| Campo                                   | Etichetta SI                                  | inherit_to | Proprietario della parete |
+| --------------------------------------- | --------------------------------------------- | ---------- | ------------------------- |
+| `floor_name`                            | Nome                                          | —          | —                         |
+| `floor_upper_number`                    | Numero del piano superiore                    | —          | —                         |
+| `floor_basement_number`                 | Numero del piano interrato                    | —          | —                         |
+| `floor_elevation`                       | Quota del piano [m]                           | rooms      | —                         |
+| `floor_height`                          | Altezza libera strutturale [m]                | rooms      | —                         |
+| `floor_interior_wall_thickness`         | Spessore prevalente delle pareti interne [mm] | walls      | physical_wall             |
+| `floor_interior_wall_plaster`           | Stato predefinito dell’intonaco interno       | walls      | wall_face                 |
+| `floor_interior_wall_plaster_thickness` | Spessore dell’intonaco interno [mm]           | walls      | wall_face                 |
+| `floor_exterior_wall_thickness`         | Spessore prevalente delle pareti esterne [mm] | walls      | physical_wall             |
+| `floor_exterior_wall_plaster`           | Stato predefinito dell’intonaco esterno       | walls      | wall_face                 |
+| `floor_exterior_wall_plaster_thickness` | Spessore dell’intonaco esterno [mm]           | walls      | wall_face                 |
+
+La quota usa come zero il pavimento finito del piano terra. L’altezza libera strutturale va dal pavimento finito all’intradosso del solaio o della copertura, ignorando i controsoffitti. Entrambe forniscono valori ereditati ai locali, con modifica locale e ripristino dell’eredità. Altezza e spessori prevalenti sono facoltativi per Rilievo del terreno e Copertura, obbligatori negli altri casi.
+
+Lo stato dell’intonaco è facoltativo. Selezionare Intonacato mostra e rende obbligatorio lo spessore dello strato. Il valore interno copre tutte le facce rivolte ai locali, anche quelle interne delle pareti esterne; quello esterno copre le facce scoperte. Una risposta vuota significa sconosciuto. L’intonaco rimane distinto dallo spessore fisico della parete e non viene ancora disegnato sulla pianta. Le risposte esplicite sull’intonaco vengono copiate alla divisione; i valori ereditati sono ricalcolati per ciascun pezzo.
+
+Impostare `form.measurement_system` a `si` (predefinito) o `imperial`. Quote, altezze e lunghezze sono mostrate in m o ft decimali; spessori di pareti/intonaco in mm o in decimali. Misure di sistema, calcoli e geometria canonica rimangono in metri: 300 mm è salvato come 0.3. Conteggi e normali NumericFields personalizzati non vengono convertiti. La distanza di divisione segue lo stesso profilo.
+
+Passare la prop dinamica `locale` (`en`, `fr`, `it`, `es`, incluse varianti regionali) a FormRenderer React/Native o a Form0Form delle app iniziali. CLI usa la lingua configurata. Etichette di sistema, descrizioni ed etichette delle scelte cambiano senza ricreare i motori o modificare risposte, valori delle scelte o cronologia. Le lingue non supportate usano l’inglese. I testi personalizzati conservano il contenuto scritto dall’autore.
+
+Notes è un testo iniziale facoltativo e modificabile, locale al piano e senza eredità. I controlli generati nei locali sono `room_elevation` e `room_structural_clear_height`; ogni lato canonico ha `wall_plaster` e `wall_plaster_thickness`.

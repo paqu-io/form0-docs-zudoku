@@ -17,10 +17,12 @@ salvate con una conferma di abbandono.
 
 ## Modalità di apertura delle righe ripetibili
 
-`repeatableEntryMode` accetta `readonly` (predefinito) o `edit` per le
+`repeatableEntryMode` accetta `readonly` o `edit` per le
 [righe di sezioni ripetibili](/it/core/fields/containers#repeatablesection) esistenti a ogni livello
-di annidamento. Le righe esistenti si aprono in visualizzazione con Edit se il record padre consente
-la modifica; le nuove si aprono in modifica. Un padre in sola lettura consente di consultare i
+di annidamento. Senza l’opzione, le righe esistenti si aprono nella modalità corrente del record: in
+modifica mentre il record è in modifica (`mode="edit"`, o dopo Edit), altrimenti in
+visualizzazione. `readonly` le apre in visualizzazione, con Edit se il record padre consente la
+modifica; le nuove si aprono in modifica. Un padre in sola lettura consente di consultare i
 discendenti, ma ne impedisce la modifica, l’aggiunta e la rimozione. L’opzione di modifica diretta
 non supera le restrizioni del padre.
 
