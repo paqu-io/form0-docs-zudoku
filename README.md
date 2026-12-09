@@ -96,6 +96,59 @@ protected production environment.
 Deployment credentials are stored as GitHub Actions secrets and are not required for local
 development or external contributions.
 
+### Nginx redirect maps
+
+The manually installed Hetzner config is generated as two files outside `dist/`:
+
+- [deploy/nginx/docs.form0.dev.conf](deploy/nginx/docs.form0.dev.conf) → `/etc/nginx/sites-available/docs.form0.dev`
+- [deploy/nginx/form0-docs-redirects.map](deploy/nginx/form0-docs-redirects.map) → `/etc/nginx/maps/form0-docs-redirects.map`
+
+```bash
+npm run nginx:generate
+npm run nginx:check
+```
+
+Both the Zudoku config and Nginx generator import `src/navigation/redirects.js`.
+The nine existing redirects are unchanged; their legacy HTML and Markdown aliases
+use one general server-side 301 handler instead of relying on JavaScript redirect
+pages. The homepage keeps a separate artifact-existence guard. Query strings and
+case-sensitive path matching are preserved. `npm run check` rejects stale generated
+files. Alias changes require regenerating and manually reinstalling the map;
+normal site deployments never install Nginx files.
+
+The target is the existing shared Nginx 1.31.10/OpenSSL 3.5.5 host. This candidate
+reuses its Markdown maps, rate-limit zones, hardening snippet and response-security
+snippet unchanged. Form0 has its own `form0_docs_redirect_uri` map variable, key
+route and existing certificate paths, so it can coexist with Reform. No certificate
+request or TLS-group change is needed. The response-security snippet uses
+`add_header_inherit merge` (Nginx 1.29.3+).
+
+Back up the current form0-docs vhost outside the webroot. Create `/etc/nginx/maps`
+with mode 0755 if needed, install the **map first**, then replace only the form0-docs
+vhost. Keep the existing `sites-enabled` symlink. Never copy either config file into
+the public `/var/www/docs.form0.dev` tree. Run `sudo nginx -t` before reloading.
+
+The config preserves the generated `404.md` response, negotiates Markdown only
+when a real sibling exists, explicitly serves the IndexNow key as `text/plain`,
+revalidates Pagefind entry files and keeps hashed assets immutable. There is no SPA
+fallback and no change to page-level noindex or sitemap policy.
+
+After installation:
+
+1. Check `sudo nginx -t`, reload Nginx, and request `/healthz`; expect 200 and `ok`.
+2. Request `/cli/ai-authoring`; expect 301 to `/cli/ai-authoring/overview`.
+3. Request that alias with `Accept: text/markdown`; expect its `.md` destination.
+4. Check one localized alias and a query string; both must be preserved.
+5. Request Quickstart as HTML and Markdown; expect 200 and the correct representation.
+6. Request a missing page as HTML and Markdown; expect real 404 responses, noindex, and the generated Markdown error text.
+7. Run `npm run indexnow:verify`; expect the existing public key and `text/plain`.
+8. Check Pagefind, language/theme controls, footer links and security headers in a browser.
+9. Recheck Reform's health/redirects, because both vhosts share the same Nginx process.
+
+This is a server-routing improvement, not a reason to resubmit all docs to IndexNow.
+Promote repository changes through the normal `development` → `main` process; the
+checked website content is unchanged by moving the redirect array into its module.
+
 ## 🔒 Security
 
 Do not report suspected vulnerabilities through public issues. See [SECURITY.md](./SECURITY.md) for

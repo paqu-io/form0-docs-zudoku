@@ -11,6 +11,7 @@ import { createI18nPlugin } from "./src/plugins/i18n-plugin.jsx"
 import { createDefaultDarkThemePlugin } from "./src/plugins/default-dark-theme-plugin.jsx"
 import { createDocsSeoPlugin } from "./src/plugins/docs-seo-plugin.jsx"
 import { createLocalizedNavigationPlugin } from "./src/plugins/localized-navigation-plugin.js"
+import { REDIRECTS } from "./src/navigation/redirects.js"
 import { DOCS_ORIGIN, sitemapExcludedPaths } from "./src/seo/page-metadata.js"
 import { TAB_DEFAULT_TITLE, TAB_TITLE_TEMPLATE } from "./src/seo/site-titles.js"
 
@@ -54,17 +55,7 @@ const config = {
     defaultTitle: TAB_DEFAULT_TITLE,
   },
   navigation: [],
-  redirects: [
-    { from: "/", to: "/getting-started/quickstart" },
-    { from: "/cli/ai-authoring", to: "/cli/ai-authoring/overview" },
-    { from: "/es/cli/ai-authoring", to: "/es/cli/ai-authoring/overview" },
-    { from: "/fr/cli/ai-authoring", to: "/fr/cli/ai-authoring/overview" },
-    { from: "/it/cli/ai-authoring", to: "/it/cli/ai-authoring/overview" },
-    { from: "/guides/coming-soon", to: "/guides/case-intake-form" },
-    { from: "/es/guides/coming-soon", to: "/es/guides/case-intake-form" },
-    { from: "/fr/guides/coming-soon", to: "/fr/guides/case-intake-form" },
-    { from: "/it/guides/coming-soon", to: "/it/guides/case-intake-form" },
-  ],
+  redirects: REDIRECTS,
   slots: {
     "head-navigation-start": () => <DocsWordmark />,
     "head-navigation-end": () => <LanguageSlot />,

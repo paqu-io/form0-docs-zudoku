@@ -72,6 +72,35 @@ For manual acceptance after deployment:
 6. Open Manage cookies in the footer; expect the preferences dialog.
 7. Hover or keyboard-focus the footer post-quantum link; expect its existing tooltip.
 
+## Map-based Nginx parity update
+
+The preceding upgrade sections describe the earlier implementation checkpoint.
+The user subsequently deployed form0 docs; the initial notification retry
+[run 48353016846](https://github.com/paqu-io/form0-docs-zudoku/actions/runs/48353016846)
+recorded HTTP 200 and zero pending URLs for 536 canonical pages.
+
+The new candidate on `development` uses the same map-based pattern as Reform,
+without changing either live vhost. Files and installation order are documented in
+the README. The nine existing redirect definitions now live in
+`src/navigation/redirects.js`, shared by Zudoku and the Nginx generator. HTML/Markdown
+legacy aliases become real 301s through one handler; the homepage keeps its separate
+guard. The dedicated map name/file and existing form0 certificate/key routes avoid
+cross-site collisions. Shared TLS/header/hardening configuration is not modified.
+Unlike Reform, this build already owns a generated `404.md`, which remains authoritative.
+
+Local acceptance: **29 documentation/toolchain/redirect tests**, **22 IndexNow
+tests**, complete quality/build validation and **1,123 Nginx HTTP requests**, including
+both representations of all 536 canonical pages, all nine redirects and their
+Markdown variants, query strings, case sensitivity, MIME, key bytes, real error
+responses and inherited security headers. Reform's **252** request checks also pass
+with both vhosts loaded into the same isolated Nginx 1.31.10 process. No production
+TLS keys were used; the routing fixture removes SSL directives and uses unprivileged
+ports. The real server still needs `nginx -t` and post-reload HTTPS checks.
+
+All **536 canonical page fingerprints are unchanged**. No website deployment,
+certificate issuance, live config edit or real IndexNow notification is performed
+by these local checks. Do not bulk-resubmit unchanged URLs for this routing update.
+
 ## Publication and rollout
 
 The initial fast crawl was HTTP 429 rate-limited. The paced implementation subsequently
