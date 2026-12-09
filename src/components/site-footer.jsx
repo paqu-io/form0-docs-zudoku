@@ -23,31 +23,10 @@ export function SiteFooter() {
 
   return (
     <div className="w-full">
-      <div className="mx-auto flex max-w-screen-2xl flex-col items-center gap-6 px-4 py-8 lg:px-8 xl:flex-row xl:justify-between">
-        <div className="flex justify-center xl:flex-1 xl:justify-start">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <a
-                href={`${FORM0_ORIGIN}${locale === DEFAULT_LOCALE ? "/" : `/${locale}`}#faq`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-describedby="footer-post-quantum-description"
-                className="inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-              >
-                <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
-                {t("common.footer.postQuantumTls", {}, { locale })}
-              </a>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={6} className="max-w-64">
-              {t("common.footer.postQuantumTlsDescription", {}, { locale })}
-            </TooltipContent>
-          </Tooltip>
-          <span id="footer-post-quantum-description" className="sr-only">
-            {t("common.footer.postQuantumTlsDescription", {}, { locale })}
-          </span>
-        </div>
+      <div className="mx-auto max-w-screen-2xl px-4 py-8 lg:px-8 grid items-center justify-items-center gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+        <div aria-hidden="true" className="hidden xl:block" />
 
-        <div className="flex flex-col items-center gap-1.5 text-center">
+        <div className="flex min-w-0 w-full flex-col items-center gap-1.5 text-center text-xs">
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <a
               href={localizedHref(FORM0_ORIGIN, "/privacy", locale)}
@@ -79,6 +58,27 @@ export function SiteFooter() {
             </button>
           </div>
 
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <a
+                href={`${FORM0_ORIGIN}${locale === DEFAULT_LOCALE ? "/" : `/${locale}`}#faq`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby="footer-post-quantum-description"
+                className="inline-flex items-center gap-2 text-xs text-muted-foreground/70 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                {t("common.footer.postQuantumTls", {}, { locale })}
+              </a>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={6} className="max-w-64">
+              {t("common.footer.postQuantumTlsDescription", {}, { locale })}
+            </TooltipContent>
+          </Tooltip>
+          <span id="footer-post-quantum-description" className="sr-only">
+            {t("common.footer.postQuantumTlsDescription", {}, { locale })}
+          </span>
+
           <p className="flex flex-wrap items-center justify-center gap-x-2 text-xs text-muted-foreground/70">
             <span>{t("common.footer.copyright", { year }, { locale })}</span>
             <span aria-hidden="true" className={dotClass}>
@@ -98,7 +98,7 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-5 xl:flex-1">
+        <div className="flex items-center justify-end gap-5 xl:justify-self-end">
           {SOCIAL_LINKS.map((social) => (
             <a
               key={social.id}
