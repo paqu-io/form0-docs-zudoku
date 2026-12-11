@@ -157,19 +157,19 @@ CLI Settings propose aussi **Copier automatiquement les réponses personnalisée
 
 La protection des champs système est indépendante de leur caractère obligatoire. Les choix de niveau comprennent Terrain, Sous-sol, Rez-de-chaussée, Étage, Toiture, Mezzanine et Autre. Les numéros d’étage/sous-sol apparaissent juste après Nom et deviennent obligatoires pour le choix correspondant ; ce sont des entiers de minimum 1 / maximum -1.
 
-| Champ                                   | Libellé SI                                      | inherit_to | Propriétaire du mur |
-| --------------------------------------- | ----------------------------------------------- | ---------- | ------------------- |
-| `floor_name`                            | Nom                                             | —          | —                   |
-| `floor_upper_number`                    | Numéro de l’étage                               | —          | —                   |
-| `floor_basement_number`                 | Numéro du sous-sol                              | —          | —                   |
-| `floor_elevation`                       | Altitude du niveau [m]                          | rooms      | —                   |
-| `floor_height`                          | Hauteur libre sous structure [m]                | rooms      | —                   |
-| `floor_interior_wall_thickness`         | Épaisseur prédominante des murs intérieurs [mm] | walls      | physical_wall       |
-| `floor_interior_wall_plaster`           | État par défaut de l’enduit intérieur           | walls      | wall_face           |
-| `floor_interior_wall_plaster_thickness` | Épaisseur de l’enduit intérieur [mm]            | walls      | wall_face           |
-| `floor_exterior_wall_thickness`         | Épaisseur prédominante des murs extérieurs [mm] | walls      | physical_wall       |
-| `floor_exterior_wall_plaster`           | État par défaut de l’enduit extérieur           | walls      | wall_face           |
-| `floor_exterior_wall_plaster_thickness` | Épaisseur de l’enduit extérieur [mm]            | walls      | wall_face           |
+| Champ                              | Libellé SI                                      | inherit_to | Propriétaire du mur |
+| ---------------------------------- | ----------------------------------------------- | ---------- | ------------------- |
+| `floor_name`                       | Nom                                             | —          | —                   |
+| `floor_upper_number`               | Numéro de l’étage                               | —          | —                   |
+| `floor_basement_number`            | Numéro du sous-sol                              | —          | —                   |
+| `floor_elevation`                  | Altitude du niveau [m]                          | rooms      | —                   |
+| `floor_structural_clear_height`    | Hauteur libre sous structure [m]                | rooms      | —                   |
+| `floor_interior_wall_thickness`    | Épaisseur prédominante des murs intérieurs [mm] | walls      | physical_wall       |
+| `floor_interior_plaster`           | État par défaut de l’enduit intérieur           | walls      | wall_face           |
+| `floor_interior_plaster_thickness` | Épaisseur de l’enduit intérieur [mm]            | walls      | wall_face           |
+| `floor_exterior_wall_thickness`    | Épaisseur prédominante des murs extérieurs [mm] | walls      | physical_wall       |
+| `floor_exterior_plaster`           | État par défaut de l’enduit extérieur           | walls      | wall_face           |
+| `floor_exterior_plaster_thickness` | Épaisseur de l’enduit extérieur [mm]            | walls      | wall_face           |
 
 L’altitude prend pour zéro le sol fini du rez-de-chaussée. La hauteur libre sous structure va du sol fini à la sous-face du plancher ou de la toiture, sans tenir compte des faux plafonds. Ces valeurs sont héritées par les pièces, avec modification locale et réinitialisation de l’héritage. Hauteur et épaisseurs prédominantes sont facultatives pour Terrain et Toiture, obligatoires sinon.
 

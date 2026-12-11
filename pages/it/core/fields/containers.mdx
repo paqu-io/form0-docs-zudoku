@@ -157,19 +157,19 @@ CLI Settings offre anche **Copia automaticamente le risposte personalizzate**, t
 
 La protezione dei campi di sistema è indipendente dalla loro obbligatorietà. I piani includono Rilievo del terreno, Piano interrato, Piano terra, Piano superiore, Copertura, Soppalco e Altro. I numeri del piano superiore/interrato compaiono subito dopo Nome e diventano obbligatori per la scelta corrispondente; sono interi con minimo 1 / massimo -1.
 
-| Campo                                   | Etichetta SI                                  | inherit_to | Proprietario della parete |
-| --------------------------------------- | --------------------------------------------- | ---------- | ------------------------- |
-| `floor_name`                            | Nome                                          | —          | —                         |
-| `floor_upper_number`                    | Numero del piano superiore                    | —          | —                         |
-| `floor_basement_number`                 | Numero del piano interrato                    | —          | —                         |
-| `floor_elevation`                       | Quota del piano [m]                           | rooms      | —                         |
-| `floor_height`                          | Altezza libera strutturale [m]                | rooms      | —                         |
-| `floor_interior_wall_thickness`         | Spessore prevalente delle pareti interne [mm] | walls      | physical_wall             |
-| `floor_interior_wall_plaster`           | Stato predefinito dell’intonaco interno       | walls      | wall_face                 |
-| `floor_interior_wall_plaster_thickness` | Spessore dell’intonaco interno [mm]           | walls      | wall_face                 |
-| `floor_exterior_wall_thickness`         | Spessore prevalente delle pareti esterne [mm] | walls      | physical_wall             |
-| `floor_exterior_wall_plaster`           | Stato predefinito dell’intonaco esterno       | walls      | wall_face                 |
-| `floor_exterior_wall_plaster_thickness` | Spessore dell’intonaco esterno [mm]           | walls      | wall_face                 |
+| Campo                              | Etichetta SI                                  | inherit_to | Proprietario della parete |
+| ---------------------------------- | --------------------------------------------- | ---------- | ------------------------- |
+| `floor_name`                       | Nome                                          | —          | —                         |
+| `floor_upper_number`               | Numero del piano superiore                    | —          | —                         |
+| `floor_basement_number`            | Numero del piano interrato                    | —          | —                         |
+| `floor_elevation`                  | Quota del piano [m]                           | rooms      | —                         |
+| `floor_structural_clear_height`    | Altezza libera strutturale [m]                | rooms      | —                         |
+| `floor_interior_wall_thickness`    | Spessore prevalente delle pareti interne [mm] | walls      | physical_wall             |
+| `floor_interior_plaster`           | Stato predefinito dell’intonaco interno       | walls      | wall_face                 |
+| `floor_interior_plaster_thickness` | Spessore dell’intonaco interno [mm]           | walls      | wall_face                 |
+| `floor_exterior_wall_thickness`    | Spessore prevalente delle pareti esterne [mm] | walls      | physical_wall             |
+| `floor_exterior_plaster`           | Stato predefinito dell’intonaco esterno       | walls      | wall_face                 |
+| `floor_exterior_plaster_thickness` | Spessore dell’intonaco esterno [mm]           | walls      | wall_face                 |
 
 La quota usa come zero il pavimento finito del piano terra. L’altezza libera strutturale va dal pavimento finito all’intradosso del solaio o della copertura, ignorando i controsoffitti. Entrambe forniscono valori ereditati ai locali, con modifica locale e ripristino dell’eredità. Altezza e spessori prevalenti sono facoltativi per Rilievo del terreno e Copertura, obbligatori negli altri casi.
 

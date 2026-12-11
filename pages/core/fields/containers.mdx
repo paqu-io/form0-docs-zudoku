@@ -157,19 +157,19 @@ CLI Settings also provides **Copy custom answers automatically**, corresponding 
 
 System controls are protected independently of requiredness. Floor names include Land survey, Basement floor, Ground floor, Upper floor, Roof, Mezzanine and Other. Upper/basement numbers appear immediately after Name and become required for their corresponding choice; they are integers with min 1 / max -1 respectively.
 
-| Field                                   | English SI label                                  | inherit_to | Wall ownership |
-| --------------------------------------- | ------------------------------------------------- | ---------- | -------------- |
-| `floor_name`                            | Name                                              | —          | —              |
-| `floor_upper_number`                    | Upper floor number                                | —          | —              |
-| `floor_basement_number`                 | Basement floor number                             | —          | —              |
-| `floor_elevation`                       | Story elevation [m]                               | rooms      | —              |
-| `floor_height`                          | Structural clear height [m]                       | rooms      | —              |
-| `floor_interior_wall_thickness`         | Interior predominant wall thickness [mm]          | walls      | physical_wall  |
-| `floor_interior_wall_plaster`           | Select a default status for interior wall plaster | walls      | wall_face      |
-| `floor_interior_wall_plaster_thickness` | Interior plaster thickness [mm]                   | walls      | wall_face      |
-| `floor_exterior_wall_thickness`         | Exterior predominant wall thickness [mm]          | walls      | physical_wall  |
-| `floor_exterior_wall_plaster`           | Select a default status for exterior wall plaster | walls      | wall_face      |
-| `floor_exterior_wall_plaster_thickness` | Exterior plaster thickness [mm]                   | walls      | wall_face      |
+| Field                              | English SI label                         | inherit_to | Wall ownership |
+| ---------------------------------- | ---------------------------------------- | ---------- | -------------- |
+| `floor_name`                       | Name                                     | —          | —              |
+| `floor_upper_number`               | Upper floor number                       | —          | —              |
+| `floor_basement_number`            | Basement floor number                    | —          | —              |
+| `floor_elevation`                  | Story elevation [m]                      | rooms      | —              |
+| `floor_structural_clear_height`    | Structural clear height [m]              | rooms      | —              |
+| `floor_interior_wall_thickness`    | Interior predominant wall thickness [mm] | walls      | physical_wall  |
+| `floor_interior_plaster`           | Default status of interior plaster       | walls      | wall_face      |
+| `floor_interior_plaster_thickness` | Interior plaster thickness [mm]          | walls      | wall_face      |
+| `floor_exterior_wall_thickness`    | Exterior predominant wall thickness [mm] | walls      | physical_wall  |
+| `floor_exterior_plaster`           | Default status of exterior plaster       | walls      | wall_face      |
+| `floor_exterior_plaster_thickness` | Exterior plaster thickness [mm]          | walls      | wall_face      |
 
 Elevation uses the ground-floor finished surface as zero. Structural clear height runs from finished floor to the underside of the floor/roof structure above, ignoring suspended ceilings. Both provide live room defaults with override and Reset to inheritance. Height and predominant wall thickness are optional for Land survey and Roof; otherwise they are required.
 

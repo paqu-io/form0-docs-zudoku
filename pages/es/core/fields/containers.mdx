@@ -157,19 +157,19 @@ CLI Settings también ofrece **Copiar automáticamente las respuestas personaliz
 
 La protección de los controles de sistema es independiente de su obligatoriedad. Las plantas incluyen Levantamiento del terreno, Sótano, Planta baja, Planta superior, Cubierta, Entreplanta y Otro. Los números de planta superior/sótano aparecen justo después de Nombre y son obligatorios para la selección correspondiente; son enteros con mínimo 1 / máximo -1.
 
-| Campo                                   | Etiqueta SI                                      | inherit_to | Propietario del muro |
-| --------------------------------------- | ------------------------------------------------ | ---------- | -------------------- |
-| `floor_name`                            | Nombre                                           | —          | —                    |
-| `floor_upper_number`                    | Número de planta superior                        | —          | —                    |
-| `floor_basement_number`                 | Número de sótano                                 | —          | —                    |
-| `floor_elevation`                       | Cota de la planta [m]                            | rooms      | —                    |
-| `floor_height`                          | Altura libre estructural [m]                     | rooms      | —                    |
-| `floor_interior_wall_thickness`         | Espesor predominante de muros interiores [mm]    | walls      | physical_wall        |
-| `floor_interior_wall_plaster`           | Estado predeterminado del enlucido interior      | walls      | wall_face            |
-| `floor_interior_wall_plaster_thickness` | Espesor del enlucido interior [mm]               | walls      | wall_face            |
-| `floor_exterior_wall_thickness`         | Espesor predominante de muros exteriores [mm]    | walls      | physical_wall        |
-| `floor_exterior_wall_plaster`           | Estado predeterminado del revestimiento exterior | walls      | wall_face            |
-| `floor_exterior_wall_plaster_thickness` | Espesor del revestimiento exterior [mm]          | walls      | wall_face            |
+| Campo                              | Etiqueta SI                                      | inherit_to | Propietario del muro |
+| ---------------------------------- | ------------------------------------------------ | ---------- | -------------------- |
+| `floor_name`                       | Nombre                                           | —          | —                    |
+| `floor_upper_number`               | Número de planta superior                        | —          | —                    |
+| `floor_basement_number`            | Número de sótano                                 | —          | —                    |
+| `floor_elevation`                  | Cota de la planta [m]                            | rooms      | —                    |
+| `floor_structural_clear_height`    | Altura libre estructural [m]                     | rooms      | —                    |
+| `floor_interior_wall_thickness`    | Espesor predominante de muros interiores [mm]    | walls      | physical_wall        |
+| `floor_interior_plaster`           | Estado predeterminado del enlucido interior      | walls      | wall_face            |
+| `floor_interior_plaster_thickness` | Espesor del enlucido interior [mm]               | walls      | wall_face            |
+| `floor_exterior_wall_thickness`    | Espesor predominante de muros exteriores [mm]    | walls      | physical_wall        |
+| `floor_exterior_plaster`           | Estado predeterminado del revestimiento exterior | walls      | wall_face            |
+| `floor_exterior_plaster_thickness` | Espesor del revestimiento exterior [mm]          | walls      | wall_face            |
 
 La cota usa como cero el suelo terminado de la planta baja. La altura libre estructural va del suelo terminado a la cara inferior del forjado o cubierta, ignorando falsos techos. Ambas proporcionan valores heredados a las habitaciones, con modificación local y restablecimiento de la herencia. Altura y espesores predominantes son opcionales para Levantamiento del terreno y Cubierta, obligatorios en los demás casos.
 
