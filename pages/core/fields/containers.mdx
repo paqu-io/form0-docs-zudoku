@@ -141,7 +141,7 @@ Internal decisions use the managed question service directly and cannot be chang
 
 Persistence remains ordinary nested records with version-2 JSON-string model/geometry carriers. `segments` contains exactly one geometric span and owns no physical properties. Canonical wall/side records are saved once; room projections are excluded. Version-1 development schemas and records are rejected clearly, without migration. Costing, quantity builtins, reform integration and export adapters are outside this contract.
 
-CLI schema editing shows virtual predefined nodes, protected system routing entries and inherited custom-control placement entries. Custom presentation uses `property_overrides`; system routing uses reference-only `system_bindings`. Editing these entries preserves the authored definitions rather than writing expanded controls back to the raw schema.
+CLI schema editing shows virtual predefined nodes, protected system routing entries and inherited custom-control placement entries. Custom presentation uses `property_overrides`; system routing uses reference-only `system_bindings`. Only the system fields of floors, rooms and walls can be routed, since only they have elements inside to pass a value to; the CLI shows the others as protected. Editing these entries preserves the authored definitions rather than writing expanded controls back to the raw schema.
 
 A thickness setback or a junction cap supplied by the incident wall material is derived profile geometry, without another physical wall or a separate set of answers. A genuine jog return remains a physical run even when shorter than the wall thickness. Profile references retain geometry continuity through record reloads and later edits.
 
