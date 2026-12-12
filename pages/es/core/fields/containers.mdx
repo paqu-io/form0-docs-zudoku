@@ -121,6 +121,8 @@ El editor del muro también ofrece el otro lado cuando está descubierto o da a 
 
 Escribe definiciones y referencias personalizadas mediante `node_overrides`. El compilador añade los nodos predefinidos y una sección integrada protegida de campos del sistema. Los `elements` generados y los metadatos `building_plan` no pertenecen al esquema de autor. El compilador determina si cada control de sistema es obligatorio, condicional u opcional; las coordenadas, identidades y referencias permanecen internas. Los tipos constructivos y materiales son campos personalizados editables.
 
+Los cálculos, las condiciones y los eventos del formulario usan los nombres escritos en el esquema: los nombres de elementos de `node_overrides`, tus campos y los campos de sistema. Un nombre usado en eventos debe pertenecer a un solo campo del formulario; consulta [Eventos en un plano de construcción](/es/core/builtins/events-overview#eventos-en-un-plano-de-construcción).
+
 Puedes añadir campos, secciones integradas y secciones repetibles normales dentro de los nodos predefinidos, fuera de la sección protegida. Los objetos siguen disponibles. No hay una colección Observations predefinida ni un ámbito privilegiado de observaciones; una colección de inspección se comporta como cualquier colección del autor.
 
 Configura un campo con `building_plan`: `property` identifica la propiedad semántica; `scope` selecciona `physical_wall` o `wall_face`; `inherit_to` selecciona un tipo descendiente predefinido. `applies_to` admite `exposure`, `surface` y condiciones de origen con ámbito. `on_split` acepta `copy` o `confirm`; por defecto pide confirmar las respuestas y colecciones explícitas asociadas al muro.

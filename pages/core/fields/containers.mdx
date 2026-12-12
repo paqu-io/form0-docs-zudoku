@@ -121,6 +121,8 @@ The wall editor also provides the other side when it is uncovered or faces the s
 
 Author custom definitions and references through `node_overrides`. The compiler attaches the predefined nodes and a protected inline System fields section. Generated `elements` and `building_plan` metadata do not belong in the authored schema. System requiredness is compiler-owned and may be unconditional, conditional or optional; coordinates, identities and references remain internal. Construction types and material vocabularies are ordinary editable custom fields.
 
+Calculations, conditions and form events use the names written in the schema: the element names in `node_overrides`, your fields and the system fields. A name used in events must belong to one field of the form; see [Events in a building plan](/core/builtins/events-overview#events-in-a-building-plan).
+
 Custom fields, inline Sections and ordinary RepeatableSections may be added inside predefined nodes, outside the protected section. Objects remain available. There is no predefined Observations collection or privileged observation scope; an inspection repeatable behaves like any other authored collection.
 
 Configure a custom field with `building_plan`: `property` identifies its semantic property; `scope` selects `physical_wall` or `wall_face`; `inherit_to` selects one predefined descendant type. `applies_to` supports `exposure`, `surface` and scoped source conditions. `on_split` is `copy` or `confirm`, defaulting to confirmation for explicit wall-bound custom answers and collections.

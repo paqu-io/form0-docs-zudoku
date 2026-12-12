@@ -60,6 +60,43 @@ Se usi direttamente `form0-core`, nulla viene attivato per te. Chiama
 `engine.trigger(eventType, fieldKey, metadata)` nel punto giusto della tua applicazione. Registrare
 un gestore con `ON` non fa eseguire il suo evento.
 
+## Eventi in un piano di costruzione
+
+In un modulo con un [BuildingPlanSection](/it/core/fields/containers#buildingplansection), gli
+eventi usano i nomi scritti nello schema: gli elementi del piano di costruzione con i loro nomi in
+`node_overrides` (`floors`, `rooms`, `walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`,
+`objects`), i campi che aggiungi e i campi di sistema, come `room_name` o `door_width`. Il motore
+traduce questi nomi nelle destinazioni di `ON` e `OFF`, nei riferimenti `$name` e nei nomi di campo
+scritti come testo in `SETVALUE`. Un nome costruito mentre l’evento viene eseguito, come
+`"room_" + suffix`, non viene tradotto.
+
+```js
+// room_note and room_log are TextFields added to rooms in node_overrides
+ON("edit-repeatable", "rooms", function () {
+  SETVALUE("room_log", "Opened")
+})
+ON("change", "room_note", function () {
+  SETVALUE("room_log", "Note: " + $room_note)
+})
+```
+
+Un nome usato negli eventi deve appartenere a un solo campo, o a una sola sezione ripetibile, del
+modulo. Se due elementi del piano di costruzione hanno un campo con quel nome, o il modulo ne ha uno
+fuori dal piano di costruzione, lo schema viene rifiutato con un messaggio che li nomina entrambi.
+In un modulo con due piani di costruzione, ognuno ha gli stessi campi di sistema e nomi di elementi,
+quindi gli eventi possono usare solo i nomi che compaiono una sola volta nel modulo.
+
+`walls` indica le righe dei muri di una stanza, aperte dalla stanza, e `doors`, `windows` e
+`wall_beams` le righe elencate in un muro di una stanza. `new-repeatable` viene eseguito per una
+riga aggiunta con Add in un elenco e per un piano aggiunto dal canvas. Disegnare un elemento sul
+canvas non apre nulla, quindi non viene eseguito nessun evento; la prima volta che qualcuno apre la
+sua riga, vengono eseguiti `load-repeatable` e `edit-repeatable`, come per una riga salvata. In un
+gestore, `event.fieldKey` contiene il nome interno del piano di costruzione.
+
+In sviluppo, al caricamento del modulo, il motore mostra un avviso nella console per ogni evento che
+nomina un campo che il modulo non ha, o che imposta un campo scritto dal piano di costruzione, come
+la sua geometria, i suoi identificativi e i suoi riferimenti ai muri.
+
 ## Builtin per gli eventi
 
 ### <Badge variant="secondary">Eventi</Badge>

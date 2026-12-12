@@ -59,6 +59,43 @@ Si vous utilisez `form0-core` directement, rien n’est déclenché à votre pla
 `engine.trigger(eventType, fieldKey, metadata)` au bon moment dans votre application. Enregistrer un
 gestionnaire avec `ON` ne fait pas s’exécuter son événement.
 
+## Événements dans un plan de construction
+
+Dans un formulaire avec un [BuildingPlanSection](/fr/core/fields/containers#buildingplansection),
+les événements utilisent les noms écrits dans le schéma : les éléments du plan par leurs noms dans
+`node_overrides` (`floors`, `rooms`, `walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`,
+`objects`), les champs que vous leur ajoutez et les champs système du plan, comme `room_name` ou
+`door_width`. Le moteur traduit ces noms dans les cibles de `ON` et `OFF`, dans les références
+`$name` et dans les noms de champs écrits comme texte dans `SETVALUE`. Un nom construit pendant
+l’exécution de l’événement, comme `"room_" + suffix`, n’est pas traduit.
+
+```js
+// room_note and room_log are TextFields added to rooms in node_overrides
+ON("edit-repeatable", "rooms", function () {
+  SETVALUE("room_log", "Opened")
+})
+ON("change", "room_note", function () {
+  SETVALUE("room_log", "Note: " + $room_note)
+})
+```
+
+Un nom utilisé dans les événements doit appartenir à un seul champ, ou à une seule section
+répétable, du formulaire. Si deux éléments du plan ont un champ de ce nom, ou si le formulaire en a
+un hors du plan, le schéma est refusé avec un message qui les nomme tous les deux. Dans un
+formulaire avec deux plans, chaque plan a les mêmes champs système et les mêmes noms d’éléments : les
+événements ne peuvent donc utiliser que les noms qui apparaissent une seule fois dans le formulaire.
+
+`walls` désigne les lignes de mur d’une pièce, ouvertes depuis la pièce, et `doors`, `windows` et
+`wall_beams` désignent les lignes listées dans un mur d’une pièce. `new-repeatable` s’exécute pour
+une ligne ajoutée avec Add dans une liste, et pour un niveau ajouté depuis le canevas. Dessiner un
+élément sur le canevas n’ouvre rien, donc aucun événement ne s’exécute ; la première fois que
+quelqu’un ouvre sa ligne, `load-repeatable` et `edit-repeatable` s’exécutent, comme pour une ligne
+enregistrée. Dans un gestionnaire, `event.fieldKey` contient le nom interne du plan.
+
+En développement, au chargement du formulaire, le moteur affiche un avertissement dans la console
+pour chaque événement qui nomme un champ absent du formulaire, ou qui modifie un champ écrit par le
+plan, comme sa géométrie, ses identifiants et ses références de mur.
+
 ## Builtins d'événement
 
 ### <Badge variant="secondary">Événements</Badge>

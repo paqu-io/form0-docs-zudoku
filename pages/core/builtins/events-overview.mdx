@@ -58,6 +58,40 @@ If you use `form0-core` directly, nothing is dispatched for you. Call
 `engine.trigger(eventType, fieldKey, metadata)` at the right point in your application. Registering
 a handler with `ON` does not make its event run.
 
+## Events in a building plan
+
+In a form with a [BuildingPlanSection](/core/fields/containers#buildingplansection), events use the
+names written in the schema: the plan's elements by their `node_overrides` names (`floors`, `rooms`,
+`walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`, `objects`), the fields you add to
+them, and the plan's system fields, such as `room_name` or `door_width`. The engine translates these
+names in `ON` and `OFF` targets, in `$name` references, and in field names written as text in
+`SETVALUE`. A name built while the event runs, such as `"room_" + suffix`, is not translated.
+
+```js
+// room_note and room_log are TextFields added to rooms in node_overrides
+ON("edit-repeatable", "rooms", function () {
+  SETVALUE("room_log", "Opened")
+})
+ON("change", "room_note", function () {
+  SETVALUE("room_log", "Note: " + $room_note)
+})
+```
+
+A name used in events must belong to one field, or one repeatable section, of the form. If two
+elements of the plan have a field with that name, or the form has one outside the plan, the schema
+is refused with a message naming both. In a form with two plans, each plan has the same system
+fields and element names, so events can use only the names that appear once in the form.
+
+`walls` names a room's wall rows, opened from the room, and `doors`, `windows` and `wall_beams` name
+the rows listed in a room's wall. `new-repeatable` runs for a row added with Add in a list, and for
+a floor added from the canvas. Drawing an element on the canvas opens nothing, so no event runs; the
+first time someone opens its row, it runs `load-repeatable` and `edit-repeatable`, like a saved
+row. Inside a handler, `event.fieldKey` holds the plan's internal name.
+
+In development, the engine prints a console warning when the form loads for an event that names a
+field the form doesn't have, or that sets a field the plan writes, such as its geometry, ids and wall
+references.
+
 ## Event builtins
 
 ### <Badge variant="secondary">Events</Badge>

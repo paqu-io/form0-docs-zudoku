@@ -121,6 +121,8 @@ L’éditeur du mur présente aussi l’autre côté lorsqu’il est découvert 
 
 Définissez les questions et références personnalisées dans `node_overrides`. Le compilateur ajoute les nœuds prédéfinis et une section intégrée protégée de champs système. Les `elements` générés et les métadonnées `building_plan` ne font pas partie du schéma rédigé. Le compilateur définit si chaque champ système est obligatoire, conditionnel ou facultatif ; coordonnées, identités et références restent internes. Types constructifs et matériaux sont des champs personnalisés modifiables.
 
+Les calculs, les conditions et les événements du formulaire utilisent les noms écrits dans le schéma : les noms d’éléments de `node_overrides`, vos champs et les champs système. Un nom utilisé dans les événements doit appartenir à un seul champ du formulaire ; voir [Événements dans un plan de construction](/fr/core/builtins/events-overview#événements-dans-un-plan-de-construction).
+
 Les champs, sections intégrées et sections répétables ordinaires peuvent être ajoutés dans les nœuds prédéfinis, hors de la section protégée. Les objets restent disponibles. Il n’existe plus de collection Observations prédéfinie ni de contexte privilégié d’observation ; une collection d’inspection suit les règles ordinaires.
 
 Configurez un champ avec `building_plan` : `property` identifie sa propriété sémantique ; `scope` choisit `physical_wall` ou `wall_face` ; `inherit_to` choisit un type descendant prédéfini. `applies_to` accepte `exposure`, `surface` et des conditions de source contextualisées. `on_split` vaut `copy` ou `confirm`, avec confirmation par défaut pour les réponses et collections explicites associées au mur.

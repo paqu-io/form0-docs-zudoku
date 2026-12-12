@@ -121,6 +121,8 @@ L’editor del muro mostra anche l’altro lato quando è scoperto o affaccia su
 
 Definisci campi e riferimenti personalizzati tramite `node_overrides`. Il compilatore aggiunge nodi predefiniti e una sezione integrata protetta di campi di sistema. Gli `elements` generati e i metadati `building_plan` non fanno parte dello schema scritto dall’autore. Il compilatore stabilisce se i campi di sistema sono obbligatori, condizionali o facoltativi; coordinate, identità e riferimenti restano interni. Tipi costruttivi e materiali sono normali campi personalizzati modificabili.
 
+Calcoli, condizioni ed eventi del modulo usano i nomi scritti nello schema: i nomi degli elementi in `node_overrides`, i tuoi campi e i campi di sistema. Un nome usato negli eventi deve appartenere a un solo campo del modulo; vedi [Eventi in un piano di costruzione](/it/core/builtins/events-overview#eventi-in-un-piano-di-costruzione).
+
 Puoi aggiungere campi, sezioni integrate e sezioni ripetibili ordinarie nei nodi predefiniti, fuori dalla sezione protetta. Gli oggetti restano disponibili. Non esiste più una raccolta Observations predefinita né un ambito privilegiato di osservazione; una raccolta di ispezioni segue le normali regole dell’autore.
 
 Configura un campo con `building_plan`: `property` identifica la proprietà semantica; `scope` sceglie `physical_wall` o `wall_face`; `inherit_to` sceglie un tipo discendente predefinito. `applies_to` supporta `exposure`, `surface` e condizioni di origine nel relativo ambito. `on_split` vale `copy` o `confirm`, con conferma predefinita per risposte e raccolte esplicite associate al muro.

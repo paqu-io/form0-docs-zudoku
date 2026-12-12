@@ -59,6 +59,43 @@ Si usas `form0-core` directamente, nada se despacha por ti. Llama a
 `engine.trigger(eventType, fieldKey, metadata)` en el punto adecuado de tu aplicación. Registrar un
 manejador con `ON` no hace que su evento se ejecute.
 
+## Eventos en un plano de construcción
+
+En un formulario con un [BuildingPlanSection](/es/core/fields/containers#buildingplansection), los
+eventos usan los nombres escritos en el esquema: los elementos del plano por sus nombres en
+`node_overrides` (`floors`, `rooms`, `walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`,
+`objects`), los campos que les añades y los campos de sistema del plano, como `room_name` o
+`door_width`. El motor traduce estos nombres en los destinos de `ON` y `OFF`, en las referencias
+`$name` y en los nombres de campo escritos como texto en `SETVALUE`. Un nombre construido mientras
+se ejecuta el evento, como `"room_" + suffix`, no se traduce.
+
+```js
+// room_note and room_log are TextFields added to rooms in node_overrides
+ON("edit-repeatable", "rooms", function () {
+  SETVALUE("room_log", "Opened")
+})
+ON("change", "room_note", function () {
+  SETVALUE("room_log", "Note: " + $room_note)
+})
+```
+
+Un nombre usado en eventos debe pertenecer a un solo campo, o a una sola sección repetible, del
+formulario. Si dos elementos del plano tienen un campo con ese nombre, o el formulario tiene uno
+fuera del plano, el esquema se rechaza con un mensaje que nombra a ambos. En un formulario con dos
+planos, cada plano tiene los mismos campos de sistema y nombres de elementos, así que los eventos
+solo pueden usar los nombres que aparecen una sola vez en el formulario.
+
+`walls` nombra las filas de muro de una habitación, que se abren desde la habitación, y `doors`,
+`windows` y `wall_beams` nombran las filas que lista un muro de una habitación. `new-repeatable` se
+ejecuta para una fila añadida con Add en una lista y para una planta añadida desde el lienzo.
+Dibujar un elemento en el lienzo no abre nada, así que no se ejecuta ningún evento; la primera vez
+que alguien abre su fila, se ejecutan `load-repeatable` y `edit-repeatable`, como en una fila
+guardada. Dentro de un manejador, `event.fieldKey` contiene el nombre interno del plano.
+
+En desarrollo, al cargar el formulario, el motor muestra un aviso en la consola por cada evento que
+nombra un campo que el formulario no tiene o que asigna un campo que escribe el plano, como su
+geometría, sus identificadores y sus referencias de muro.
+
 ## Builtins de eventos
 
 ### <Badge variant="secondary">Eventos</Badge>
