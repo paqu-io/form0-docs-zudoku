@@ -65,7 +65,9 @@ parziali. Il metodo non esegue calcoli, validazione o persistenza. Restituisce l
 `createStructuredRecord`. I formattatori dei singoli campi sono sincroni.
 
 Le sezioni ripetibili creano record annidati. Usa `originalElements` per mantenere la corretta
-struttura di annidamento quando crei i record.
+struttura di annidamento quando crei i record. Le righe di un piano di costruzione contengono anche
+campi scritti dal motore, come identificativi, posizioni e misure: vedi
+[Cosa contiene un record salvato](/it/core/fields/containers#cosa-contiene-un-record-salvato).
 
 Comunque venga impostato un valore, il record inviato usa lo stesso formato: SingleChoice/Boolean usa choice_value e other_value; MultiChoice usa choices_value e other_value. [Vedi il contratto di aggiornamento dei valori](/it/core/engine/value-updates).
 

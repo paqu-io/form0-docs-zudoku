@@ -65,7 +65,9 @@ Este método no realiza cálculos, validación ni persistencia. Devuelve el mism
 `createStructuredRecord`. Los formateadores de campos son síncronos.
 
 Las secciones repetibles crean registros anidados. Utiliza `originalElements` para conservar la
-estructura de anidamiento correcta al crear registros.
+estructura de anidamiento correcta al crear registros. Las filas de un plano de construcción también
+contienen campos que escribe el núcleo, como identificadores, posiciones y medidas: consulta
+[Qué contiene un registro guardado](/es/core/fields/containers#qué-contiene-un-registro-guardado).
 
 Sea cual sea la forma de asignar un valor, el registro enviado usa el mismo formato: SingleChoice/Boolean usa choice_value y other_value; MultiChoice usa choices_value y other_value. [Consulta el contrato de actualización de valores](/es/core/engine/value-updates).
 

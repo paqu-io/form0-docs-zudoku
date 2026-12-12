@@ -65,7 +65,8 @@ persistence. It returns the same record as `createStructuredRecord`. Individual 
 synchronous.
 
 Repeatable sections create nested records. Use `originalElements` to preserve the correct nesting
-structure when building records.
+structure when building records. A building plan's rows also hold fields core writes, such as ids,
+places and measures: see [What a saved record holds](/core/fields/containers#what-a-saved-record-holds).
 
 However a value is set, the submitted record uses the same format: SingleChoice/Boolean uses choice_value and other_value; MultiChoice uses choices_value and other_value. [See the value-update contract](/core/engine/value-updates).
 

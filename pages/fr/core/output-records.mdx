@@ -66,7 +66,10 @@ renvoie le même enregistrement que `createStructuredRecord`. Les formateurs de 
 synchrones.
 
 Les sections répétables créent des enregistrements imbriqués. Utilisez `originalElements` pour conserver
-la bonne structure d'imbrication lors de la création des enregistrements.
+la bonne structure d'imbrication lors de la création des enregistrements. Les lignes d’un plan de
+construction contiennent aussi des champs écrits par le moteur, comme les identifiants, les positions
+et les mesures : voir
+[Ce que contient un enregistrement sauvegardé](/fr/core/fields/containers#ce-que-contient-un-enregistrement-sauvegardé).
 
 Quelle que soit la façon de définir une valeur, l’enregistrement soumis utilise le même format : SingleChoice/Boolean utilise choice_value et other_value ; MultiChoice utilise choices_value et other_value. [Voir le contrat de mise à jour des valeurs](/fr/core/engine/value-updates).
 
