@@ -177,6 +177,8 @@ El núcleo reconstruye el plano a partir de sus campos de modelo y geometría (`
 
 En un registro enviado, cada campo se guarda con una clave formada por `~bp_`, su nombre de datos y un sufijo, por ejemplo `~bp_room_area_34945fc9`. El sufijo se deriva de la clave del plano, del elemento y del campo, y no cambia entre versiones de form0, así que una exportación o un conector pueden contar con él.
 
+Los campos de modelo y geometría (`*_model`, `wall_geometry`, `room_vertices`) también guardan la versión del plano que los escribió; estos campos y su `version` conservan su nombre en todas las versiones de form0. Esta versión de form0 escribe y lee la versión 2 del plano. Un registro cuyo plano se guardó con una versión más reciente se abre en solo lectura en los renderizadores React y React Native, con un diálogo que lo explica y un mensaje en lugar del plano, así que no se guarda nada encima. El núcleo se niega a leer un plano así con el código de error `newer_plan_version` y los dos números de versión; `findNewerBuildingPlanVersion` se lo indica a un host antes de que muestre el registro.
+
 ### Controles de sistema de plantas y unidades de medida
 
 La protección de los controles de sistema es independiente de su obligatoriedad. Las plantas incluyen Levantamiento del terreno, Sótano, Planta baja, Planta superior, Cubierta, Entreplanta y Otro. Los números de planta superior/sótano aparecen justo después de Nombre y son obligatorios para la selección correspondiente; son enteros con mínimo 1 / máximo -1.

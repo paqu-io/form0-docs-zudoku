@@ -177,6 +177,8 @@ Core rebuilds the plan from its model and geometry fields (`*_model`, `wall_geom
 
 In a submitted record each field is stored under a key made of `~bp_`, its data name and a suffix, for example `~bp_room_area_34945fc9`. The suffix comes from the plan's key, the element and the field, and does not change between form0 versions, so an export or a connector can rely on it.
 
+The model and geometry fields (`*_model`, `wall_geometry`, `room_vertices`) also hold the plan version that wrote them; these fields and their `version` keep their names in every form0 version. This form0 version writes and reads plan version 2. A record whose plan was saved with a newer version opens read-only in the React and React Native renderers, with a dialog saying so and a message in the plan's place, so nothing is saved over it. Core refuses to read such a plan with the error code `newer_plan_version` and both version numbers; `findNewerBuildingPlanVersion` tells a host before it shows the record.
+
 ### Floor system controls and measurement units
 
 System controls are protected independently of requiredness. Floor names include Land survey, Basement floor, Ground floor, Upper floor, Roof, Mezzanine and Other. Upper/basement numbers appear immediately after Name and become required for their corresponding choice; they are integers with min 1 / max -1 respectively.

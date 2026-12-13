@@ -177,6 +177,8 @@ Le moteur reconstruit le plan à partir de ses champs de modèle et de géométr
 
 Dans un enregistrement soumis, chaque champ est stocké sous une clé formée de `~bp_`, de son nom de données et d’un suffixe, par exemple `~bp_room_area_34945fc9`. Le suffixe dépend de la clé du plan, de l’élément et du champ, et ne change pas d’une version de form0 à l’autre : un export ou un connecteur peut s’y fier.
 
+Les champs de modèle et de géométrie (`*_model`, `wall_geometry`, `room_vertices`) contiennent aussi la version du plan qui les a écrits ; ces champs et leur `version` gardent leur nom dans toutes les versions de form0. Cette version de form0 écrit et lit la version 2 du plan. Un enregistrement dont le plan a été enregistré avec une version plus récente s’ouvre en lecture seule dans les moteurs de rendu React et React Native, avec une boîte de dialogue qui l’explique et un message à la place du plan : rien n’est enregistré par-dessus. Le moteur refuse de lire un tel plan avec le code d’erreur `newer_plan_version` et les deux numéros de version ; `findNewerBuildingPlanVersion` le signale à un hôte avant qu’il n’affiche l’enregistrement.
+
 ### Champs système des niveaux et unités de mesure
 
 La protection des champs système est indépendante de leur caractère obligatoire. Les choix de niveau comprennent Terrain, Sous-sol, Rez-de-chaussée, Étage, Toiture, Mezzanine et Autre. Les numéros d’étage/sous-sol apparaissent juste après Nom et deviennent obligatoires pour le choix correspondant ; ce sont des entiers de minimum 1 / maximum -1.

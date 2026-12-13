@@ -177,6 +177,8 @@ Il motore ricostruisce il piano dai suoi campi di modello e geometria (`*_model`
 
 In un record inviato ogni campo è salvato con una chiave formata da `~bp_`, dal suo nome dati e da un suffisso, per esempio `~bp_room_area_34945fc9`. Il suffisso deriva dalla chiave del piano, dall’elemento e dal campo, e non cambia tra versioni di form0, quindi un’esportazione o un connettore possono farci affidamento.
 
+I campi di modello e geometria (`*_model`, `wall_geometry`, `room_vertices`) contengono anche la versione del piano che li ha scritti; questi campi e la loro `version` mantengono il nome in ogni versione di form0. Questa versione di form0 scrive e legge la versione 2 del piano. Un record il cui piano è stato salvato con una versione più recente si apre in sola lettura nei renderer React e React Native, con una finestra che lo spiega e un messaggio al posto del piano, così nulla viene salvato sopra. Il motore rifiuta di leggere un piano del genere con il codice di errore `newer_plan_version` e i due numeri di versione; `findNewerBuildingPlanVersion` lo segnala a un host prima che mostri il record.
+
 ### Campi di sistema dei piani e unità di misura
 
 La protezione dei campi di sistema è indipendente dalla loro obbligatorietà. I piani includono Rilievo del terreno, Piano interrato, Piano terra, Piano superiore, Copertura, Soppalco e Altro. I numeri del piano superiore/interrato compaiono subito dopo Nome e diventano obbligatori per la scelta corrispondente; sono interi con minimo 1 / massimo -1.
