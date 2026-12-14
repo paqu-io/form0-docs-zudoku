@@ -115,7 +115,7 @@ BuildingPlan version 2 keeps the canvas and ordinary nested Add/Edit/Save/Cancel
 }
 ```
 
-Each wall owns two canonical sides. Room-facing rows reference a side. Room coverage on both sides means interior, including a partition within one room; one covered side and one uncovered side means exterior in the current plan. Point contact does not create shared coverage. Outside answers retain their side identity when a room is attached.
+Each wall owns two canonical sides. Room-facing rows reference a side. Room coverage on both sides means interior, including a partition within one room; one covered side and one uncovered side means exterior in the current plan. Point contact does not create shared coverage. Outside answers retain their side identity when a room is attached. A side that faced a room starts from its defaults when an edit leaves it facing another room or the outside, such as a room widened over a neighbour’s wall, moved away or removed: its own answers and records belong to the room it faced, not to the wall piece. The whole wall’s answers stay.
 
 The wall editor also provides the other side when it is uncovered or faces the same room, with an Exterior or Opposite face badge. A partition inside one room therefore has two independently editable surfaces. Surface applicability still uses each canonical side’s own room context.
 
@@ -125,7 +125,7 @@ Calculations, conditions and form events use the names written in the schema: th
 
 Custom fields, inline Sections and ordinary RepeatableSections may be added inside predefined nodes, outside the protected section. Objects remain available. There is no predefined Observations collection or privileged observation scope; an inspection repeatable behaves like any other authored collection.
 
-Configure a custom field with `building_plan`: `property` identifies its semantic property; `scope` selects `physical_wall` or `wall_face`; `inherit_to` selects one predefined descendant type. `applies_to` supports `exposure`, `surface` and scoped source conditions. `on_split` is `copy` or `confirm`, defaulting to confirmation for explicit wall-bound custom answers and collections.
+Configure a custom field with `building_plan`: `property` identifies its semantic property; `scope` selects `physical_wall` or `wall_face`; `inherit_to` selects one predefined descendant type. `applies_to` supports `exposure`, `surface` and scoped source conditions. `on_split` is `copy` or `confirm`, defaulting to confirmation for explicit wall-bound custom answers and collections. A split asks only about answers a new piece keeps: a side that now faces another room or the outside starts from its defaults.
 
 Compatible providers feed one destination control. Resolution follows destination override, nearest applicable explicit ancestor provider, farther provider, then schema fallback. Inheritance stays live until overridden; Reset restores it. Explicit empty/unknown values preserve intent. Shared-room defaults must agree or receive one common physical resolution. Visibility changes presentation; applicability controls routing. Inline Sections retain their node context; repeated row collections do not inherit or supply ambiguous outbound providers.
 

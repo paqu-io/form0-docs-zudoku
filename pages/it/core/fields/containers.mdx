@@ -115,7 +115,7 @@ BuildingPlan versione 2 conserva il canvas e gli editor annidati Add/Edit/Save/C
 }
 ```
 
-Ogni muro possiede due lati canonici. Le righe delle stanze fanno riferimento a un lato. Spazio di stanza su entrambi i lati significa interno, anche per una partizione nella stessa stanza; un lato coperto e uno scoperto significa esterno nel piano attuale. Il contatto puntuale non crea copertura condivisa. Le risposte esterne conservano l’identità del lato quando si collega una stanza.
+Ogni muro possiede due lati canonici. Le righe delle stanze fanno riferimento a un lato. Spazio di stanza su entrambi i lati significa interno, anche per una partizione nella stessa stanza; un lato coperto e uno scoperto significa esterno nel piano attuale. Il contatto puntuale non crea copertura condivisa. Le risposte esterne conservano l’identità del lato quando si collega una stanza. Un lato che dava su una stanza riparte dai valori predefiniti quando una modifica lo lascia rivolto verso un’altra stanza o verso l’esterno, ad esempio una stanza allargata sul muro di una vicina, spostata o eliminata: le sue risposte e i suoi record appartengono alla stanza su cui dava, non al tratto di muro. Le risposte del muro intero restano.
 
 L’editor del muro mostra anche l’altro lato quando è scoperto o affaccia sulla stessa stanza, con il badge Exterior o Opposite face. Una partizione nella stessa stanza ha quindi due superfici modificabili separatamente. L’applicabilità continua a usare il contesto di stanza di ciascun lato canonico.
 
@@ -125,7 +125,7 @@ Calcoli, condizioni ed eventi del modulo usano i nomi scritti nello schema: i no
 
 Puoi aggiungere campi, sezioni integrate e sezioni ripetibili ordinarie nei nodi predefiniti, fuori dalla sezione protetta. Gli oggetti restano disponibili. Non esiste più una raccolta Observations predefinita né un ambito privilegiato di osservazione; una raccolta di ispezioni segue le normali regole dell’autore.
 
-Configura un campo con `building_plan`: `property` identifica la proprietà semantica; `scope` sceglie `physical_wall` o `wall_face`; `inherit_to` sceglie un tipo discendente predefinito. `applies_to` supporta `exposure`, `surface` e condizioni di origine nel relativo ambito. `on_split` vale `copy` o `confirm`, con conferma predefinita per risposte e raccolte esplicite associate al muro.
+Configura un campo con `building_plan`: `property` identifica la proprietà semantica; `scope` sceglie `physical_wall` o `wall_face`; `inherit_to` sceglie un tipo discendente predefinito. `applies_to` supporta `exposure`, `surface` e condizioni di origine nel relativo ambito. `on_split` vale `copy` o `confirm`, con conferma predefinita per risposte e raccolte esplicite associate al muro. Una divisione chiede solo delle risposte che un nuovo tratto conserva: un lato che ora dà su un’altra stanza o sull’esterno riparte dai valori predefiniti.
 
 Fornitori compatibili alimentano un solo controllo di destinazione. La risoluzione segue la risposta esplicita della destinazione, il fornitore antenato esplicito applicabile più vicino, uno più lontano e il valore dello schema. L’eredità resta attiva fino a una modifica esplicita; Reset la ripristina. Valori esplicitamente vuoti o sconosciuti mantengono l’intento. I valori delle stanze che condividono un muro devono coincidere o ricevere una risposta fisica comune. La visibilità riguarda la presentazione; l’applicabilità controlla l’instradamento. Le sezioni integrate mantengono il contesto; le raccolte ripetute non vengono ereditate e non forniscono valori ambigui.
 
