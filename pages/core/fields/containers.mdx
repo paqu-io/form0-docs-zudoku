@@ -155,6 +155,60 @@ Automatic adjacency stations do not pin room corners. When an edit crosses one, 
 
 CLI Settings also provides **Copy custom answers automatically**, corresponding to `editingPolicy.copyCustomAnswersAutomatically`. It starts on in the CLI, React and React Native, and off in core sessions. Turning it on explicitly authorizes copying custom scalar answers and nested records during future splits, including fields whose `on_split` is `confirm`. Turning it off restores those copy questions. This preference is independent of inherited-value reviews: conflicts, readonly protection, opening recovery and authored MESSAGEBOX calls remain active. Changing either preference alone changes no collected data or history. Cancelling a canvas operation also clears its rejected preview and handles, including pointer movement while a reply is pending.
 
+### Your fields on walls: room side, whole wall and defaults from above
+
+A field you add to `walls` holds one answer for each side of the wall, or one for the whole wall. Its `building_plan.scope` says which:
+
+- `wall_face`, the default: one answer for each side. A room's wall shows the side facing that room, tagged **Room side**. On an exterior wall it also shows the outside, tagged **Exterior**, through a copy of the field named `<data_name>_outside`; the copy's conditions read the outside's answers.
+- `physical_wall`: one answer for the whole wall, tagged **Whole wall**, or **Shared wall** when rooms share it. Wall thickness and wall height are always whole-wall.
+
+A Section added to `walls` can set `scope` once for the fields inside it.
+
+A field on a floor, a room or a wall can give its value as the default of the elements below it. Name the element type in `inherit_to` (below a floor: `rooms`, `walls`, `columns`, `beams`, `objects`, `doors`, `windows` or `wall_beams`), and give both fields the same `property`, which is the field's `data_name` when you leave it out. The floor's typical wall material, which every wall starts with and each wall can change:
+
+```json
+"node_overrides": {
+  "floors": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "wall_material_default",
+        "data_name": "wall_material_default",
+        "label": "Typical wall material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "inherit_to": "walls" }
+      }
+    ]
+  },
+  "walls": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "construction_material",
+        "data_name": "construction_material",
+        "label": "Construction material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "on_split": "copy" }
+      }
+    ]
+  }
+}
+```
+
+The other attributes every field needs are left out here.
+
+- Without a field of that `property` on the walls, core adds one, defined like the floor's.
+- A walls field you write yourself needs the floor field's type, choices and `scope`; otherwise the schema is refused.
+- Only value fields give a default: text, number, yes/no, choice, date and time fields, not from inside a list's rows.
+- A wall shows the floor's value with a **Floor default** source until someone gives it its own; Reset returns it to the floor's. The floor's own field shows no source.
+- `on_split` says what a split wall does with the answer: `copy` gives it to both pieces; `confirm`, the default for the wall fields you add, asks.
+
 ### What a saved record holds
 
 A submitted record keeps the plan as nested rows: floors, then their walls and rooms, then each room's wall rows, columns, beams and objects, and each wall's sides, doors, windows and wall beams. Besides the answers, core writes the system fields below each time the plan changes. They are read-only, in metres or square metres whatever `form.measurement_system` shows on screen.

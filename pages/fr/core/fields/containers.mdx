@@ -155,6 +155,60 @@ Les points automatiques d’adjacence ne fixent pas les angles des pièces. Lors
 
 CLI Settings propose aussi **Copier automatiquement les réponses personnalisées**, via `editingPolicy.copyCustomAnswersAutomatically`. Ce réglage est activé initialement dans CLI, React et React Native, et désactivé dans les sessions du noyau. L’activer autorise explicitement la copie des réponses scalaires personnalisées et des enregistrements imbriqués lors des divisions futures, y compris pour les champs dont `on_split` vaut `confirm`. Le désactiver rétablit ces questions. Ce réglage reste indépendant des révisions des valeurs héritées : conflits, protection en lecture seule, récupération des ouvertures et MESSAGEBOX de l’auteur restent actifs. Changer ces préférences ne modifie ni données ni historique. Annuler une opération du canevas efface aussi l’aperçu rejeté et ses poignées, même si le pointeur bouge pendant l’attente d’une réponse.
 
+### Vos champs sur les murs : côté pièce, mur entier et valeurs par défaut venues d’en haut
+
+Un champ que vous ajoutez à `walls` contient une réponse pour chaque côté du mur, ou une seule pour le mur entier. Son `building_plan.scope` indique laquelle :
+
+- `wall_face`, la valeur par défaut : une réponse pour chaque côté. Le mur d’une pièce montre le côté tourné vers cette pièce, avec l’étiquette **Room side**. Sur un mur extérieur, il montre aussi l’extérieur, avec l’étiquette **Exterior**, au moyen d’une copie du champ nommée `<data_name>_outside` ; les conditions de la copie lisent les réponses de l’extérieur.
+- `physical_wall` : une réponse pour le mur entier, avec l’étiquette **Whole wall**, ou **Shared wall** lorsque des pièces le partagent. L’épaisseur et la hauteur du mur valent toujours pour le mur entier.
+
+Une Section ajoutée à `walls` peut définir `scope` une seule fois pour les champs qu’elle contient.
+
+Un champ d’un niveau, d’une pièce ou d’un mur peut donner sa valeur par défaut aux éléments situés en dessous. Indiquez le type d’élément dans `inherit_to` (sous un niveau : `rooms`, `walls`, `columns`, `beams`, `objects`, `doors`, `windows` ou `wall_beams`) et donnez aux deux champs la même `property`, qui est le `data_name` du champ si vous l’omettez. Le matériau de mur habituel du niveau, avec lequel chaque mur commence et que chaque mur peut changer :
+
+```json
+"node_overrides": {
+  "floors": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "wall_material_default",
+        "data_name": "wall_material_default",
+        "label": "Typical wall material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "inherit_to": "walls" }
+      }
+    ]
+  },
+  "walls": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "construction_material",
+        "data_name": "construction_material",
+        "label": "Construction material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "on_split": "copy" }
+      }
+    ]
+  }
+}
+```
+
+Les autres attributs requis par chaque champ sont omis ici.
+
+- Sans champ de cette `property` sur les murs, core en ajoute un, défini comme celui du niveau.
+- Un champ des murs que vous écrivez vous-même doit avoir le type, les choix et le `scope` du champ du niveau ; sinon le schéma est refusé.
+- Seuls les champs de valeur donnent une valeur par défaut : texte, nombre, oui/non, choix, date et heure, et pas depuis les lignes d’une liste.
+- Un mur affiche la valeur du niveau avec la source **Floor default** jusqu’à ce que quelqu’un lui donne la sienne ; Reset le ramène à celle du niveau. Le champ du niveau lui-même n’affiche aucune source.
+- `on_split` indique ce qu’un mur divisé fait de la réponse : `copy` la donne aux deux parties ; `confirm`, la valeur par défaut des champs de mur que vous ajoutez, pose la question.
+
 ### Ce que contient un enregistrement sauvegardé
 
 Un enregistrement soumis conserve le plan sous forme de lignes imbriquées : les niveaux, puis leurs murs et leurs pièces, puis les murs, poteaux, poutres et objets de chaque pièce, et les faces, portes, fenêtres et poutres de chaque mur. En plus des réponses, le moteur écrit les champs système ci-dessous à chaque modification du plan. Ils sont en lecture seule, en mètres ou en mètres carrés, quelle que soit l’unité que `form.measurement_system` affiche à l’écran.

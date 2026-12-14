@@ -155,6 +155,60 @@ Los puntos automáticos de adyacencia no fijan las esquinas de las habitaciones.
 
 CLI Settings también ofrece **Copiar automáticamente las respuestas personalizadas**, mediante `editingPolicy.copyCustomAnswersAutomatically`. Empieza activado en CLI, React y React Native, y desactivado en las sesiones del núcleo. Activarlo autoriza explícitamente copiar respuestas escalares personalizadas y registros anidados en divisiones futuras, incluidos campos cuyo `on_split` es `confirm`. Desactivarlo restaura esas preguntas. Esta preferencia es independiente de las revisiones de valores heredados: siguen activos los conflictos, la protección de solo lectura, la recuperación de aberturas y MESSAGEBOX del autor. Cambiar cualquiera de las preferencias no modifica datos ni historial. Cancelar una operación del lienzo también elimina la vista previa rechazada y sus controles, incluso si se mueve el puntero mientras se espera una respuesta.
 
+### Tus campos en los muros: lado de la habitación, muro entero y valores predeterminados desde arriba
+
+Un campo que añades a `walls` guarda una respuesta para cada lado del muro, o una para el muro entero. Su `building_plan.scope` indica cuál:
+
+- `wall_face`, el valor predeterminado: una respuesta para cada lado. El muro de una habitación muestra el lado que da a esa habitación, con la etiqueta **Room side**. En un muro exterior también muestra el exterior, con la etiqueta **Exterior**, mediante una copia del campo llamada `<data_name>_outside`; las condiciones de la copia leen las respuestas del exterior.
+- `physical_wall`: una respuesta para el muro entero, con la etiqueta **Whole wall**, o **Shared wall** cuando varias habitaciones lo comparten. El espesor y la altura del muro valen siempre para el muro entero.
+
+Una Section añadida a `walls` puede fijar `scope` una sola vez para los campos que contiene.
+
+Un campo de una planta, una habitación o un muro puede dar su valor como predeterminado a los elementos que tiene debajo. Indica el tipo de elemento en `inherit_to` (debajo de una planta: `rooms`, `walls`, `columns`, `beams`, `objects`, `doors`, `windows` o `wall_beams`) y da a ambos campos la misma `property`, que es el `data_name` del campo cuando la omites. El material de muro habitual de la planta, con el que empieza cada muro y que cada muro puede cambiar:
+
+```json
+"node_overrides": {
+  "floors": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "wall_material_default",
+        "data_name": "wall_material_default",
+        "label": "Typical wall material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "inherit_to": "walls" }
+      }
+    ]
+  },
+  "walls": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "construction_material",
+        "data_name": "construction_material",
+        "label": "Construction material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "on_split": "copy" }
+      }
+    ]
+  }
+}
+```
+
+Los demás atributos que todo campo necesita se omiten aquí.
+
+- Sin un campo con esa `property` en los muros, core añade uno, definido como el de la planta.
+- Un campo de los muros que escribas tú debe tener el tipo, las opciones y el `scope` del campo de la planta; si no, el esquema se rechaza.
+- Solo los campos con un valor dan un predeterminado: campos de texto, número, sí/no, opción, fecha y hora, y no desde las filas de una lista.
+- Un muro muestra el valor de la planta con la fuente **Floor default** hasta que alguien le da uno propio; Reset lo devuelve al de la planta. El campo de la planta no muestra ninguna fuente.
+- `on_split` indica qué hace un muro dividido con la respuesta: `copy` la da a ambas partes; `confirm`, el valor predeterminado para los campos de muro que añades, lo pregunta.
+
 ### Qué contiene un registro guardado
 
 Un registro enviado conserva el plano como filas anidadas: las plantas, luego sus muros y habitaciones, luego los muros, pilares, vigas y objetos de cada habitación, y los lados, puertas, ventanas y vigas de cada muro. Además de las respuestas, el núcleo escribe los campos de sistema siguientes cada vez que cambia el plano. Son de solo lectura y están en metros o metros cuadrados, sea cual sea la unidad que `form.measurement_system` muestra en pantalla.

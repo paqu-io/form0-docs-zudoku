@@ -155,6 +155,60 @@ I punti automatici di adiacenza non bloccano gli angoli delle stanze. Quando una
 
 CLI Settings offre anche **Copia automaticamente le risposte personalizzate**, tramite `editingPolicy.copyCustomAnswersAutomatically`. Inizialmente è attivato in CLI, React e React Native, e disattivato nelle sessioni del nucleo. Attivarlo autorizza esplicitamente la copia di risposte scalari personalizzate e record annidati nelle divisioni future, inclusi i campi con `on_split` uguale a `confirm`. Disattivarlo ripristina queste domande. La preferenza è indipendente dalla revisione dei valori ereditati: restano attivi conflitti, protezione di sola lettura, recupero delle aperture e MESSAGEBOX dell’autore. Cambiare le preferenze non modifica dati o cronologia. Annullare un’operazione del canvas elimina anche l’anteprima rifiutata e le sue maniglie, anche se il puntatore si muove mentre si attende una risposta.
 
+### I tuoi campi sui muri: lato stanza, muro intero e valori predefiniti dall’alto
+
+Un campo che aggiungi a `walls` contiene una risposta per ciascun lato del muro, oppure una per il muro intero. Il suo `building_plan.scope` indica quale:
+
+- `wall_face`, il valore predefinito: una risposta per ciascun lato. Il muro di una stanza mostra il lato rivolto verso quella stanza, con il tag **Room side**. Su un muro esterno mostra anche l’esterno, con il tag **Exterior**, tramite una copia del campo chiamata `<data_name>_outside`; le condizioni della copia leggono le risposte dell’esterno.
+- `physical_wall`: una risposta per il muro intero, con il tag **Whole wall**, oppure **Shared wall** quando più stanze lo condividono. Lo spessore e l’altezza del muro valgono sempre per il muro intero.
+
+Una Section aggiunta a `walls` può impostare `scope` una volta sola per i campi che contiene.
+
+Un campo di un piano, di una stanza o di un muro può dare il suo valore come predefinito agli elementi che stanno sotto. Indica il tipo di elemento in `inherit_to` (sotto un piano: `rooms`, `walls`, `columns`, `beams`, `objects`, `doors`, `windows` o `wall_beams`) e dai ai due campi la stessa `property`, che è il `data_name` del campo quando la ometti. Il materiale tipico dei muri del piano, con cui parte ogni muro e che ogni muro può cambiare:
+
+```json
+"node_overrides": {
+  "floors": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "wall_material_default",
+        "data_name": "wall_material_default",
+        "label": "Typical wall material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "inherit_to": "walls" }
+      }
+    ]
+  },
+  "walls": {
+    "extra_elements": [
+      {
+        "type": "SingleChoiceField",
+        "key": "construction_material",
+        "data_name": "construction_material",
+        "label": "Construction material",
+        "choices": [
+          { "value": "brick", "label": "Brick" },
+          { "value": "timber_frame", "label": "Timber frame" }
+        ],
+        "building_plan": { "property": "wall_material", "scope": "physical_wall", "on_split": "copy" }
+      }
+    ]
+  }
+}
+```
+
+Gli altri attributi richiesti da ogni campo sono omessi qui.
+
+- Senza un campo con quella `property` sui muri, core ne aggiunge uno, definito come quello del piano.
+- Un campo dei muri che scrivi tu deve avere il tipo, le scelte e lo `scope` del campo del piano; altrimenti lo schema viene rifiutato.
+- Solo i campi con un valore danno un predefinito: campi di testo, numero, sì/no, scelta, data e ora, e non dalle righe di un elenco.
+- Un muro mostra il valore del piano con la fonte **Floor default** finché qualcuno non gli dà un valore proprio; Reset lo riporta a quello del piano. Il campo del piano non mostra alcuna fonte.
+- `on_split` indica cosa fa con la risposta un muro diviso: `copy` la dà a entrambe le parti; `confirm`, il valore predefinito per i campi dei muri che aggiungi, lo chiede.
+
 ### Cosa contiene un record salvato
 
 Un record inviato conserva il piano di costruzione come righe annidate: i piani, poi le loro pareti e i loro locali, poi le pareti, i pilastri, le travi e gli oggetti di ogni locale, e i lati, le porte, le finestre e le travi di ogni parete. Oltre alle risposte, il motore scrive i campi di sistema seguenti a ogni modifica del piano. Sono in sola lettura, in metri o metri quadrati, qualunque sia l’unità che `form.measurement_system` mostra a schermo.
