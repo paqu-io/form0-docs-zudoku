@@ -47,6 +47,15 @@ For overlays, provide `onRequestClose`. `autoCloseOverlayOnSubmit` closes the ov
 successful synchronous submission or after the returned submission promise resolves. Discard
 confirmation includes renderer changes and `externalDirty`.
 
+Entry dialogs (a repeatable section's rows, a building plan's floors and rooms) open over the whole
+screen from inside the form. In your own modal or drawer, keep the form's container free of
+`transform`, `translate`, `scale`, `rotate`, `perspective`, `filter`, `backdrop-filter`, a
+`will-change` naming one of them, and layout or paint containment: any of them holds full-screen
+overlays to that container's box, so an entry dialog is confined to it and scrolls along with it.
+Centre a dialog with margins (`inset: 0; margin: auto`) instead of `translate(-50%, -50%)`, and set
+a drawer's `will-change` back to `auto`. When an entry dialog opens held this way, form0-react
+warns once in the browser console and names the element.
+
 ## Layout and navigation
 
 - `labelPosition` accepts `top` or `side`.

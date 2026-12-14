@@ -52,6 +52,16 @@ Pour les overlays, fournissez `onRequestClose`. `autoCloseOverlayOnSubmit` ferme
 soumission synchrone réussie ou une fois la promesse de soumission renvoyée résolue. La confirmation
 d’abandon tient compte des modifications du renderer et de `externalDirty`.
 
+Les dialogues des entrées (les lignes d’une section répétable, les étages et les pièces d’un plan)
+s’ouvrent sur tout l’écran depuis l’intérieur du formulaire. Dans votre propre modale ou panneau
+latéral, le conteneur du formulaire ne doit avoir ni `transform`, `translate`, `scale`, `rotate`,
+`perspective`, `filter`, `backdrop-filter`, ni un `will-change` qui en nomme un, ni de confinement
+de mise en page ou de peinture : chacun d’eux limite les calques plein écran à la boîte de ce
+conteneur, si bien que le dialogue y reste enfermé et défile avec elle. Centrez un dialogue avec
+des marges (`inset: 0; margin: auto`) plutôt qu’avec `translate(-50%, -50%)`, et remettez le
+`will-change` d’un panneau latéral à `auto`. Quand un dialogue d’entrée s’ouvre ainsi limité,
+form0-react l’indique une fois dans la console du navigateur et nomme l’élément.
+
 ## Mise en page et navigation
 
 - `labelPosition` accepte `top` ou `side`.

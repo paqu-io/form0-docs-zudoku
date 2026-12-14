@@ -51,6 +51,16 @@ En los overlays, proporciona `onRequestClose`. `autoCloseOverlayOnSubmit` cierra
 envío síncrono correcto o cuando se resuelve la promesa de envío devuelta. La confirmación de
 descarte tiene en cuenta los cambios del renderer y `externalDirty`.
 
+Los diálogos de las entradas (las filas de una sección repetible, las plantas y habitaciones de un
+plano) se abren sobre toda la pantalla desde dentro del formulario. En tu propio modal o panel
+lateral, el contenedor del formulario no debe tener `transform`, `translate`, `scale`, `rotate`,
+`perspective`, `filter`, `backdrop-filter`, un `will-change` que nombre alguno de ellos, ni
+contención de layout o de pintado: cualquiera de ellos limita las capas a pantalla completa a la
+caja de ese contenedor, así que el diálogo queda encerrado en ella y se desplaza con ella. Centra
+un diálogo con márgenes (`inset: 0; margin: auto`) en lugar de `translate(-50%, -50%)` y devuelve
+el `will-change` de un panel lateral a `auto`. Cuando un diálogo de entrada se abre limitado así,
+form0-react avisa una vez en la consola del navegador e indica el elemento.
+
 ## Diseño y navegación
 
 - `labelPosition` acepta `top` o `side`.

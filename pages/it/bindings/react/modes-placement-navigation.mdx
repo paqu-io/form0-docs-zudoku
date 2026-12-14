@@ -51,6 +51,16 @@ Per gli overlay, fornisci `onRequestClose`. `autoCloseOverlayOnSubmit` chiude l'
 invio sincrono riuscito o dopo la risoluzione della promise di invio restituita. La conferma di
 abbandono considera le modifiche del renderer e `externalDirty`.
 
+I dialoghi delle voci (le righe di una sezione ripetibile, i piani e le stanze di una planimetria)
+si aprono su tutto lo schermo dall'interno del modulo. Nel tuo modale o pannello laterale, il
+contenitore del modulo non deve avere `transform`, `translate`, `scale`, `rotate`, `perspective`,
+`filter`, `backdrop-filter`, un `will-change` che ne nomini uno, né contenimento di layout o di
+disegno: ciascuno di essi limita i livelli a schermo intero al riquadro di quel contenitore, quindi
+il dialogo resta chiuso al suo interno e scorre insieme a esso. Centra un dialogo con i margini
+(`inset: 0; margin: auto`) invece che con `translate(-50%, -50%)` e riporta il `will-change` di
+un pannello laterale ad `auto`. Quando un dialogo di una voce si apre limitato in questo modo,
+form0-react lo segnala una volta nella console del browser e indica l'elemento.
+
 ## Layout e navigazione
 
 - `labelPosition` accetta `top` o `side`.
