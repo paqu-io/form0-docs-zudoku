@@ -117,7 +117,7 @@ BuildingPlan version 2 keeps the canvas and ordinary nested Add/Edit/Save/Cancel
 
 Each wall owns two canonical sides. Room-facing rows reference a side. Room coverage on both sides means interior, including a partition within one room; one covered side and one uncovered side means exterior in the current plan. Point contact does not create shared coverage. Outside answers retain their side identity when a room is attached. A side that faced a room starts from its defaults when an edit leaves it facing another room or the outside, such as a room widened over a neighbour’s wall, moved away or removed: its own answers and records belong to the room it faced, not to the wall piece. The whole wall’s answers stay. A room’s wall lengthened along another room’s existing wall stops where that wall began when the two answer differently, so each keeps its answers on the stretch it covered; walls with the same answers join as before.
 
-The wall editor also provides the other side when it is uncovered or faces the same room, with an Exterior or Opposite face badge. A partition inside one room therefore has two independently editable surfaces. Surface applicability still uses each canonical side’s own room context.
+The wall editor also provides the other side when it is uncovered or faces the same room, tagged **Exterior side**, or **Other side** on a free wall, whose own side reads **This side**. A partition inside one room therefore has two independently editable surfaces. Surface applicability still uses each canonical side’s own room context.
 
 Author custom definitions and references through `node_overrides`. The compiler attaches the predefined nodes and a protected inline System fields section. Generated `elements` and `building_plan` metadata do not belong in the authored schema. System requiredness is compiler-owned and may be unconditional, conditional or optional; core writes coordinates, ids, wall references and measures itself (see [What a saved record holds](#what-a-saved-record-holds)). Construction types and material vocabularies are ordinary editable custom fields.
 
@@ -159,8 +159,8 @@ CLI Settings also provides **Copy custom answers automatically**, corresponding 
 
 A field you add to `walls` holds one answer for each side of the wall, or one for the whole wall. Its `building_plan.scope` says which:
 
-- `wall_face`, the default: one answer for each side. A room's wall shows the side facing that room, tagged **Room side**. On an exterior wall it also shows the outside, tagged **Exterior**, through a copy of the field named `<data_name>_outside`; the copy's conditions read the outside's answers.
-- `physical_wall`: one answer for the whole wall, tagged **Whole wall**, or **Shared wall** when rooms share it. Wall thickness and wall height are always whole-wall.
+- `wall_face`, the default: one answer for each side. A room's wall shows the side facing that room, tagged **Room side**. On an exterior wall it also shows the outside, tagged **Exterior side**, through a copy of the field named `<data_name>_outside`; the copy's conditions read the outside's answers. A free wall inside one room shows its sides as **This side** and **Other side**.
+- `physical_wall`: one answer for the whole wall, tagged **Whole wall**, or **Shared wall** when rooms share it; **Shared wall** opens a note naming them. Wall thickness and wall height are always whole-wall.
 
 A Section added to `walls` can set `scope` once for the fields inside it.
 
@@ -206,7 +206,8 @@ The other attributes every field needs are left out here.
 - Without a field of that `property` on the walls, core adds one, defined like the floor's.
 - A walls field you write yourself needs the floor field's type, choices and `scope`; otherwise the schema is refused.
 - Only value fields give a default: text, number, yes/no, choice, date and time fields, not from inside a list's rows.
-- A wall shows the floor's value with a **Floor default** source until someone gives it its own; Reset returns it to the floor's. The floor's own field shows no source.
+- A wall shows the floor's value with a **Floor default** source inside the field until someone gives it its own; **Reset**, in its place, returns it to the floor's. The floor's own field shows no source.
+- Other sources read **Room default**, **Wall default** (a value following its wall, such as a band's width) and **Form default** (the schema's, shown even while the field is empty). An answer with nothing to return to shows no source. The tags and sources are in the plan's language.
 - `on_split` says what a split wall does with the answer: `copy` gives it to both pieces; `confirm`, the default for the wall fields you add, asks.
 
 ### What a saved record holds
@@ -251,7 +252,7 @@ System controls are protected independently of requiredness. Floor names include
 | `floor_exterior_plaster`           | Default status of exterior plaster       | walls      | wall_face      |
 | `floor_exterior_plaster_thickness` | Exterior plaster thickness [mm]          | walls      | wall_face      |
 
-Elevation uses the ground-floor finished surface as zero. Structural clear height runs from finished floor to the underside of the floor/roof structure above, ignoring suspended ceilings. Both provide live room defaults with override and Reset to inheritance. Height and predominant wall thickness are optional for Land survey and Roof; otherwise they are required.
+Elevation uses the ground-floor finished surface as zero. Structural clear height runs from finished floor to the underside of the floor/roof structure above, ignoring suspended ceilings. Both provide live room defaults with override and Reset. Height and predominant wall thickness are optional for Land survey and Roof; otherwise they are required.
 
 Plaster status is optional. Selecting Plastered reveals and requires the plaster-layer thickness. The interior provider covers every room-facing surface, including the inside of exterior walls; the exterior provider covers outside surfaces. A blank status is unknown. Plaster properties remain separate from physical wall thickness and are not drawn on the canvas yet. Explicit face plaster overrides copy on Split; inherited values resolve independently for each piece.
 
