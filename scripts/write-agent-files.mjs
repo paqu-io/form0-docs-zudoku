@@ -70,7 +70,7 @@ form0-core is the engine if you already have an application.
 
 ## When to use form0 documentation
 
-- Use these docs when integrating the form0 engine, CLI, React or React Native bindings, or persistence connectors.
+- Use these docs when integrating the form0 engine, CLI, React or React Native bindings, persistence connectors, or BuildingPlan exporters.
 - Start with Quickstart when evaluating form0 or building a new schema-driven form integration.
 - Use the Core reference when implementing fields, conditions, calculations, validation, events, security, or record output.
 - Do not look for a hosted HTTP API here. Use reform when the job needs a hosted form-management service.

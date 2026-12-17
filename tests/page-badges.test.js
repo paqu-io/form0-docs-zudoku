@@ -29,6 +29,8 @@ test("badges describe each documentation surface", () => {
   assert.deepEqual(badgesForPath("/bindings/react-native/form-renderer"), ["React Native"])
   assert.deepEqual(badgesForPath("/connectors/postgresql/setup"), ["Connectors", "PostgreSQL"])
   assert.deepEqual(badgesForPath("/es/connectors/sqlite/storage"), ["Connectors", "SQLite"])
+  assert.deepEqual(badgesForPath("/exporters/overview"), ["Exporters"])
+  assert.deepEqual(badgesForPath("/it/exporters/ifc"), ["Exporters", "IFC"])
 })
 
 test("guides show the stack they use", () => {

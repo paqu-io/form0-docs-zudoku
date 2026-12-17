@@ -287,6 +287,13 @@ const documentationItems = [
     { icon: "nav-plug" },
   ),
   category(
+    "Exporters",
+    [doc("exporters/overview", "Overview"), doc("exporters/ifc", "IFC", { icon: "nav-building" })],
+    {
+      icon: "nav-file-output",
+    },
+  ),
+  category(
     "Useful Links",
     [
       {

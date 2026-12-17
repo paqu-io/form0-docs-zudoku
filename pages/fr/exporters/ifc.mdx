@@ -1,0 +1,94 @@
+---
+title: Exporteur IFC
+description: Exportez un BuildingPlan form0 en IFC4 ou IFC2x3 pour les outils BIM.
+---
+
+<PageBadges />
+
+`form0-exporter-ifc` écrit un BuildingPlan sous forme de fichier IFC que les outils BIM comme Revit
+savent ouvrir. Il prend le JSON du plan de form0-core, complet ou compact (voir
+[Vue d’ensemble des exporteurs](/fr/exporters/overview#le-json-du-plan)), et renvoie le texte IFC
+avec les diagnostics de l’export. Il demande Node.js 22 ou plus récent.
+
+## Exporter un plan
+
+```bash
+npm install form0-exporter-ifc
+```
+
+```js
+import { writeFile } from "node:fs/promises"
+import { convertBuildingPlanToIfc } from "form0-exporter-ifc"
+
+const { ifc, schema, diagnostics } = convertBuildingPlanToIfc(plan)
+
+await writeFile("building.ifc", ifc, { flag: "wx" })
+for (const { code, path, message } of diagnostics) {
+  console.warn(`[${code}] ${path.join("/")}: ${message}`)
+}
+```
+
+IFC4 est le format par défaut ; passez `{ schema: "IFC2X3" }` en second argument pour IFC2x3.
+L’exporteur convertit les coordonnées du plan (x vers la droite, y vers le bas, en mètres) en
+celles d’IFC. Chaque diagnostic a un `code`, le `path` de l’élément dans le plan et un `message`.
+
+## Depuis la CLI
+
+```bash
+form0 export ifc plan.json -o building.ifc
+form0 export ifc plan.json --schema IFC2X3 -o building-ifc2x3.ifc
+```
+
+Sans `-o`, le fichier est écrit à côté du plan, avec l’extension `.ifc`. Un fichier existant n’est
+jamais écrasé. Les diagnostics s’affichent sur la sortie d’erreur. Dans le shell interactif, tapez
+`export ifc` avec les mêmes arguments.
+
+## Ce que contient le fichier
+
+- Un `IfcBuildingStorey` pour chaque niveau, un `IfcSpace` pour chaque pièce et un `IfcWall` pour
+  chaque mur, avec un `IfcRelSpaceBoundary` entre une pièce et chaque mur qui la délimite.
+- Les portes (`IfcDoor`) et les fenêtres (`IfcWindow`), qui remplissent un `IfcOpeningElement` dans
+  leur mur, les poutres (`IfcBeam`) et les poteaux (`IfcColumn`), partout où leur géométrie
+  enregistrée est utilisable. La géométrie laissée de côté est signalée dans les diagnostics.
+- Les panneaux des portes et des fenêtres reçoivent une épaisseur nominale, signalée elle aussi.
+- Une poutre de mur qui couvre toute la longueur et toute la largeur de son mur suit les murs dans
+  les angles. Les portes et les fenêtres traversent les poutres de mur qu’elles chevauchent, à leur
+  position et à leur hauteur enregistrées.
+- Les fenêtres sont écrites sans leur mode d’ouverture.
+
+## Portes
+
+La main d’une porte vient de ses champs **Côté des charnières** et **S’ouvre** (voir
+[Portes](/fr/core/fields/containers#portes--côté-des-charnières-et-côté-vers-lequel-elles-souvrent)). IFC ouvre le battant d’une porte vers l’axe Y
+positif de son placement et nomme sa main en regardant le long de cet axe, depuis le côté dont la
+porte s’éloigne en s’ouvrant. L’exporteur tourne donc chaque porte pour qu’elle s’ouvre de son
+côté, et une porte qui s’ouvre vers la pièce depuis laquelle ses champs sont lus reçoit l’autre
+main :
+
+| Vu depuis la pièce                  | Type d’ouverture IFC |
+| ----------------------------------- | -------------------- |
+| **Droite**, **Vers cette pièce**    | `SINGLE_SWING_LEFT`  |
+| **Gauche**, **Vers cette pièce**    | `SINGLE_SWING_RIGHT` |
+| **Droite**, **Hors de cette pièce** | `SINGLE_SWING_RIGHT` |
+| **Gauche**, **Hors de cette pièce** | `SINGLE_SWING_LEFT`  |
+
+En IFC4, chaque `IfcDoor` reçoit `PredefinedType` `DOOR` et son `OperationType`. IFC2x3 n’a pas de
+type d’ouverture sur une porte : chaque main utilisée reçoit un `IfcDoorStyle`, partagé par ses
+portes au moyen d’`IfcRelDefinesByType`.
+
+## IFC2x3
+
+Un mur rectangulaire admissible est écrit comme un `IfcWallStandardCase` avec la portée réelle de
+son corps. De même pour une paire isolée de murs de même hauteur et de même épaisseur dont les
+extrémités se rejoignent en un onglet assorti, avec une connexion de chemin entre eux. Quand cette
+portée diffère de la longueur d’axe relevée, `Form0_WallSurvey.SurveyAxisLength` garde celle du
+relevé. Les autres murs gardent leurs solides en tant qu’`IfcWall`, avec un diagnostic. Pouvoir
+modifier un mur nativement dans une application dépend de son importateur et de la représentation
+du mur.
+
+## Testé avec
+
+Le fichier de test IFC2x3 au mur partagé s’ouvre dans Revit 2023.1, où ses murs et ses portes
+hébergées se modifient nativement ; le fichier de test IFC4 s’ouvre dans BIMCraft. Dans d’autres
+applications et versions, le résultat dépend de leur processus d’import. Pour Revit, voir les
+[recommandations d’Autodesk sur les flux IFC](https://help.autodesk.com/cloudhelp/2023/ENU/Revit-DocumentPresent/files/GUID-6708CFD6-0AD7-461F-ADE8-6527423EC895.htm).

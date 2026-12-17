@@ -210,6 +210,19 @@ Les autres attributs requis par chaque champ sont omis ici.
 - Les autres sources s’affichent **Valeur de la pièce**, **Valeur du mur** (une valeur qui suit son mur, comme la largeur d’un bandeau) et **Valeur du formulaire** (celle du schéma, affichée même quand le champ est vide). Une réponse sans valeur héritée à retrouver n’affiche aucune source. Étiquettes et sources suivent la langue du plan.
 - `on_split` indique ce qu’un mur divisé fait de la réponse : `copy` la donne aux deux parties ; `confirm`, la valeur par défaut des champs de mur que vous ajoutez, pose la question.
 
+### Portes : côté des charnières et côté vers lequel elles s’ouvrent
+
+Deux champs système de chaque porte disent comment elle s’ouvre, vu depuis la pièce dont la ligne les affiche, face au mur :
+
+- `door_hinge_side`, **Côté des charnières** : `left` (**Gauche**) ou `right` (**Droite**).
+- `door_swing`, **S’ouvre** : `inward` (**Vers cette pièce**) ou `outward` (**Hors de cette pièce**).
+
+Une porte sur un mur que deux pièces partagent apparaît dans la ligne de chaque pièce, chacune de son côté : une porte aux charnières à droite qui s’ouvre vers une pièce se lit, dans l’autre, charnières à gauche et ouverture hors de la pièce. Une valeur choisie dans l’une ou l’autre pièce change la porte pour les deux. Les deux champs sont obligatoires, et une nouvelle porte reçoit **Droite** et **Vers cette pièce**, vu depuis la pièce où elle a été placée.
+
+Le canevas du moteur de rendu React dessine le battant ouvert d’équerre au mur depuis ses charnières, un quart d’arc de son extrémité jusqu’à l’autre montant, et le seuil en pointillés. Une porte sélectionnée, dans un plan que vous pouvez modifier, affiche deux boutons à côté d’elle : ⇄ inverse le côté des charnières (Alt+Shift+H), ⇅ le côté vers lequel elle s’ouvre (Alt+Shift+F). Une inversion change la porte pour les deux pièces, et Undo l’annule. **Front** marque une porte de deux traits fins partant des coins du côté de la poignée et se rejoignant au milieu du côté des charnières, pleins quand la porte s’ouvre vers vous et en pointillés quand elle s’ouvre de l’autre côté. L’aperçu de la CLI dessine le battant et l’arc sur ses portes et inverse la porte sélectionnée avec **Flip hinge** et **Flip side** dans sa barre d’outils, sans raccourcis et sans **Front**. Le moteur de rendu React Native affiche les deux champs ; son canevas dessine encore une porte comme un trait.
+
+Un enregistrement sauvegardé garde les deux valeurs d’une porte une seule fois, vues depuis le côté 1 de son mur, celui à votre droite quand vous allez du début du mur à sa fin (`wall_start_x`, `wall_start_y` vers `wall_end_x`, `wall_end_y`, l’axe y vers le bas, comme sur le canevas). `buildingPlanDoorSwing(door)`, de form0-core, lit une porte de l’export complet du plan dans les termes du mur : `hinge` vaut `start` ou `end`, l’extrémité du mur la plus proche de son montant à charnières ; `side` vaut `1` ou `-1`, le côté vers lequel s’ouvre son battant. L’[exporteur IFC](/fr/exporters/ifc#portes) écrit la main de la porte à partir de ces valeurs.
+
 ### Ce que contient un enregistrement sauvegardé
 
 Un enregistrement soumis conserve le plan sous forme de lignes imbriquées : les niveaux, puis leurs murs et leurs pièces, puis les murs, poteaux, poutres et objets de chaque pièce, et les faces, portes, fenêtres et poutres de chaque mur. En plus des réponses, le moteur écrit les champs système ci-dessous à chaque modification du plan. Ils sont en lecture seule, en mètres ou en mètres carrés, quelle que soit l’unité que `form.measurement_system` affiche à l’écran.

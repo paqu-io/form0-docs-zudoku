@@ -1,0 +1,92 @@
+---
+title: IFC exporter
+description: Export a form0 BuildingPlan to IFC4 or IFC2x3 for BIM tools.
+---
+
+<PageBadges />
+
+`form0-exporter-ifc` writes a BuildingPlan as an IFC file that BIM tools such as Revit can open. It
+takes the plan JSON from form0-core, full or compact (see
+[Exporters overview](/exporters/overview#the-plan-json)), and returns the IFC text with the
+export's diagnostics. It needs Node.js 22 or newer.
+
+## Export a plan
+
+```bash
+npm install form0-exporter-ifc
+```
+
+```js
+import { writeFile } from "node:fs/promises"
+import { convertBuildingPlanToIfc } from "form0-exporter-ifc"
+
+const { ifc, schema, diagnostics } = convertBuildingPlanToIfc(plan)
+
+await writeFile("building.ifc", ifc, { flag: "wx" })
+for (const { code, path, message } of diagnostics) {
+  console.warn(`[${code}] ${path.join("/")}: ${message}`)
+}
+```
+
+IFC4 is the default; pass `{ schema: "IFC2X3" }` as the second argument for IFC2x3. The exporter
+turns the plan's coordinates (x to the right, y pointing down, in metres) into IFC's. Each
+diagnostic has a `code`, the `path` of the element in the plan and a `message`.
+
+## From the CLI
+
+```bash
+form0 export ifc plan.json -o building.ifc
+form0 export ifc plan.json --schema IFC2X3 -o building-ifc2x3.ifc
+```
+
+Without `-o`, the file goes next to the plan, with the `.ifc` extension. An existing file is never
+overwritten. Diagnostics print to standard error. In the interactive shell, type `export ifc` with
+the same arguments.
+
+## What the file holds
+
+- An `IfcBuildingStorey` for each floor, an `IfcSpace` for each room and an `IfcWall` for each
+  wall, with an `IfcRelSpaceBoundary` between a room and each wall that bounds it.
+- Doors (`IfcDoor`) and windows (`IfcWindow`) filling an `IfcOpeningElement` in their wall, beams
+  (`IfcBeam`) and columns (`IfcColumn`), wherever their recorded geometry can be used. Geometry
+  left out is reported in the diagnostics.
+- Door and window panels get a nominal depth, also reported.
+- A wall beam that runs the whole length and width of its wall follows the walls around corners.
+  Doors and windows cut through the wall beams they overlap, at their recorded position and
+  height.
+- Windows are written without the way they open.
+
+## Doors
+
+A door's hand comes from its **Hinge side** and **Opens** fields (see
+[Doors](/core/fields/containers#doors-hinge-side-and-the-side-it-opens-to)). IFC opens a door's
+leaf toward the positive Y axis of its placement and names its hand looking along that axis, from
+the side the door opens away from. So the exporter turns each door to open to its side, and a door
+that opens into the room its fields are read from gets the other hand:
+
+| Seen from the room                 | IFC operation type   |
+| ---------------------------------- | -------------------- |
+| **Right**, **Into this room**      | `SINGLE_SWING_LEFT`  |
+| **Left**, **Into this room**       | `SINGLE_SWING_RIGHT` |
+| **Right**, **Away from this room** | `SINGLE_SWING_RIGHT` |
+| **Left**, **Away from this room**  | `SINGLE_SWING_LEFT`  |
+
+In IFC4 each `IfcDoor` gets `PredefinedType` `DOOR` and its `OperationType`. IFC2x3 has no
+operation type on a door: each hand used gets one `IfcDoorStyle`, shared by its doors through
+`IfcRelDefinesByType`.
+
+## IFC2x3
+
+A rectangular wall that qualifies is written as an `IfcWallStandardCase` with its body's actual
+span. So is an isolated pair of walls of equal height and thickness whose ends meet in a matching
+mitre, with a path connection between them. When that span differs from the surveyed axis length,
+`Form0_WallSurvey.SurveyAxisLength` keeps the surveyed one. Other walls keep their solids as an
+`IfcWall`, with a diagnostic. Whether an app lets you edit a wall natively depends on its importer
+and on the wall's representation.
+
+## Tested with
+
+The shared-wall IFC2x3 test file opens in Revit 2023.1, where its walls and hosted doors can be
+edited natively; the IFC4 test file opens in BIMCraft. In other apps and versions the result
+depends on their import workflow. For Revit, see Autodesk's
+[IFC workflow guidance](https://help.autodesk.com/cloudhelp/2023/ENU/Revit-DocumentPresent/files/GUID-6708CFD6-0AD7-461F-ADE8-6527423EC895.htm).

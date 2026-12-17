@@ -210,6 +210,19 @@ Gli altri attributi richiesti da ogni campo sono omessi qui.
 - Le altre fonti si leggono **Valore del locale**, **Valore della parete** (un valore che segue il suo muro, come la larghezza di una fascia) e **Valore del modulo** (quello dello schema, mostrato anche a campo vuoto). Una risposta senza un valore ereditato a cui tornare non mostra alcuna fonte. Tag e fonti seguono la lingua della pianta.
 - `on_split` indica cosa fa con la risposta un muro diviso: `copy` la dà a entrambe le parti; `confirm`, il valore predefinito per i campi dei muri che aggiungi, lo chiede.
 
+### Porte: lato cerniere e lato verso cui si aprono
+
+Due campi di sistema di ogni porta dicono come si apre, visto dalla stanza la cui riga li mostra, di fronte al muro:
+
+- `door_hinge_side`, **Lato cerniere**: `left` (**Sinistra**) o `right` (**Destra**).
+- `door_swing`, **Si apre**: `inward` (**Verso questo locale**) o `outward` (**Fuori da questo locale**).
+
+Una porta su un muro che due stanze condividono compare nella riga di ciascuna stanza, ognuna dal proprio lato: una porta con le cerniere a destra che si apre verso una stanza si legge, nell’altra, con le cerniere a sinistra e aperta verso l’esterno. Un valore scelto in una delle due stanze cambia la porta per entrambe. I due campi sono obbligatori, e una porta nuova riceve **Destra** e **Verso questo locale**, visto dalla stanza in cui è stata posata.
+
+Il canvas del renderer React disegna l’anta aperta a squadra con il muro dalle sue cerniere, un quarto d’arco dalla sua punta fino all’altro stipite, e la soglia tratteggiata. Una porta selezionata, in una pianta che puoi modificare, mostra due pulsanti accanto a sé: ⇄ inverte il lato cerniere (Alt+Shift+H), ⇅ il lato verso cui si apre (Alt+Shift+F). Un’inversione cambia la porta per entrambe le stanze, e Undo la annulla. **Front** segna una porta con due linee sottili che partono dagli angoli del lato della maniglia e si incontrano al centro del lato cerniere, continue quando la porta si apre verso di te e tratteggiate quando si apre dall’altra parte. L’anteprima della CLI disegna l’anta e l’arco sulle sue porte e inverte la porta selezionata con **Flip hinge** e **Flip side** nella sua barra degli strumenti, senza scorciatoie e senza **Front**. Il renderer React Native mostra i due campi; il suo canvas disegna ancora una porta come una linea.
+
+Un record salvato conserva i due valori di una porta una volta sola, visti dal lato 1 del suo muro, quello alla tua destra andando dall’inizio del muro alla sua fine (`wall_start_x`, `wall_start_y` verso `wall_end_x`, `wall_end_y`, con l’asse y verso il basso, come sul canvas). `buildingPlanDoorSwing(door)`, di form0-core, legge una porta dell’esportazione completa della pianta nei termini del muro: `hinge` è `start` o `end`, l’estremità del muro più vicina al suo stipite con le cerniere; `side` è `1` o `-1`, il lato verso cui si apre la sua anta. L’[esportatore IFC](/it/exporters/ifc#porte) scrive la mano della porta a partire da questi valori.
+
 ### Cosa contiene un record salvato
 
 Un record inviato conserva il piano di costruzione come righe annidate: i piani, poi le loro pareti e i loro locali, poi le pareti, i pilastri, le travi e gli oggetti di ogni locale, e i lati, le porte, le finestre e le travi di ogni parete. Oltre alle risposte, il motore scrive i campi di sistema seguenti a ogni modifica del piano. Sono in sola lettura, in metri o metri quadrati, qualunque sia l’unità che `form.measurement_system` mostra a schermo.

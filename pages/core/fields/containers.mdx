@@ -210,6 +210,19 @@ The other attributes every field needs are left out here.
 - Other sources read **Room default**, **Wall default** (a value following its wall, such as a band's width) and **Form default** (the schema's, shown even while the field is empty). An answer with nothing to return to shows no source. The tags and sources are in the plan's language.
 - `on_split` says what a split wall does with the answer: `copy` gives it to both pieces; `confirm`, the default for the wall fields you add, asks.
 
+### Doors: hinge side and the side it opens to
+
+Two system fields on every door say how it opens, seen from the room whose row shows them, facing the wall:
+
+- `door_hinge_side`, **Hinge side**: `left` (**Left**) or `right` (**Right**).
+- `door_swing`, **Opens**: `inward` (**Into this room**) or `outward` (**Away from this room**).
+
+A door on a wall two rooms share shows in each room's row, each from its own side: a door hinged on the right that opens into one room reads hinged on the left and opening away in the other. A value chosen in either room changes the door for both. Both fields are required, and a new door gets **Right** and **Into this room**, seen from the room it was placed from.
+
+The React renderer's canvas draws the leaf open square to the wall from its hinge, a quarter arc from its tip to the other jamb, and the dashed threshold. A selected door in a plan you can edit shows two buttons beside it: ⇄ flips the hinge side (Alt+Shift+H), ⇅ the side it opens to (Alt+Shift+F). A flip changes the door for both rooms, and Undo takes it back. **Front** marks a door with two thin lines from the handle side's corners meeting at the middle of the hinge side, solid when the door opens toward you and dashed when it opens away. The CLI preview draws the leaf and the arc on its doors and flips the selected door with **Flip hinge** and **Flip side** in its toolbar, without shortcuts and without **Front**. The React Native renderer shows the two fields; its canvas still draws a door as a line.
+
+A saved record keeps a door's two values once, as seen from its wall's side 1, the side on your right walking from the wall's start to its end (`wall_start_x`, `wall_start_y` to `wall_end_x`, `wall_end_y`, with y pointing down, as on the canvas). `buildingPlanDoorSwing(door)`, from form0-core, reads a door of the full plan export in the wall's terms: `hinge` is `start` or `end`, the wall end its hinge jamb is nearer; `side` is `1` or `-1`, the side its leaf opens to. The [IFC exporter](/exporters/ifc#doors) writes a door's hand from them.
+
 ### What a saved record holds
 
 A submitted record keeps the plan as nested rows: floors, then their walls and rooms, then each room's wall rows, columns, beams and objects, and each wall's sides, doors, windows and wall beams. Besides the answers, core writes the system fields below each time the plan changes. They are read-only, in metres or square metres whatever `form.measurement_system` shows on screen.

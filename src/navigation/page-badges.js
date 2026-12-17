@@ -85,5 +85,8 @@ export function badgesForPath(pathname) {
   if (path.startsWith("connectors/postgresql/")) return ["Connectors", "PostgreSQL"]
   if (path.startsWith("connectors/sqlite/")) return ["Connectors", "SQLite"]
 
+  if (path === "exporters/overview") return ["Exporters"]
+  if (path === "exporters/ifc") return ["Exporters", "IFC"]
+
   return []
 }

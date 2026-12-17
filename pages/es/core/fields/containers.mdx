@@ -210,6 +210,19 @@ Los demás atributos que todo campo necesita se omiten aquí.
 - Las demás fuentes se leen **Valor de la habitación**, **Valor del muro** (un valor que sigue a su muro, como el ancho de una banda) y **Valor del formulario** (el del esquema, visible incluso con el campo vacío). Una respuesta sin valor heredado al que volver no muestra ninguna fuente. Etiquetas y fuentes siguen el idioma del plano.
 - `on_split` indica qué hace un muro dividido con la respuesta: `copy` la da a ambas partes; `confirm`, el valor predeterminado para los campos de muro que añades, lo pregunta.
 
+### Puertas: lado de las bisagras y lado hacia el que abren
+
+Dos campos de sistema de cada puerta dicen cómo abre, visto desde la habitación cuya fila los muestra, frente al muro:
+
+- `door_hinge_side`, **Lado de las bisagras**: `left` (**Izquierda**) o `right` (**Derecha**).
+- `door_swing`, **Abre**: `inward` (**Hacia esta habitación**) o `outward` (**Fuera de esta habitación**).
+
+Una puerta en un muro que comparten dos habitaciones aparece en la fila de cada habitación, cada una desde su lado: una puerta con las bisagras a la derecha que abre hacia una habitación se lee, en la otra, con las bisagras a la izquierda y abriendo hacia fuera. Un valor elegido en cualquiera de las dos habitaciones cambia la puerta para ambas. Los dos campos son obligatorios, y una puerta nueva recibe **Derecha** y **Hacia esta habitación**, visto desde la habitación donde se colocó.
+
+El lienzo del renderizador de React dibuja la hoja abierta en escuadra con el muro desde sus bisagras, un cuarto de arco desde su extremo hasta la otra jamba, y el umbral discontinuo. Una puerta seleccionada, en un plano que puedes editar, muestra dos botones a su lado: ⇄ invierte el lado de las bisagras (Alt+Shift+H), ⇅ el lado hacia el que abre (Alt+Shift+F). Una inversión cambia la puerta para las dos habitaciones, y Undo la deshace. **Front** marca una puerta con dos líneas finas que salen de las esquinas del lado de la manilla y se unen en el centro del lado de las bisagras, continuas cuando la puerta abre hacia ti y discontinuas cuando abre hacia el otro lado. La vista previa de la CLI dibuja la hoja y el arco en sus puertas e invierte la puerta seleccionada con **Flip hinge** y **Flip side** en su barra de herramientas, sin atajos y sin **Front**. El renderizador de React Native muestra los dos campos; su lienzo todavía dibuja una puerta como una línea.
+
+Un registro guardado conserva los dos valores de una puerta una sola vez, vistos desde el lado 1 de su muro, el que queda a tu derecha al ir del inicio del muro a su final (`wall_start_x`, `wall_start_y` hacia `wall_end_x`, `wall_end_y`, con el eje y hacia abajo, como en el lienzo). `buildingPlanDoorSwing(door)`, de form0-core, lee una puerta de la exportación completa del plano en los términos del muro: `hinge` es `start` o `end`, el extremo del muro más cercano a su jamba de bisagras; `side` es `1` o `-1`, el lado hacia el que abre su hoja. El [exportador IFC](/es/exporters/ifc#puertas) escribe la mano de la puerta a partir de esos valores.
+
 ### Qué contiene un registro guardado
 
 Un registro enviado conserva el plano como filas anidadas: las plantas, luego sus muros y habitaciones, luego los muros, pilares, vigas y objetos de cada habitación, y los lados, puertas, ventanas y vigas de cada muro. Además de las respuestas, el núcleo escribe los campos de sistema siguientes cada vez que cambia el plano. Son de solo lectura y están en metros o metros cuadrados, sea cual sea la unidad que `form.measurement_system` muestra en pantalla.

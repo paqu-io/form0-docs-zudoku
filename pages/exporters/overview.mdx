@@ -1,0 +1,38 @@
+---
+title: Exporters overview
+description: Turn a saved BuildingPlan into files that other tools open.
+---
+
+<PageBadges />
+
+Exporters turn a BuildingPlan into a file for other tools, such as a BIM model. Each one is a
+Node.js package that runs in your own process. It reads the plan JSON that form0-core exports, not
+the form record, and returns the file's text with diagnostics about what it left out. Your
+application reads the saved record, writes the file and shows the diagnostics.
+
+| Package                                                                  | Format       | Documentation                  | Source                                                  |
+| ------------------------------------------------------------------------ | ------------ | ------------------------------ | ------------------------------------------------------- |
+| [`form0-exporter-ifc`](https://www.npmjs.com/package/form0-exporter-ifc) | IFC4, IFC2x3 | [IFC exporter](/exporters/ifc) | [GitHub](https://github.com/paqu-io/form0-exporter-ifc) |
+
+## The plan JSON
+
+form0-core exports a saved plan in two shapes. Both are in metres, with x to the right and y
+pointing down, as on the canvas:
+
+- `exportBuildingPlan({ schema, record })` returns the full plan: its floors, rooms and walls with
+  everything on them, each element's answers in `values`, and each wall's footprint and junctions.
+- `exportBuildingPlanGeometry({ schema, record })` returns the compact `building-plan-geometry`
+  format: the same geometry, with each element's other answers in `attributes`.
+
+`schema` is the form's schema and `record` a saved record with its `form_values` (see
+[Output and records](/core/output-records)). A form with several BuildingPlanSections needs
+`sectionKey`, the plan's key or data name. A plan inside a repeatable section with several filled
+rows needs `ownerId`, the id of the row that holds it.
+
+```js
+import { exportBuildingPlanGeometry } from "form0-core"
+
+const plan = exportBuildingPlanGeometry({ schema, record })
+```
+
+Exporters accept either shape. The CLI's `form0 export` commands read it from a JSON file.

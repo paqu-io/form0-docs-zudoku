@@ -1,0 +1,92 @@
+---
+title: Exportador IFC
+description: Exporta un BuildingPlan de form0 a IFC4 o IFC2x3 para herramientas BIM.
+---
+
+<PageBadges />
+
+`form0-exporter-ifc` escribe un BuildingPlan como un archivo IFC que las herramientas BIM como
+Revit pueden abrir. Toma el JSON del plano de form0-core, completo o compacto (ver
+[Visión general de exportadores](/es/exporters/overview#el-json-del-plano)), y devuelve el texto
+IFC con los diagnósticos de la exportación. Necesita Node.js 22 o posterior.
+
+## Exportar un plano
+
+```bash
+npm install form0-exporter-ifc
+```
+
+```js
+import { writeFile } from "node:fs/promises"
+import { convertBuildingPlanToIfc } from "form0-exporter-ifc"
+
+const { ifc, schema, diagnostics } = convertBuildingPlanToIfc(plan)
+
+await writeFile("building.ifc", ifc, { flag: "wx" })
+for (const { code, path, message } of diagnostics) {
+  console.warn(`[${code}] ${path.join("/")}: ${message}`)
+}
+```
+
+IFC4 es el formato predeterminado; pasa `{ schema: "IFC2X3" }` como segundo argumento para IFC2x3.
+El exportador convierte las coordenadas del plano (x hacia la derecha, y hacia abajo, en metros) en
+las de IFC. Cada diagnóstico tiene un `code`, el `path` del elemento en el plano y un `message`.
+
+## Desde la CLI
+
+```bash
+form0 export ifc plan.json -o building.ifc
+form0 export ifc plan.json --schema IFC2X3 -o building-ifc2x3.ifc
+```
+
+Sin `-o`, el archivo se escribe junto al plano, con la extensión `.ifc`. Un archivo existente nunca
+se sobrescribe. Los diagnósticos se imprimen en la salida de error. En el shell interactivo,
+escribe `export ifc` con los mismos argumentos.
+
+## Qué contiene el archivo
+
+- Un `IfcBuildingStorey` por cada planta, un `IfcSpace` por cada habitación y un `IfcWall` por cada
+  muro, con un `IfcRelSpaceBoundary` entre una habitación y cada muro que la delimita.
+- Las puertas (`IfcDoor`) y las ventanas (`IfcWindow`), que rellenan un `IfcOpeningElement` en su
+  muro, las vigas (`IfcBeam`) y los pilares (`IfcColumn`), siempre que su geometría registrada se
+  pueda usar. La geometría que queda fuera se indica en los diagnósticos.
+- Los paneles de puertas y ventanas reciben un espesor nominal, que también se indica.
+- Una viga de muro que recorre todo el largo y todo el ancho de su muro sigue a los muros en las
+  esquinas. Las puertas y las ventanas atraviesan las vigas de muro con las que se solapan, en su
+  posición y altura registradas.
+- Las ventanas se escriben sin su forma de abrir.
+
+## Puertas
+
+La mano de una puerta sale de sus campos **Lado de las bisagras** y **Abre** (ver
+[Puertas](/es/core/fields/containers#puertas-lado-de-las-bisagras-y-lado-hacia-el-que-abren)). IFC abre la hoja de una puerta hacia el eje Y
+positivo de su colocación y nombra su mano mirando a lo largo de ese eje, desde el lado del que la
+puerta se aleja al abrir. Por eso el exportador gira cada puerta para que abra hacia su lado, y una
+puerta que abre hacia la habitación desde la que se leen sus campos recibe la otra mano:
+
+| Visto desde la habitación                   | Tipo de apertura IFC |
+| ------------------------------------------- | -------------------- |
+| **Derecha**, **Hacia esta habitación**      | `SINGLE_SWING_LEFT`  |
+| **Izquierda**, **Hacia esta habitación**    | `SINGLE_SWING_RIGHT` |
+| **Derecha**, **Fuera de esta habitación**   | `SINGLE_SWING_RIGHT` |
+| **Izquierda**, **Fuera de esta habitación** | `SINGLE_SWING_LEFT`  |
+
+En IFC4 cada `IfcDoor` recibe `PredefinedType` `DOOR` y su `OperationType`. IFC2x3 no tiene tipo de
+apertura en la puerta: cada mano usada recibe un `IfcDoorStyle`, compartido por sus puertas mediante
+`IfcRelDefinesByType`.
+
+## IFC2x3
+
+Un muro rectangular que cumple las condiciones se escribe como un `IfcWallStandardCase` con el
+tramo real de su cuerpo. También un par aislado de muros de igual altura y espesor cuyos extremos se
+unen en un inglete coincidente, con una conexión de trayectoria entre ellos. Cuando ese tramo
+difiere de la longitud del eje medida, `Form0_WallSurvey.SurveyAxisLength` conserva la medida. Los
+demás muros conservan sus sólidos como un `IfcWall`, con un diagnóstico. Que una aplicación permita
+editar un muro de forma nativa depende de su importador y de la representación del muro.
+
+## Probado con
+
+El archivo de prueba IFC2x3 con muro compartido se abre en Revit 2023.1, donde sus muros y sus
+puertas alojadas se editan de forma nativa; el archivo de prueba IFC4 se abre en BIMCraft. En otras
+aplicaciones y versiones el resultado depende de su flujo de importación. Para Revit, consulta la
+[guía de Autodesk sobre flujos IFC](https://help.autodesk.com/cloudhelp/2023/ENU/Revit-DocumentPresent/files/GUID-6708CFD6-0AD7-461F-ADE8-6527423EC895.htm).

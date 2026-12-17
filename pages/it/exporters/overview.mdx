@@ -1,0 +1,41 @@
+---
+title: Panoramica degli esportatori
+description: Trasforma un BuildingPlan salvato in file che altri strumenti aprono.
+---
+
+<PageBadges />
+
+Gli esportatori trasformano un BuildingPlan in un file per altri strumenti, come un modello BIM.
+Ognuno è un pacchetto Node.js che gira nel tuo processo. Legge il JSON della pianta che form0-core
+esporta, non il record del modulo, e restituisce il testo del file con le diagnostiche su ciò che ha
+tralasciato. La tua applicazione legge il record salvato, scrive il file e mostra le diagnostiche.
+
+| Pacchetto                                                                | Formato      | Documentazione                       | Sorgente                                                |
+| ------------------------------------------------------------------------ | ------------ | ------------------------------------ | ------------------------------------------------------- |
+| [`form0-exporter-ifc`](https://www.npmjs.com/package/form0-exporter-ifc) | IFC4, IFC2x3 | [Esportatore IFC](/it/exporters/ifc) | [GitHub](https://github.com/paqu-io/form0-exporter-ifc) |
+
+## Il JSON della pianta
+
+form0-core esporta una pianta salvata in due forme. Entrambe sono in metri, con x verso destra e y
+verso il basso, come sul canvas:
+
+- `exportBuildingPlan({ schema, record })` restituisce la pianta completa: i suoi piani, stanze e
+  muri con tutto ciò che contengono, le risposte di ogni elemento in `values`, e l’impronta e i
+  giunti di ogni muro.
+- `exportBuildingPlanGeometry({ schema, record })` restituisce il formato compatto
+  `building-plan-geometry`: la stessa geometria, con le altre risposte di ogni elemento in
+  `attributes`.
+
+`schema` è lo schema del modulo e `record` un record salvato con i suoi `form_values` (vedi
+[Output e record](/it/core/output-records)). Un modulo con più BuildingPlanSection richiede
+`sectionKey`, la chiave o il nome dati della pianta. Una pianta dentro una sezione ripetibile con
+più righe compilate richiede `ownerId`, l’id della riga che la contiene.
+
+```js
+import { exportBuildingPlanGeometry } from "form0-core"
+
+const plan = exportBuildingPlanGeometry({ schema, record })
+```
+
+Gli esportatori accettano entrambe le forme. I comandi `form0 export` della CLI la leggono da un
+file JSON.

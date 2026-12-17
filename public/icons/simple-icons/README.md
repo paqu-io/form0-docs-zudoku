@@ -7,3 +7,6 @@ usage guidelines; see the [Simple Icons disclaimer](https://github.com/simple-ic
 
 There is no separate React Native icon in this Simple Icons release. The documentation navigation
 therefore uses its existing generic mobile glyph for that category.
+
+There is no IFC or buildingSMART icon in this Simple Icons release either. The IFC exporter's
+page therefore uses a generic building glyph.

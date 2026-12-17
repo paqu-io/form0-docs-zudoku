@@ -1,0 +1,43 @@
+---
+title: Vue d’ensemble des exporteurs
+description: Transformez un BuildingPlan sauvegardé en fichiers que d’autres outils ouvrent.
+---
+
+<PageBadges />
+
+Les exporteurs transforment un BuildingPlan en fichier pour d’autres outils, comme une maquette
+BIM. Chacun est un paquet Node.js qui s’exécute dans votre propre processus. Il lit le JSON du plan
+que form0-core exporte, pas l’enregistrement du formulaire, et renvoie le texte du fichier avec des
+diagnostics sur ce qu’il a laissé de côté. Votre application lit l’enregistrement sauvegardé, écrit
+le fichier et affiche les diagnostics.
+
+| Paquet                                                                   | Format       | Documentation                      | Source                                                  |
+| ------------------------------------------------------------------------ | ------------ | ---------------------------------- | ------------------------------------------------------- |
+| [`form0-exporter-ifc`](https://www.npmjs.com/package/form0-exporter-ifc) | IFC4, IFC2x3 | [Exporteur IFC](/fr/exporters/ifc) | [GitHub](https://github.com/paqu-io/form0-exporter-ifc) |
+
+## Le JSON du plan
+
+form0-core exporte un plan sauvegardé sous deux formes. Les deux sont en mètres, avec x vers la
+droite et y vers le bas, comme sur le canevas :
+
+- `exportBuildingPlan({ schema, record })` renvoie le plan complet : ses niveaux, pièces et murs
+  avec tout ce qu’ils portent, les réponses de chaque élément dans `values`, ainsi que l’emprise et
+  les jonctions de chaque mur.
+- `exportBuildingPlanGeometry({ schema, record })` renvoie le format compact
+  `building-plan-geometry` : la même géométrie, avec les autres réponses de chaque élément dans
+  `attributes`.
+
+`schema` est le schéma du formulaire et `record` un enregistrement sauvegardé avec ses
+`form_values` (voir [Sortie et enregistrements](/fr/core/output-records)). Un formulaire avec
+plusieurs BuildingPlanSections demande `sectionKey`, la clé ou le nom de données du plan. Un plan
+dans une section répétable avec plusieurs lignes remplies demande `ownerId`, l’id de la ligne qui
+le contient.
+
+```js
+import { exportBuildingPlanGeometry } from "form0-core"
+
+const plan = exportBuildingPlanGeometry({ schema, record })
+```
+
+Les exporteurs acceptent l’une ou l’autre forme. Les commandes `form0 export` de la CLI la lisent
+dans un fichier JSON.

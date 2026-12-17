@@ -79,6 +79,7 @@ test("documentation categories retain their order and hydration-safe icons", () 
       ["Core", "nav-cpu"],
       ["Bindings", "nav-blocks"],
       ["Connectors", "nav-plug"],
+      ["Exporters", "nav-file-output"],
       ["Useful Links", "nav-link"],
     ],
   )
@@ -117,6 +118,12 @@ test("binding and connector technologies retain their navigation icons", () => {
       ["PostgreSQL", "nav-postgresql"],
       ["SQLite", "nav-sqlite"],
     ],
+  )
+
+  const exporters = documentation.items.find(({ label }) => label === "Exporters")
+  assert.deepEqual(
+    exporters.items.filter(({ label }) => label === "IFC").map(({ label, icon }) => [label, icon]),
+    [["IFC", "nav-building"]],
   )
 })
 
