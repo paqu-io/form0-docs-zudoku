@@ -168,6 +168,11 @@ you submit the main record. Collapsing or switching floors does not save. Read-o
 read-only BuildingPlan sections disable drawing. Drawing does not change the schema or record
 format, and it does not let `SETVALUE()` write across records.
 
+A refused edit shows form0-core's message in the CLI's language, with lengths in the form's units.
+The React renderer also lists the plan's problems to fix, such as an opening that runs into a band,
+and keeps the floor's editor open until they are fixed. The preview leaves that list out on
+purpose, so **Save row** accepts such a floor: check a plan's problems in the React renderer.
+
 ## Review recalculated rows
 
 Set `form.repeatable_recalculation` to `"confirm"` in the schema to review changed calculations in

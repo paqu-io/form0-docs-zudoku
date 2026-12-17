@@ -184,6 +184,12 @@ sauvegarde pas. Les enregistrements et les sections BuildingPlan en lecture seul
 dessin. Dessiner ne modifie pas le format du schéma ou de l’enregistrement, et ne permet pas à
 `SETVALUE()` d’écrire d’un enregistrement à l’autre.
 
+Une modification refusée affiche le message de form0-core dans la langue de la CLI, avec les
+longueurs dans les unités du formulaire. Le rendu React liste aussi les problèmes du plan à
+corriger, comme une ouverture qui empiète sur un bandeau, et garde l’éditeur de l’étage ouvert tant
+qu’ils ne sont pas corrigés. L’aperçu omet cette liste volontairement, donc
+**Enregistrer la ligne** accepte un tel étage : vérifiez les problèmes du plan dans le rendu React.
+
 ## Examiner les lignes recalculées
 
 Définissez `form.repeatable_recalculation` sur `"confirm"` dans le schéma pour examiner les calculs

@@ -181,6 +181,12 @@ guarda. Los registros y las secciones BuildingPlan de solo lectura desactivan el
 cambia el formato del esquema ni del registro, y no permite que `SETVALUE()` escriba entre
 registros.
 
+Una edición rechazada muestra el mensaje de form0-core en el idioma de la CLI, con las longitudes en
+las unidades del formulario. El renderizador de React también enumera los problemas del plano por
+corregir, como una abertura que choca con una banda, y mantiene abierto el editor de la planta hasta
+que se corrigen. La vista previa omite esa lista a propósito, así que **Guardar fila** acepta esa
+planta: revisa los problemas del plano en el renderizador de React.
+
 ## Revisar filas recalculadas
 
 Define `form.repeatable_recalculation` como `"confirm"` en el esquema para revisar los cálculos
