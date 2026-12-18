@@ -1,0 +1,33 @@
+/* This config import can precede Zudoku's CSS in production. Keep its layer order. */
+@layer properties, theme, base, components, utilities;
+
+/* Article-only hierarchy; leave the shared UI palette and syntax highlighting alone. */
+:where([data-pagefind-filter="section:markdown"] > .prose.typography) {
+  --docs-prose-body: #484746;
+
+  --tw-prose-body: var(--docs-prose-body);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-kbd: var(--foreground);
+
+  --tw-prose-invert-body: var(--docs-prose-body);
+  --tw-prose-invert-headings: var(--foreground);
+  --tw-prose-invert-links: var(--foreground);
+  --tw-prose-invert-bold: var(--foreground);
+  --tw-prose-invert-code: var(--foreground);
+  --tw-prose-invert-kbd: var(--foreground);
+}
+
+.dark :where([data-pagefind-filter="section:markdown"] > .prose.typography) {
+  --docs-prose-body: #c4bfba;
+}
+
+/* Opted-out components keep their original inherited text color. Zero specificity
+   lets their own utility classes (callouts, buttons, etc.) continue to win. */
+@layer utilities {
+  :where([data-pagefind-filter="section:markdown"] > .prose.typography .not-prose) {
+    color: color-mix(in oklch, var(--foreground) 90%, transparent);
+  }
+}

@@ -1,3 +1,4 @@
+import "./src/styles/docs-typography.css"
 import { DocsWordmark } from "./src/components/docs-wordmark.jsx"
 import { SiteFooter } from "./src/components/site-footer.jsx"
 import { LanguageSlot } from "./src/components/language-slot.jsx"

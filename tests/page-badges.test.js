@@ -3,39 +3,37 @@ import test from "node:test"
 
 import { badgesForPath } from "../src/navigation/page-badges.js"
 
-test("badges describe each documentation surface", () => {
-  assert.deepEqual(badgesForPath("/getting-started/quickstart"), ["CLI"])
-  assert.deepEqual(badgesForPath("/guides/add-form-to-react-app"), ["React", "Vite"])
-  assert.deepEqual(badgesForPath("/fr/cli/reform/sync-forms"), ["CLI", "reform"])
-  assert.deepEqual(badgesForPath("/cli/ai-authoring/overview"), ["CLI"])
-  assert.deepEqual(badgesForPath("/it/cli/ai-authoring/providers-models"), ["CLI"])
-  assert.deepEqual(badgesForPath("/starter-apps/react-vite/create-run"), ["React", "Vite"])
-  assert.deepEqual(badgesForPath("/es/starter-apps/react-native-expo/create-run"), [
-    "React Native",
-    "Expo",
-  ])
-  assert.deepEqual(badgesForPath("/core/schema/form"), ["Engine", "Schema"])
-  assert.deepEqual(badgesForPath("/it/core/fields/catalog"), ["Engine", "Fields"])
-  assert.deepEqual(badgesForPath("/core/builtins/calculations-expressions/round"), [
-    "Engine",
-    "Math",
-  ])
-  assert.deepEqual(badgesForPath("/core/builtins/calculations-expressions/dateadd"), [
-    "Engine",
-    "Date",
-  ])
-  assert.deepEqual(badgesForPath("/core/builtins/events/on"), ["Engine", "Events"])
-  assert.deepEqual(badgesForPath("/bindings/react/form-renderer"), ["React"])
-  assert.deepEqual(badgesForPath("/bindings/react-native/form-renderer"), ["React Native"])
-  assert.deepEqual(badgesForPath("/connectors/postgresql/setup"), ["Connectors", "PostgreSQL"])
-  assert.deepEqual(badgesForPath("/es/connectors/sqlite/storage"), ["Connectors", "SQLite"])
-  assert.deepEqual(badgesForPath("/exporters/overview"), ["Exporters"])
-  assert.deepEqual(badgesForPath("/it/exporters/ifc"), ["Exporters", "IFC"])
+test("documentation pages do not show scope badges", () => {
+  for (const path of [
+    "/getting-started/quickstart",
+    "/cli/reform/sync-forms",
+    "/cli/ai-authoring/overview",
+    "/starter-apps/react-vite/create-run",
+    "/starter-apps/react-native-expo/create-run",
+    "/core/schema/form",
+    "/core/fields/catalog",
+    "/core/builtins/calculations-expressions/round",
+    "/core/builtins/calculations-expressions/dateadd",
+    "/core/builtins/events/on",
+    "/bindings/react/form-renderer",
+    "/bindings/react-native/form-renderer",
+    "/connectors/postgresql/setup",
+    "/connectors/sqlite/storage",
+    "/exporters/overview",
+    "/exporters/ifc",
+  ]) {
+    for (const prefix of ["", "/es", "/fr", "/it"]) {
+      assert.deepEqual(badgesForPath(`${prefix}${path}`), [], `${prefix}${path}`)
+    }
+  }
 })
 
 test("guides show the stack they use", () => {
-  assert.deepEqual(badgesForPath("/guides/case-intake-form"), ["React", "Vite"])
-  assert.deepEqual(badgesForPath("/es/guides/case-intake-form"), ["React", "Vite"])
+  for (const path of ["/guides/case-intake-form", "/guides/add-form-to-react-app"]) {
+    for (const prefix of ["", "/es", "/fr", "/it"]) {
+      assert.deepEqual(badgesForPath(`${prefix}${path}`), ["React", "Vite"])
+    }
+  }
 })
 
 test("unknown routes have no badges", () => {
