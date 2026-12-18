@@ -24,6 +24,13 @@
   --docs-prose-body: #c4bfba;
 }
 
+/* The page title already supplies the gap before the first content block. */
+:where([data-pagefind-filter="section:markdown"] > .prose.typography)
+  > header:has(h1)
+  + :is(h2, h3, h4, h5, h6) {
+  margin-top: 0;
+}
+
 /* Opted-out components keep their original inherited text color. Zero specificity
    lets their own utility classes (callouts, buttons, etc.) continue to win. */
 @layer utilities {
