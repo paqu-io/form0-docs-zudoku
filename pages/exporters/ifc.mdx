@@ -54,7 +54,6 @@ the same arguments.
 - A wall beam that runs the whole length and width of its wall follows the walls around corners.
   Doors and windows cut through the wall beams they overlap, at their recorded position and
   height.
-- Windows are written without the way they open.
 
 ## Doors
 
@@ -75,6 +74,22 @@ In IFC4 each `IfcDoor` gets `PredefinedType` `DOOR` and its `OperationType`. IFC
 operation type on a door: each hand used gets one `IfcDoorStyle`, shared by its doors through
 `IfcRelDefinesByType`.
 
+## Windows
+
+A window's type and hand come from its **Type**, **Hinge side** and **Opens** fields (see
+[Windows](/core/fields/containers#windows-type-hinge-side-and-the-side-it-opens-to)). IFC opens a window's panels toward the positive Y axis of its placement, as it opens a door's leaf, so the exporter turns each window to open to its side. A single casement is `SINGLE_PANEL`, with one `MIDDLE` panel whose hand follows the doors' table:
+
+| Seen from the room                 | IFC panel operation |
+| ---------------------------------- | ------------------- |
+| **Right**, **Into this room**      | `SIDEHUNGLEFTHAND`  |
+| **Left**, **Into this room**       | `SIDEHUNGRIGHTHAND` |
+| **Right**, **Away from this room** | `SIDEHUNGRIGHTHAND` |
+| **Left**, **Away from this room**  | `SIDEHUNGLEFTHAND`  |
+
+A double casement is `DOUBLE_PANEL_VERTICAL`: a `LEFT` panel, `SIDEHUNGLEFTHAND`, and a `RIGHT` panel, `SIDEHUNGRIGHTHAND`, each hinged at its outer jamb.
+
+Each kind of window used gets one type, shared by its windows through `IfcRelDefinesByType`: an `IfcWindowType` in IFC4, with `PredefinedType` `WINDOW`, or an `IfcWindowStyle` in IFC2x3. It is named `Single casement left hand`, `Single casement right hand` or `Double casement` and holds an `IfcWindowPanelProperties` for each panel. In IFC4 a typed window leaves its own `PredefinedType` and `PartitioningType` unset, as the standard asks.
+
 ## IFC2x3
 
 A rectangular wall that qualifies is written as an `IfcWallStandardCase` with its body's actual
@@ -87,6 +102,6 @@ and on the wall's representation.
 ## Tested with
 
 The shared-wall IFC2x3 test file opens in Revit 2023.1, where its walls and hosted doors can be
-edited natively; the IFC4 test file opens in BIMCraft. In other apps and versions the result
+edited natively; the IFC4 test file opens in BIMCraft. The window test files open in Revit 2023.1 and BIMCraft too. In other apps and versions the result
 depends on their import workflow. For Revit, see Autodesk's
 [IFC workflow guidance](https://help.autodesk.com/cloudhelp/2023/ENU/Revit-DocumentPresent/files/GUID-6708CFD6-0AD7-461F-ADE8-6527423EC895.htm).

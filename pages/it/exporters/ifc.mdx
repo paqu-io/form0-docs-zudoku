@@ -54,7 +54,6 @@ interattiva, digita `export ifc` con gli stessi argomenti.
 - Una trave di parete che copre tutta la lunghezza e tutta la larghezza del suo muro segue i muri
   negli angoli. Le porte e le finestre attraversano le travi di parete che sovrappongono, nella
   loro posizione e altezza registrate.
-- Le finestre sono scritte senza il modo in cui si aprono.
 
 ## Porte
 
@@ -75,6 +74,22 @@ In IFC4 ogni `IfcDoor` riceve `PredefinedType` `DOOR` e il suo `OperationType`. 
 tipo di apertura sulla porta: ogni mano usata riceve un `IfcDoorStyle`, condiviso dalle sue porte
 tramite `IfcRelDefinesByType`.
 
+## Finestre
+
+Il tipo e la mano di una finestra vengono dai suoi campi **Tipo**, **Lato cerniere** e **Si apre** (vedi
+[Finestre](/it/core/fields/containers#finestre-tipo-lato-cerniere-e-lato-verso-cui-si-aprono)). IFC apre i pannelli di una finestra verso l’asse Y positivo del suo posizionamento, come apre l’anta di una porta, quindi l’esportatore ruota ogni finestra perché si apra verso il suo lato. Una finestra a un’anta è `SINGLE_PANEL`, con un pannello `MIDDLE` la cui mano segue la tabella delle porte:
+
+| Visto dalla stanza                       | Apertura del pannello IFC |
+| ---------------------------------------- | ------------------------- |
+| **Destra**, **Verso questo locale**      | `SIDEHUNGLEFTHAND`        |
+| **Sinistra**, **Verso questo locale**    | `SIDEHUNGRIGHTHAND`       |
+| **Destra**, **Fuori da questo locale**   | `SIDEHUNGRIGHTHAND`       |
+| **Sinistra**, **Fuori da questo locale** | `SIDEHUNGLEFTHAND`        |
+
+Una finestra a due ante è `DOUBLE_PANEL_VERTICAL`: un pannello `LEFT`, `SIDEHUNGLEFTHAND`, e un pannello `RIGHT`, `SIDEHUNGRIGHTHAND`, ciascuno con le cerniere sul proprio stipite esterno.
+
+Ogni genere di finestra usato riceve un tipo, condiviso dalle sue finestre tramite `IfcRelDefinesByType`: un `IfcWindowType` in IFC4, con `PredefinedType` `WINDOW`, o un `IfcWindowStyle` in IFC2x3. Si chiama `Single casement left hand`, `Single casement right hand` o `Double casement` e contiene un `IfcWindowPanelProperties` per pannello. In IFC4 una finestra con un tipo lascia vuoti il proprio `PredefinedType` e il proprio `PartitioningType`, come chiede lo standard.
+
 ## IFC2x3
 
 Un muro rettangolare che ne ha i requisiti viene scritto come `IfcWallStandardCase` con la campata
@@ -88,6 +103,6 @@ modo nativo dipende dal suo importatore e dalla rappresentazione del muro.
 ## Testato con
 
 Il file di prova IFC2x3 con il muro condiviso si apre in Revit 2023.1, dove i suoi muri e le sue
-porte ospitate si modificano in modo nativo; il file di prova IFC4 si apre in BIMCraft. In altre
+porte ospitate si modificano in modo nativo; il file di prova IFC4 si apre in BIMCraft. Anche i file di prova delle finestre si aprono in Revit 2023.1 e BIMCraft. In altre
 applicazioni e versioni il risultato dipende dal loro flusso di importazione. Per Revit, vedi le
 [indicazioni di Autodesk sui flussi IFC](https://help.autodesk.com/cloudhelp/2023/ENU/Revit-DocumentPresent/files/GUID-6708CFD6-0AD7-461F-ADE8-6527423EC895.htm).

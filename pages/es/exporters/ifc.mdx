@@ -54,7 +54,6 @@ escribe `export ifc` con los mismos argumentos.
 - Una viga de muro que recorre todo el largo y todo el ancho de su muro sigue a los muros en las
   esquinas. Las puertas y las ventanas atraviesan las vigas de muro con las que se solapan, en su
   posición y altura registradas.
-- Las ventanas se escriben sin su forma de abrir.
 
 ## Puertas
 
@@ -75,6 +74,22 @@ En IFC4 cada `IfcDoor` recibe `PredefinedType` `DOOR` y su `OperationType`. IFC2
 apertura en la puerta: cada mano usada recibe un `IfcDoorStyle`, compartido por sus puertas mediante
 `IfcRelDefinesByType`.
 
+## Ventanas
+
+El tipo y la mano de una ventana salen de sus campos **Tipo**, **Lado de las bisagras** y **Abre** (ver
+[Ventanas](/es/core/fields/containers#ventanas-tipo-lado-de-las-bisagras-y-lado-hacia-el-que-abren)). IFC abre los paneles de una ventana hacia el eje Y positivo de su colocación, como abre la hoja de una puerta, así que el exportador gira cada ventana para que abra hacia su lado. Una ventana de una hoja es `SINGLE_PANEL`, con un panel `MIDDLE` cuya mano sigue la tabla de las puertas:
+
+| Visto desde la habitación                   | Apertura del panel IFC |
+| ------------------------------------------- | ---------------------- |
+| **Derecha**, **Hacia esta habitación**      | `SIDEHUNGLEFTHAND`     |
+| **Izquierda**, **Hacia esta habitación**    | `SIDEHUNGRIGHTHAND`    |
+| **Derecha**, **Fuera de esta habitación**   | `SIDEHUNGRIGHTHAND`    |
+| **Izquierda**, **Fuera de esta habitación** | `SIDEHUNGLEFTHAND`     |
+
+Una ventana de dos hojas es `DOUBLE_PANEL_VERTICAL`: un panel `LEFT`, `SIDEHUNGLEFTHAND`, y un panel `RIGHT`, `SIDEHUNGRIGHTHAND`, cada uno con las bisagras en su jamba exterior.
+
+Cada clase de ventana usada recibe un tipo, compartido por sus ventanas mediante `IfcRelDefinesByType`: un `IfcWindowType` en IFC4, con `PredefinedType` `WINDOW`, o un `IfcWindowStyle` en IFC2x3. Se llama `Single casement left hand`, `Single casement right hand` o `Double casement` y contiene un `IfcWindowPanelProperties` por panel. En IFC4 una ventana con tipo deja sin valor su propio `PredefinedType` y su `PartitioningType`, como pide el estándar.
+
 ## IFC2x3
 
 Un muro rectangular que cumple las condiciones se escribe como un `IfcWallStandardCase` con el
@@ -87,6 +102,6 @@ editar un muro de forma nativa depende de su importador y de la representación 
 ## Probado con
 
 El archivo de prueba IFC2x3 con muro compartido se abre en Revit 2023.1, donde sus muros y sus
-puertas alojadas se editan de forma nativa; el archivo de prueba IFC4 se abre en BIMCraft. En otras
+puertas alojadas se editan de forma nativa; el archivo de prueba IFC4 se abre en BIMCraft. Los archivos de prueba de ventanas también se abren en Revit 2023.1 y BIMCraft. En otras
 aplicaciones y versiones el resultado depende de su flujo de importación. Para Revit, consulta la
 [guía de Autodesk sobre flujos IFC](https://help.autodesk.com/cloudhelp/2023/ENU/Revit-DocumentPresent/files/GUID-6708CFD6-0AD7-461F-ADE8-6527423EC895.htm).

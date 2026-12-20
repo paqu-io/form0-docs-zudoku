@@ -54,7 +54,6 @@ jamais écrasé. Les diagnostics s’affichent sur la sortie d’erreur. Dans le
 - Une poutre de mur qui couvre toute la longueur et toute la largeur de son mur suit les murs dans
   les angles. Les portes et les fenêtres traversent les poutres de mur qu’elles chevauchent, à leur
   position et à leur hauteur enregistrées.
-- Les fenêtres sont écrites sans leur mode d’ouverture.
 
 ## Portes
 
@@ -76,6 +75,22 @@ En IFC4, chaque `IfcDoor` reçoit `PredefinedType` `DOOR` et son `OperationType`
 type d’ouverture sur une porte : chaque main utilisée reçoit un `IfcDoorStyle`, partagé par ses
 portes au moyen d’`IfcRelDefinesByType`.
 
+## Fenêtres
+
+Le type et la main d’une fenêtre viennent de ses champs **Type**, **Côté des charnières** et **S’ouvre** (voir
+[Fenêtres](/fr/core/fields/containers#fenêtres--type-côté-des-charnières-et-côté-vers-lequel-elles-souvrent)). IFC ouvre les panneaux d’une fenêtre vers l’axe Y positif de son placement, comme il ouvre le battant d’une porte : l’exporteur tourne donc chaque fenêtre pour qu’elle s’ouvre de son côté. Une fenêtre à un vantail est `SINGLE_PANEL`, avec un panneau `MIDDLE` dont la main suit le tableau des portes :
+
+| Vu depuis la pièce                  | Ouverture du panneau IFC |
+| ----------------------------------- | ------------------------ |
+| **Droite**, **Vers cette pièce**    | `SIDEHUNGLEFTHAND`       |
+| **Gauche**, **Vers cette pièce**    | `SIDEHUNGRIGHTHAND`      |
+| **Droite**, **Hors de cette pièce** | `SIDEHUNGRIGHTHAND`      |
+| **Gauche**, **Hors de cette pièce** | `SIDEHUNGLEFTHAND`       |
+
+Une fenêtre à deux vantaux est `DOUBLE_PANEL_VERTICAL` : un panneau `LEFT`, `SIDEHUNGLEFTHAND`, et un panneau `RIGHT`, `SIDEHUNGRIGHTHAND`, chacun avec ses charnières sur son montant extérieur.
+
+Chaque sorte de fenêtre utilisée reçoit un type, partagé par ses fenêtres au moyen d’`IfcRelDefinesByType` : un `IfcWindowType` en IFC4, avec `PredefinedType` `WINDOW`, ou un `IfcWindowStyle` en IFC2x3. Il s’appelle `Single casement left hand`, `Single casement right hand` ou `Double casement` et contient un `IfcWindowPanelProperties` par panneau. En IFC4, une fenêtre typée laisse vides ses propres `PredefinedType` et `PartitioningType`, comme le demande la norme.
+
 ## IFC2x3
 
 Un mur rectangulaire admissible est écrit comme un `IfcWallStandardCase` avec la portée réelle de
@@ -89,6 +104,6 @@ du mur.
 ## Testé avec
 
 Le fichier de test IFC2x3 au mur partagé s’ouvre dans Revit 2023.1, où ses murs et ses portes
-hébergées se modifient nativement ; le fichier de test IFC4 s’ouvre dans BIMCraft. Dans d’autres
+hébergées se modifient nativement ; le fichier de test IFC4 s’ouvre dans BIMCraft. Les fichiers de test des fenêtres s’ouvrent aussi dans Revit 2023.1 et BIMCraft. Dans d’autres
 applications et versions, le résultat dépend de leur processus d’import. Pour Revit, voir les
 [recommandations d’Autodesk sur les flux IFC](https://help.autodesk.com/cloudhelp/2023/ENU/Revit-DocumentPresent/files/GUID-6708CFD6-0AD7-461F-ADE8-6527423EC895.htm).

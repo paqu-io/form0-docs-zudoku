@@ -223,6 +223,22 @@ Le canevas du moteur de rendu React dessine le battant ouvert d’équerre au mu
 
 Un enregistrement sauvegardé garde les deux valeurs d’une porte une seule fois, vues depuis le côté 1 de son mur, celui à votre droite quand vous allez du début du mur à sa fin (`wall_start_x`, `wall_start_y` vers `wall_end_x`, `wall_end_y`, l’axe y vers le bas, comme sur le canevas). `buildingPlanDoorSwing(door)`, de form0-core, lit une porte de l’export complet du plan dans les termes du mur : `hinge` vaut `start` ou `end`, l’extrémité du mur la plus proche de son montant à charnières ; `side` vaut `1` ou `-1`, le côté vers lequel s’ouvre son battant. L’[exporteur IFC](/fr/exporters/ifc#portes) écrit la main de la porte à partir de ces valeurs.
 
+### Fenêtres : type, côté des charnières et côté vers lequel elles s’ouvrent
+
+Trois champs système de chaque fenêtre disent comment elle s’ouvre, vu depuis la pièce dont la ligne les affiche, face au mur :
+
+- `window_type`, **Type** : `single_casement` (**Un vantail**) ou `double_casement` (**Deux vantaux**).
+- `window_hinge_side`, **Côté des charnières** : `left` (**Gauche**) ou `right` (**Droite**).
+- `window_swing`, **S’ouvre** : `inward` (**Vers cette pièce**) ou `outward` (**Hors de cette pièce**).
+
+Une fenêtre sur un mur partagé se lit depuis le côté de chaque pièce, comme une [porte](#portes--côté-des-charnières-et-côté-vers-lequel-elles-souvrent), et une valeur choisie dans l’une ou l’autre pièce la change pour les deux. Une fenêtre à deux vantaux a des charnières sur ses deux montants, elle n’a donc pas de **Côté des charnières** : le champ est masqué et n’est plus obligatoire tant que **Type** vaut **Deux vantaux**, et il garde sa valeur pour un retour à un vantail. Une nouvelle fenêtre reçoit **Un vantail**, **Droite** et **Vers cette pièce**, vu depuis la pièce où elle a été placée.
+
+Le canevas du moteur de rendu React ne dessine l’ouverture des fenêtres que si la propriété `buildingPlanWindowSwing` de `FormRenderer` est activée ; elle est désactivée par défaut. Quand elle l’est, chaque vantail est dessiné ouvert d’équerre au mur depuis ses charnières, avec un quart d’arc de son extrémité jusqu’à l’autre montant, ou jusqu’au milieu d’une fenêtre à deux vantaux, où ses deux vantaux se rejoignent. Une fenêtre sélectionnée affiche les boutons des portes : ⇄ inverse le côté des charnières (Alt+Shift+H), sauf sur une fenêtre à deux vantaux, et ⇅ le côté vers lequel elle s’ouvre (Alt+Shift+F). **Front** marque une fenêtre à un vantail comme une porte, et une fenêtre à deux vantaux d’une marque par vantail, du milieu vers chaque montant. Propriété désactivée, une fenêtre à deux vantaux montre tout de même un trait en travers de la fenêtre en son milieu, sur le canevas et dans **Front**, pour la distinguer d’une fenêtre à un vantail.
+
+L’aperçu de la CLI a le même interrupteur dans **Form Settings** > **Affichage du plan** > **Ouverture des fenêtres (vantaux et arcs)**, désactivé par défaut et gardé dans le navigateur. Activé, l’aperçu dessine les vantaux et les arcs sur la bande de ses fenêtres et inverse la fenêtre sélectionnée avec **Flip hinge** et **Flip side** ; le trait du milieu d’une fenêtre à deux vantaux s’affiche dans les deux cas. Le moteur de rendu React Native affiche les trois champs ; son canevas dessine les fenêtres comme avant.
+
+Un enregistrement sauvegardé garde les valeurs d’une fenêtre une seule fois, vues depuis le côté 1 de son mur, comme celles d’une porte. `buildingPlanWindowSwing(window)`, de form0-core, lit une fenêtre de l’export complet du plan dans les termes du mur : `type` vaut `single_casement` ou `double_casement` ; `hinge` vaut `start`, `end`, ou `null` sur une fenêtre à deux vantaux ; `side` vaut `1` ou `-1`, le côté vers lequel s’ouvrent ses vantaux. L’[exporteur IFC](/fr/exporters/ifc#fenêtres) écrit le type et les panneaux de la fenêtre à partir de ces valeurs.
+
 ### Ce que contient un enregistrement sauvegardé
 
 Un enregistrement soumis conserve le plan sous forme de lignes imbriquées : les niveaux, puis leurs murs et leurs pièces, puis les murs, poteaux, poutres et objets de chaque pièce, et les faces, portes, fenêtres et poutres de chaque mur. En plus des réponses, le moteur écrit les champs système ci-dessous à chaque modification du plan. Ils sont en lecture seule, en mètres ou en mètres carrés, quelle que soit l’unité que `form.measurement_system` affiche à l’écran.

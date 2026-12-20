@@ -223,6 +223,22 @@ El lienzo del renderizador de React dibuja la hoja abierta en escuadra con el mu
 
 Un registro guardado conserva los dos valores de una puerta una sola vez, vistos desde el lado 1 de su muro, el que queda a tu derecha al ir del inicio del muro a su final (`wall_start_x`, `wall_start_y` hacia `wall_end_x`, `wall_end_y`, con el eje y hacia abajo, como en el lienzo). `buildingPlanDoorSwing(door)`, de form0-core, lee una puerta de la exportación completa del plano en los términos del muro: `hinge` es `start` o `end`, el extremo del muro más cercano a su jamba de bisagras; `side` es `1` o `-1`, el lado hacia el que abre su hoja. El [exportador IFC](/es/exporters/ifc#puertas) escribe la mano de la puerta a partir de esos valores.
 
+### Ventanas: tipo, lado de las bisagras y lado hacia el que abren
+
+Tres campos de sistema de cada ventana dicen cómo abre, visto desde la habitación cuya fila los muestra, frente al muro:
+
+- `window_type`, **Tipo**: `single_casement` (**Una hoja**) o `double_casement` (**Dos hojas**).
+- `window_hinge_side`, **Lado de las bisagras**: `left` (**Izquierda**) o `right` (**Derecha**).
+- `window_swing`, **Abre**: `inward` (**Hacia esta habitación**) o `outward` (**Fuera de esta habitación**).
+
+Una ventana en un muro compartido se lee desde el lado de cada habitación, como una [puerta](#puertas-lado-de-las-bisagras-y-lado-hacia-el-que-abren), y un valor elegido en cualquiera de las dos habitaciones la cambia para ambas. Una ventana de dos hojas tiene bisagras en las dos jambas, así que no tiene **Lado de las bisagras**: el campo se oculta y deja de ser obligatorio mientras **Tipo** es **Dos hojas**, y conserva su valor por si la ventana vuelve a ser de una hoja. Una ventana nueva recibe **Una hoja**, **Derecha** y **Hacia esta habitación**, visto desde la habitación donde se colocó.
+
+El lienzo del renderizador de React dibuja cómo abren las ventanas solo con la propiedad `buildingPlanWindowSwing` de `FormRenderer` activada; está desactivada de forma predeterminada. Con ella activada, cada hoja se dibuja abierta en escuadra con el muro desde sus bisagras, con un cuarto de arco desde su extremo hasta la otra jamba, o hasta el centro de una ventana de dos hojas, donde se encuentran sus dos hojas. Una ventana seleccionada muestra los botones de las puertas: ⇄ invierte el lado de las bisagras (Alt+Shift+H), salvo en una ventana de dos hojas, y ⇅ el lado hacia el que abre (Alt+Shift+F). **Front** marca una ventana de una hoja como marca una puerta, y una de dos hojas con una marca por hoja, del centro hacia cada jamba. Con la propiedad desactivada, una ventana de dos hojas sigue mostrando una línea a través de la ventana en su centro, en el lienzo y en **Front**, para distinguirla de una de una hoja.
+
+La vista previa de la CLI tiene el mismo interruptor en **Form Settings** > **Visualización del plano** > **Apertura de las ventanas (hojas y arcos)**, desactivado de forma predeterminada y guardado en el navegador. Con él activado, la vista previa dibuja las hojas y los arcos en la banda de sus ventanas e invierte la ventana seleccionada con **Flip hinge** y **Flip side**; la línea central de una ventana de dos hojas se ve en ambos casos. El renderizador de React Native muestra los tres campos; su lienzo dibuja las ventanas como antes.
+
+Un registro guardado conserva los valores de una ventana una sola vez, vistos desde el lado 1 de su muro, como los de una puerta. `buildingPlanWindowSwing(window)`, de form0-core, lee una ventana de la exportación completa del plano en los términos del muro: `type` es `single_casement` o `double_casement`; `hinge` es `start`, `end`, o `null` en una ventana de dos hojas; `side` es `1` o `-1`, el lado hacia el que abren sus hojas. El [exportador IFC](/es/exporters/ifc#ventanas) escribe el tipo y los paneles de la ventana a partir de esos valores.
+
 ### Qué contiene un registro guardado
 
 Un registro enviado conserva el plano como filas anidadas: las plantas, luego sus muros y habitaciones, luego los muros, pilares, vigas y objetos de cada habitación, y los lados, puertas, ventanas y vigas de cada muro. Además de las respuestas, el núcleo escribe los campos de sistema siguientes cada vez que cambia el plano. Son de solo lectura y están en metros o metros cuadrados, sea cual sea la unidad que `form.measurement_system` muestra en pantalla.

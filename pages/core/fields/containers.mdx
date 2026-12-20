@@ -223,6 +223,22 @@ The React renderer's canvas draws the leaf open square to the wall from its hing
 
 A saved record keeps a door's two values once, as seen from its wall's side 1, the side on your right walking from the wall's start to its end (`wall_start_x`, `wall_start_y` to `wall_end_x`, `wall_end_y`, with y pointing down, as on the canvas). `buildingPlanDoorSwing(door)`, from form0-core, reads a door of the full plan export in the wall's terms: `hinge` is `start` or `end`, the wall end its hinge jamb is nearer; `side` is `1` or `-1`, the side its leaf opens to. The [IFC exporter](/exporters/ifc#doors) writes a door's hand from them.
 
+### Windows: type, hinge side and the side it opens to
+
+Three system fields on every window say how it opens, seen from the room whose row shows them, facing the wall:
+
+- `window_type`, **Type**: `single_casement` (**Single casement**) or `double_casement` (**Double casement**).
+- `window_hinge_side`, **Hinge side**: `left` (**Left**) or `right` (**Right**).
+- `window_swing`, **Opens**: `inward` (**Into this room**) or `outward` (**Away from this room**).
+
+A window on a shared wall reads from each room's own side, as a [door](#doors-hinge-side-and-the-side-it-opens-to) does, and a value chosen in either room changes it for both. A double casement hinges at both jambs, so it has no **Hinge side**: the field is hidden and not required while **Type** is **Double casement**, and it keeps its value for a switch back to a single casement. A new window gets **Single casement**, **Right** and **Into this room**, seen from the room it was placed from.
+
+The React renderer's canvas draws how windows open only when the `buildingPlanWindowSwing` prop of `FormRenderer` is on; it is off by default. With it on, each sash is drawn open square to the wall from its hinge, with a quarter arc from its tip to the other jamb, or to the middle of a double casement, where its two sashes meet. A selected window shows the doors' buttons: ⇄ flips the hinge side (Alt+Shift+H), except on a double casement, and ⇅ the side it opens to (Alt+Shift+F). **Front** marks a single casement as it marks a door, and a double casement with one mark per sash, from the middle out to each jamb. With the prop off, a double casement still shows a line across the window at its middle, on the canvas and in **Front**, so it reads apart from a single casement.
+
+The CLI preview has the same switch in **Form Settings** > **Building Plan Display** > **Window swings (sashes and arcs)**, off by default and kept in the browser. With it on, the preview draws the sashes and arcs on its window band and flips the selected window with **Flip hinge** and **Flip side**; a double casement's middle line shows either way. The React Native renderer shows the three fields; its canvas draws windows as before.
+
+A saved record keeps a window's values once, as seen from its wall's side 1, as it does a door's. `buildingPlanWindowSwing(window)`, from form0-core, reads a window of the full plan export in the wall's terms: `type` is `single_casement` or `double_casement`; `hinge` is `start`, `end`, or `null` on a double casement; `side` is `1` or `-1`, the side its sashes open to. The [IFC exporter](/exporters/ifc#windows) writes a window's type and panels from them.
+
 ### What a saved record holds
 
 A submitted record keeps the plan as nested rows: floors, then their walls and rooms, then each room's wall rows, columns, beams and objects, and each wall's sides, doors, windows and wall beams. Besides the answers, core writes the system fields below each time the plan changes. They are read-only, in metres or square metres whatever `form.measurement_system` shows on screen.

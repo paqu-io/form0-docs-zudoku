@@ -223,6 +223,22 @@ Il canvas del renderer React disegna l’anta aperta a squadra con il muro dalle
 
 Un record salvato conserva i due valori di una porta una volta sola, visti dal lato 1 del suo muro, quello alla tua destra andando dall’inizio del muro alla sua fine (`wall_start_x`, `wall_start_y` verso `wall_end_x`, `wall_end_y`, con l’asse y verso il basso, come sul canvas). `buildingPlanDoorSwing(door)`, di form0-core, legge una porta dell’esportazione completa della pianta nei termini del muro: `hinge` è `start` o `end`, l’estremità del muro più vicina al suo stipite con le cerniere; `side` è `1` o `-1`, il lato verso cui si apre la sua anta. L’[esportatore IFC](/it/exporters/ifc#porte) scrive la mano della porta a partire da questi valori.
 
+### Finestre: tipo, lato cerniere e lato verso cui si aprono
+
+Tre campi di sistema di ogni finestra dicono come si apre, visto dalla stanza la cui riga li mostra, di fronte al muro:
+
+- `window_type`, **Tipo**: `single_casement` (**Un’anta**) o `double_casement` (**Due ante**).
+- `window_hinge_side`, **Lato cerniere**: `left` (**Sinistra**) o `right` (**Destra**).
+- `window_swing`, **Si apre**: `inward` (**Verso questo locale**) o `outward` (**Fuori da questo locale**).
+
+Una finestra su un muro condiviso si legge dal lato di ciascuna stanza, come una [porta](#porte-lato-cerniere-e-lato-verso-cui-si-aprono), e un valore scelto in una delle due stanze la cambia per entrambe. Una finestra a due ante ha le cerniere su entrambi gli stipiti, quindi non ha un **Lato cerniere**: il campo è nascosto e non è obbligatorio finché **Tipo** è **Due ante**, e conserva il suo valore per un ritorno a un’anta. Una finestra nuova riceve **Un’anta**, **Destra** e **Verso questo locale**, visto dalla stanza in cui è stata posata.
+
+Il canvas del renderer React disegna come si aprono le finestre solo con la proprietà `buildingPlanWindowSwing` di `FormRenderer` attiva; è disattivata per impostazione predefinita. Quando è attiva, ogni anta è disegnata aperta a squadra con il muro dalle sue cerniere, con un quarto d’arco dalla sua punta fino all’altro stipite, o fino al centro di una finestra a due ante, dove le sue due ante si incontrano. Una finestra selezionata mostra i pulsanti delle porte: ⇄ inverte il lato cerniere (Alt+Shift+H), tranne su una finestra a due ante, e ⇅ il lato verso cui si apre (Alt+Shift+F). **Front** segna una finestra a un’anta come una porta, e una finestra a due ante con un segno per anta, dal centro verso ciascuno stipite. Con la proprietà disattivata, una finestra a due ante mostra comunque una linea attraverso la finestra al suo centro, sul canvas e in **Front**, per distinguerla da una finestra a un’anta.
+
+L’anteprima della CLI ha lo stesso interruttore in **Form Settings** > **Visualizzazione della pianta** > **Apertura delle finestre (ante e archi)**, disattivato per impostazione predefinita e conservato nel browser. Quando è attivo, l’anteprima disegna le ante e gli archi sulla fascia delle sue finestre e inverte la finestra selezionata con **Flip hinge** e **Flip side**; la linea centrale di una finestra a due ante si vede in entrambi i casi. Il renderer React Native mostra i tre campi; il suo canvas disegna le finestre come prima.
+
+Un record salvato conserva i valori di una finestra una volta sola, visti dal lato 1 del suo muro, come quelli di una porta. `buildingPlanWindowSwing(window)`, di form0-core, legge una finestra dell’esportazione completa della pianta nei termini del muro: `type` è `single_casement` o `double_casement`; `hinge` è `start`, `end`, o `null` in una finestra a due ante; `side` è `1` o `-1`, il lato verso cui si aprono le sue ante. L’[esportatore IFC](/it/exporters/ifc#finestre) scrive il tipo e i pannelli della finestra a partire da questi valori.
+
 ### Cosa contiene un record salvato
 
 Un record inviato conserva il piano di costruzione come righe annidate: i piani, poi le loro pareti e i loro locali, poi le pareti, i pilastri, le travi e gli oggetti di ogni locale, e i lati, le porte, le finestre e le travi di ogni parete. Oltre alle risposte, il motore scrive i campi di sistema seguenti a ogni modifica del piano. Sono in sola lettura, in metri o metri quadrati, qualunque sia l’unità che `form.measurement_system` mostra a schermo.
