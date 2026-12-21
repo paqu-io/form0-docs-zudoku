@@ -198,6 +198,11 @@ barre d’outils, inversent la porte sélectionnée, ou la fenêtre sélectionn�
 coché ; **Flip hinge** est désactivé sur une fenêtre à deux vantaux. L’aperçu n’a pas de raccourcis pour eux ni de vue
 **Front** ; le rendu React a les deux.
 
+L’aperçu ne dessine aucune longueur sur le plan, on ne peut donc pas en saisir. Dans le rendu React,
+un clic sur une longueur permet de la saisir ; sur un mur, un mur libre ou une poutre en biais, on
+peut aussi saisir sa projection en x (selon le x du plan), sa projection en y et son angle (depuis
+x).
+
 ## Examiner les lignes recalculées
 
 Définissez `form.repeatable_recalculation` sur `"confirm"` dans le schéma pour examiner les calculs

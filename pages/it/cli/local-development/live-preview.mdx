@@ -180,6 +180,11 @@ bozza del piano prima di inviare il record principale. Comprimere o cambiare pia
 record e le sezioni BuildingPlan in sola lettura disattivano il disegno. Disegnare non cambia il
 formato dello schema o del record, e non permette a `SETVALUE()` di scrivere tra record diversi.
 
+L'anteprima non disegna lunghezze sulla pianta, quindi non se ne possono digitare. Nel renderer
+React un clic su una lunghezza permette di digitarla; su una parete, una parete libera o una trave
+inclinata si possono digitare anche la proiezione in x (lungo la x della pianta), la proiezione in
+y e l'angolo (da x).
+
 ## Rivedere le righe ricalcolate
 
 Imposta `form.repeatable_recalculation` su `"confirm"` nello schema per rivedere i calcoli
