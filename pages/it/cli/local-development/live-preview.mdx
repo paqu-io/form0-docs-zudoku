@@ -180,6 +180,21 @@ bozza del piano prima di inviare il record principale. Comprimere o cambiare pia
 record e le sezioni BuildingPlan in sola lettura disattivano il disegno. Disegnare non cambia il
 formato dello schema o del record, e non permette a `SETVALUE()` di scrivere tra record diversi.
 
+Una modifica rifiutata mostra il messaggio di form0-core nella lingua della CLI, con le lunghezze
+nelle unità del modulo. Il renderer React elenca anche i problemi della pianta da correggere, come
+un'apertura che entra in una fascia, e tiene aperto l'editor del piano finché non sono corretti.
+L'anteprima omette quell'elenco di proposito, quindi **Salva riga** accetta un piano così:
+controlla i problemi di una pianta nel renderer React.
+
+Le porte mostrano la loro anta e l'arco di apertura. Le finestre mostrano le ante e i loro archi
+quando **Apertura delle finestre (ante e archi)** è attivo in **Form Settings** >
+**Visualizzazione della pianta**. È disattivato per impostazione predefinita e resta salvato in
+questo browser, e una finestra a due ante mostra comunque una linea al centro. **Flip hinge** e
+**Flip side**, nella barra degli strumenti, invertono la porta selezionata, o la finestra
+selezionata mentre quell'impostazione è attiva; **Flip hinge** è disattivato su una finestra a due
+ante. L'anteprima non ha scorciatoie per questi comandi né la vista **Front**; il renderer React
+ha entrambe.
+
 L'anteprima non disegna lunghezze sulla pianta, quindi non se ne possono digitare. Nel renderer
 React un clic su una lunghezza permette di digitarla; su una parete, una parete libera o una trave
 inclinata si possono digitare anche la proiezione in x (lungo la x della pianta), la proiezione in
