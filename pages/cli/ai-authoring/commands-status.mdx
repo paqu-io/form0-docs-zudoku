@@ -20,7 +20,7 @@ the model; every deterministic command starts with `/`. For example, use `/previ
 | `/model [provider/model]`      | Open the model picker, or select an explicit provider and model.              |
 | `/privacy`                     | Explain the effective schema cloud and consent policy.                        |
 | `/load [file\|form]`           | Load another form and switch to its schema-specific conversation.             |
-| `/preview`                     | Print the friendly form tree for the working schema.                          |
+| `/preview`, `/p`               | Print the friendly form tree for the working schema.                          |
 | `/json`                        | Print the working schema as raw JSON.                                         |
 | `/validate`                    | Validate the working schema, including an unapplied proposal.                 |
 | `/serve [options]`             | Start the preview server; `--app` also starts the configured app.             |
@@ -33,14 +33,34 @@ the model; every deterministic command starts with `/`. For example, use `/previ
 | `/new`                         | Start a new conversation while retaining the selected model.                  |
 | `/clear`                       | Delete stored history for this form and start again with the selected model.  |
 | `/cancel`                      | Abort the active request and clear queued follow-ups.                         |
+| `/fill [record\|new]`          | Fill in a record of the form; `/schema` returns to the form.                  |
 | `/exit`                        | Return to the shell; confirm first when a proposal is unapplied.              |
+
+## Commands while filling in a form
+
+After `/fill`, unprefixed text asks the model to answer or draw. The commands for providers, models,
+status, privacy, and cancellation stay the same. These are different:
+
+| Command                  | Purpose                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `/schema`                | Work on the form itself; the record stays open.                                 |
+| `/fill [record\|new]`    | Open a saved record, or start another one.                                      |
+| `/save`, `/save --draft` | Check and save the record, or save unfinished work.                             |
+| `/undo`, `/redo`         | Take back everything the last request drew, or draw it again. Answers stay.     |
+| `/new`                   | Start the conversation again; the record stays as it is.                        |
+| `/cancel`                | Stop the request and clear queued follow-ups. `/cancel row` drops the open row. |
+| `/help [command]`        | List the commands, or explain one.                                              |
+| `/exit`                  | Return to the shell; confirm first when the record isn't saved.                 |
+
+The commands of [Fill in forms](/cli/fill-in-forms#commands) work with a slash, such as `/inspect`,
+`/set`, and `/draw`.
 
 ## Status
 
 Status is local and does not contact a provider or retrieve credit balances:
 
 ```ansi
-form0(ai)> /status
+form0(schema,ai)> /status
 
 AI authoring status
   Schema:             /project/form.schema.json
@@ -64,11 +84,12 @@ A request changes the prompt state and prints the active model:
 
 ```ansi
 [AI] Thinking with openai-codex/gpt-5.6-luna…
-form0(ai,busy)>
+form0(schema,ai,busy)>
 ```
 
-With the preview server running, the prompt is `form0(server,ai,busy)>`. When processing completes,
-it returns to `form0(ai)>` or `form0(server,ai)>`.
+With the preview server running, the prompt is `form0(server,schema,ai,busy)>`. When processing
+completes, it returns to `form0(schema,ai)>` or `form0(server,schema,ai)>`. While you fill in a form, the
+prompt has `fill` instead of `schema`, and the open row if there is one.
 
 Pressing Enter on an empty line is a no-op that redraws the current prompt. Natural-language input
 entered while busy is queued in FIFO order and acknowledged with its queue position.

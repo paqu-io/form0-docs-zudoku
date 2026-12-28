@@ -7,11 +7,12 @@ description: Understand preview boundaries and resolve authentication, model, co
 
 ## Current preview boundaries
 
-AI authoring is intentionally limited to interactive creation and editing of form0 schemas. This
-preview does not include:
+AI authoring is intentionally limited to interactive work on form0 schemas and on the record you fill
+in. This preview does not include:
 
 - unattended or headless generation and automatic application
-- record completion, extraction, inference, or submission analysis
+- extraction from files, or analysis of saved submissions
+- photos, videos, or signatures while filling in a form
 - arbitrary filesystem, shell, web, MCP, extension, or third-party skill access
 - image, PDF, or other multimodal form generation
 - general custom-helper generation outside calculations and form-event code
@@ -29,10 +30,10 @@ Authentication and model selection are separate. Inspect providers, authenticate
 select an exact model identifier:
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login <provider> <api_key|oauth>
-form0(ai)> /models <provider>
-form0(ai)> /model <provider>/<model>
+form0(schema,ai)> /providers
+form0(schema,ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /models <provider>
+form0(schema,ai)> /model <provider>/<model>
 ```
 
 Use `/status` or `/model` without arguments to verify the current selection.

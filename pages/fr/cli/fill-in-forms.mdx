@@ -1,0 +1,216 @@
+---
+title: Remplir des formulaires
+description: Remplissez un formulaire depuis le terminal avec des commandes saisies, dessinez le plan du bâtiment et enregistrez le résultat dans un fichier.
+---
+
+<PageBadges />
+
+:::warning
+
+Le remplissage de formulaires depuis le terminal est en préversion. Les commandes, les options et la
+sortie peuvent changer avant une version stable.
+
+:::
+
+`form0 form fill` ouvre un formulaire dans le terminal. Vous répondez à ses champs, ajoutez des lignes et
+dessinez le plan du bâtiment avec des commandes saisies, puis vous enregistrez le tout dans un fichier
+JSON. Utilisez-le pour essayer un formulaire sans navigateur, pour préparer l’enregistrement d’un test ou
+pour remplir des formulaires depuis un script.
+
+Le formulaire fonctionne comme dans votre application : les calculs, les conditions, les événements et la
+validation s’exécutent après chaque commande.
+
+## Ouvrir un formulaire
+
+Partez d’un schéma, ou reprenez un enregistrement sauvegardé auparavant :
+
+```bash
+form0 form fill form.schema.json
+form0 form fill form.schema.json --open inspection.json
+```
+
+Dans le [shell interactif](/fr/cli/interactive-shell), `fill` ouvre le schéma chargé et
+`fill inspection.json` reprend un enregistrement sauvegardé.
+
+## Essayez
+
+Ces étapes utilisent le formulaire d’un nouveau projet Standard. Voir
+[Initialiser un projet](/fr/cli/initialize-project) pour en créer un.
+
+1. Ouvrez le formulaire :
+
+   ```bash
+   form0 form fill form.schema.json
+   ```
+
+1. Lisez une section :
+
+   ```ansi
+   form> inspect visit_details
+   Building Inspection & Maintenance Plan
+     Visit and building visit_details
+       building_ref     none  (required)  Building reference
+       building_name    none  (required)  Building name
+       ...
+     4 things to fix before saving: inspect problems
+   ```
+
+1. Répondez à ses champs obligatoires. Une commande peut répondre à plusieurs :
+
+   ```ansi
+   form> set building_ref BLD-001
+   form> set building_name="North hall" assessor="Ada Rossi"
+   ```
+
+1. Répondez à l’état général. La réponse de la CLI indique tout ce qui a changé avec lui :
+
+   ```ansi
+   form> set overall_condition urgent
+   Done
+     overall_condition: none → urgent
+     follow_up_priority: none → Urgent follow-up
+     Now visible: urgent_details (required)
+     i Urgent follow-up. Describe the observation and record the next action and a follow-up contact.
+     2 things to fix before saving: inspect problems
+   ```
+
+1. Ajoutez une ligne et placez-la dans le formulaire :
+
+   ```ansi
+   form> add row maintenance_items work_item="Repair gutter" work_quantity=12 work_unit_cost=18.5
+   maintenance_items #1> save row
+   ```
+
+1. Répondez à ce qui reste et enregistrez :
+
+   ```ansi
+   form> set urgent_details "Loose gutter over the entrance"
+   form> set follow_up_contact "Ada Rossi"
+   form> save inspection.json
+   ```
+
+## Commandes
+
+`help` liste toutes les commandes, et `help <command>` en explique une. La touche Tab complète les
+commandes, les noms de champs et les choix.
+
+| Commande                                   | Rôle                                                                                                     |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `inspect [name]`                           | Lit le formulaire, ou un champ, une section, une liste ou une ligne.                                     |
+| `inspect problems`                         | Liste ce qu’il faut corriger pour pouvoir enregistrer.                                                   |
+| `set <field> <value>`                      | Répond à un champ. Utilisez `a=1 b="x y"` pour plusieurs.                                                |
+| `clear <field>`                            | Vide une réponse.                                                                                        |
+| `add row <list>`                           | Ajoute une [ligne](/fr/core/fields/containers#repeatablesection) et l’ouvre.                             |
+| `open row <row>`, `save row`, `cancel row` | Modifie une ligne, place la ligne ouverte dans le formulaire ou abandonne ce qui y a été fait.           |
+| `remove row <row>`                         | Supprime une ligne et les lignes qu’elle contient.                                                       |
+| `answer <choice>`                          | Répond à une question que le formulaire pose avec [`MESSAGEBOX()`](/fr/core/builtins/events/messagebox). |
+| `save [file]`, `save --draft [file]`       | Vérifie et sauvegarde l’enregistrement, ou sauvegarde un travail inachevé.                               |
+| `preview`                                  | Affiche tous les champs du formulaire avec leur type, y compris les champs masqués.                      |
+| `exit`                                     | Quitte. Avec des modifications non sauvegardées, le premier `exit` ne fait qu’avertir.                   |
+
+Une valeur que le champ n’accepte pas est refusée, et la réponse indique ce que le champ accepte. Un nombre
+hors du `min` et du `max` du champ est conservé, mais l’enregistrement ne peut pas être sauvegardé tant que
+vous ne l’avez pas corrigé.
+
+Les lignes et les parties du plan reçoivent des identifiants courts, comme `#3`, la première fois qu’elles
+sont affichées. Utilisez-les dans les commandes suivantes.
+
+## Dessiner le plan d’un bâtiment
+
+Si le formulaire a une [`BuildingPlanSection`](/fr/core/fields/containers#buildingplansection), d’autres
+commandes la dessinent. Dans le formulaire de départ, `set include_plan yes` affiche le plan.
+
+```ansi
+form> add floor floor_name=ground_floor floor_elevation=0 floor_structural_clear_height=2.7 floor_interior_wall_thickness=100 floor_exterior_wall_thickness=300
+form> add room --rectangle 0 0 5 2
+form> add room --rectangle 5 0 3 2 --attach
+form> add door #3 --offset 0.5
+form> draw
+```
+
+`draw` affiche l’étage en caractères, avec l’identifiant de chaque élément :
+
+```text
+floor #1 Ground floor
++----DDDDDDDDDD---------#3------------------------++-------------#8--------------+
+|       #12                                       ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|#6                  Room 1 #2                  #4||#11       Room 2 #7        #9|
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
++-----------------------#5------------------------++-------------#10-------------+
+D doors, one character is 0.1 m wide, one line 0.2 m high
+```
+
+- Un rectangle est `x y width height`, mesuré à l’intérieur des murs. `x` va vers la droite et `y` vers le
+  bas.
+- `--attach` place une pièce contre sa voisine, et les deux partagent le mur qui les sépare.
+- Sans unité, une longueur est en mètres et une épaisseur en millimètres. Vous pouvez aussi écrire
+  l’unité : `50cm`, ou `"12 ft 6 in"`. Si le plan du formulaire utilise les unités impériales, les valeurs
+  sont lues dans ces unités.
+- `add window`, `add column`, `add beam`, `move`, `resize room`, `set length` et `split wall` font partie
+  des autres commandes. `help` les liste toutes.
+
+`undo` et `redo` agissent sur ce qui est dessiné. Elles ne changent jamais une réponse : utilisez `set` ou
+`clear` pour cela.
+
+## Sauvegarder l’enregistrement
+
+`save` vérifie d’abord le formulaire. S’il manque quelque chose ou si une réponse est incorrecte, la
+commande liste ce qu’il faut corriger et n’écrit rien. Donnez un nom de fichier la première fois ; ensuite,
+`save` seul écrit dans le même fichier. Il ne remplace jamais un autre fichier.
+
+`save --draft` conserve un travail inachevé, quoi qu’il reste à corriger. Ouvrez le brouillon avec
+`--open`, complétez-le, et `save` en fait un enregistrement terminé. Un brouillon ne remplace jamais un
+enregistrement terminé.
+
+Le fichier contient un [enregistrement structuré](/fr/core/output-records). Les commandes ne l’envoient à
+aucun connecteur.
+
+## Remplir des formulaires depuis un script
+
+Avec `--jsonl`, la CLI lit une commande JSON par ligne et écrit une réponse JSON par ligne, dans le même
+ordre :
+
+```bash
+form0 form fill form.schema.json --jsonl < commands.jsonl
+```
+
+Par exemple, avec ces commandes :
+
+```json
+{"command":"set","values":{"building_ref":"BLD-002"}}
+{"command":"set","values":{"storeys":"two"}}
+{"command":"save","draft":true,"to":"second.json"}
+```
+
+La première réponse décrit le formulaire tel qu’il s’ouvre. Les réponses aux deux premières commandes
+sont :
+
+```json
+{"command":"set","status":"applied","problems":3,"changed":[{"kind":"form","what":[{"field":"building_ref","from":null,"to":"BLD-002"}]}]}
+{"command":"set","status":"refused","problems":3,"issues":[{"code":"not_number","message":"storeys takes a number, not two.","field":"storeys","expected":{"type":"NumericField","min":1,"max":100,"integer":true}}]}
+```
+
+- `status` vaut `applied`, `unchanged`, `refused` ou `needs_answer`. `problems` compte ce qui empêche de
+  sauvegarder l’enregistrement ou la ligne ouverte.
+- Les parties vides sont omises : une réponse sans `issues` n’en a aucun.
+- Les identifiants sont ceux de l’enregistrement, pas les identifiants courts. Prenez-les dans les
+  réponses.
+- `{"command":"help"}` liste les commandes avec leurs arguments.
+- La dernière réponse contient `unsavedChanges`. Le code de sortie est `1` si le formulaire ne peut pas
+  s’ouvrir ou si des modifications sont perdues, et `0` sinon. Une commande refusée ne le change pas.
+
+Pour exécuter les mêmes commandes dans votre application, voir
+[Commandes pour les applications](/fr/core/form-commands).
+
+## Limites
+
+- Les photos, les vidéos et les signatures ne peuvent pas être ajoutées depuis le terminal.
+- Seul le premier plan placé à la racine du formulaire peut être dessiné.
+- Un événement attaché à l’un des champs propres au plan ne s’exécute pas pour les modifications faites par
+  des commandes.

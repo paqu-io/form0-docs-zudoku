@@ -1,6 +1,6 @@
 ---
 title: AI authoring
-description: Generate and edit form0 schemas through reviewed, validated AI mutation batches.
+description: Generate and edit form0 schemas through reviewed, validated AI mutation batches, or fill in forms with AI.
 ---
 
 <PageBadges />
@@ -14,6 +14,8 @@ change before a stable release. Review generated calculations and event JavaScri
 
 AI authoring adds a conversational schema-authoring mode to form0-cli. It works with ordinary form0
 schemas: the final file contains no conversation history, provider configuration, or mutation data.
+In the same mode, `/fill` works on a record of the form instead: see
+[Fill in forms with AI](/cli/ai-authoring/fill-in-forms).
 
 Start directly with a schema, or enter AI mode from the interactive shell:
 
@@ -24,7 +26,7 @@ form0 ai [schema]
 ```ansi
 form0> serve
 form0(server)> ai
-form0(server,ai)> Add a calculated total from quantity and unit price
+form0(server,schema,ai)> Add a calculated total from quantity and unit price
 ```
 
 AI mode does not start the preview server. When a server is already running, validated drafts are
@@ -46,6 +48,7 @@ browser. The output remains an ordinary form0 schema with no automatic AI metada
 - [Getting started](/cli/ai-authoring/getting-started) covers setup and a first authoring session.
 - [Providers and models](/cli/ai-authoring/providers-models) explains Pi authentication and model persistence.
 - [Authoring workflow](/cli/ai-authoring/authoring-workflow) covers drafts, validation, approval, and conflicts.
+- [Fill in forms with AI](/cli/ai-authoring/fill-in-forms) covers answering a form and drawing its building plan.
 - [Commands and status](/cli/ai-authoring/commands-status) documents every AI-mode command and busy behavior.
 - [Privacy and security](/cli/ai-authoring/privacy-security) defines data boundaries and cloud policy.
 - [Limitations and troubleshooting](/cli/ai-authoring/limitations-troubleshooting) describes preview constraints and common failures.

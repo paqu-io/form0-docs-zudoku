@@ -11,7 +11,10 @@ Run `form0 --help` for the installed version’s authoritative command list, and
 - `init` creates a project.
 - `validate`, `preview`, `run`, `watch`, `serve`, and `test` operate on schemas and projects.
 - `schema` creates, imports, exports, and converts schemas.
-- `ai [schema]` opens [AI authoring](/cli/ai-authoring/overview) for reviewed, validated schema changes.
+- `form fill <schema>` [fills in a form](/cli/fill-in-forms) with typed commands, or from a script with
+  `--jsonl`.
+- `ai [schema]` opens [AI authoring](/cli/ai-authoring/overview) for reviewed, validated schema changes,
+  or to fill in a form.
 - `connector` installs and manages data connectors. Run `form0 connector --help` to discover its
   subcommands, including `form0 connector install <name-or-path>`.
 - `export ifc <plan.json>` turns an exported BuildingPlan into an [IFC file](/exporters/ifc).

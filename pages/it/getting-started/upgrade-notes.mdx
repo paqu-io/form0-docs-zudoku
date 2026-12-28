@@ -23,6 +23,8 @@ non elencato non è interessato.
 
 | Data         | Modifica                                                                                                                                                                    | Versioni                                                   |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [Un campo numerico inizia con il suo valore predefinito 0](#un-campo-numerico-inizia-con-il-suo-valore-predefinito-0)                                                       | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
+| `YYYY-MM-DD` | [Un campo rinominato mantiene la sua chiave](#un-campo-rinominato-mantiene-la-sua-chiave)                                                                                   | core X.Y.Z, cli X.Y.Z                                      |
 | `2026-10-31` | [Le righe vuote salvate rimangono nel record](#le-righe-vuote-salvate-rimangono-nel-record)                                                                                 | core 0.11.0, react 0.10.0, react-native 0.11.0, cli 0.10.0 |
 | `2026-10-30` | [I valori dei campi vengono controllati per tipo](#i-valori-dei-campi-vengono-controllati-per-tipo)                                                                         | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
 | `2026-10-30` | [Gli schemi che cancellano i valori nascosti richiedono tutti i pacchetti aggiornati](#gli-schemi-che-cancellano-i-valori-nascosti-richiedono-tutti-i-pacchetti-aggiornati) | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
@@ -39,6 +41,35 @@ Ogni binding dipende da una versione corrispondente di `form0-core`, quindi inst
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## Un campo numerico inizia con il suo valore predefinito 0
+
+**Pubblicato:** YYYY-MM-DD
+
+**Si applica da:** `form0-core` X.Y.Z, `form0-react` X.Y.Z, `form0-react-native` X.Y.Z, `form0-cli` X.Y.Z
+
+**Intervieni se** uno schema ha un `NumericField` con `default_value` uguale a `0`. Prima il campo iniziava vuoto. Ora inizia con 0: un campo obbligatorio ha già la sua risposta, una condizione che lo confronta con 0 è soddisfatta e i calcoli leggono 0. Vale anche per un record salvato prima che il campo fosse nel modulo. Un record salvato con il campo vuoto lo mantiene vuoto.
+
+**Cosa fare:** Per far iniziare il campo vuoto, imposta il suo `default_value` su `null`. Gli schemi che form0-cli ha importato da Form.io possono avere valori predefiniti di questo tipo.
+
+**Verifica:** Apri un modulo vuoto e conferma che ogni campo numerico inizi come vuoi.
+
+## Un campo rinominato mantiene la sua chiave
+
+**Pubblicato:** YYYY-MM-DD
+
+**Si applica da:** `form0-core` X.Y.Z, `form0-cli` X.Y.Z
+
+**Intervieni se** è vera una di queste condizioni:
+
+- La tua applicazione cambia un `data_name` con `applyFormMutationBatch()` e poi usa la nuova chiave del campo.
+- Hai rinominato un campo con `schema edit` o `form0 ai` e hai record precedenti alla modifica.
+
+Prima, rinominare un campo gli dava un'altra `key`. I record salvano le risposte per chiave, quindi il campo non mostrava più le risposte salvate prima. Ora mantiene la sua chiave.
+
+**Cosa fare:** Togli il codice che sposta le risposte dalla vecchia chiave alla nuova. Se un campo ha già un'altra chiave, i record precedenti alla modifica hanno la sua risposta sotto la chiave precedente. Copia quelle risposte nella chiave attuale nei tuoi record salvati, oppure rimetti la `key` precedente nello schema, insieme alle condizioni che la usano. I record salvati da allora hanno la risposta sotto la chiave attuale.
+
+**Verifica:** Rinomina un campo e conferma che la sua `key` nello schema sia la stessa. Poi apri un record salvato prima e conferma che la risposta ci sia.
 
 ## Le righe vuote salvate rimangono nel record
 

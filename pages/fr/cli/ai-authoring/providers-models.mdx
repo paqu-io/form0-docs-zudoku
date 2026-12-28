@@ -12,8 +12,8 @@ modifier leurs capacités d’authentification. Le catalogue peut évoluer avec 
 dépendance Pi ; consultez la version installée plutôt qu’une liste statique.
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /models <provider>
+form0(schema,ai)> /providers
+form0(schema,ai)> /models <provider>
 ```
 
 La base de la préversion, testée manuellement, couvre :
@@ -33,7 +33,7 @@ vérifiée manuellement.
 Utilisez le type d’authentification indiqué par le catalogue des fournisseurs :
 
 ```ansi
-form0(ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /login <provider> <api_key|oauth>
 ```
 
 Selon le fournisseur, OAuth peut proposer un flux dans le navigateur ou par code d’appareil. Les
@@ -48,8 +48,8 @@ L’authentification ne choisit pas de modèle automatiquement. Après la connex
 et sélectionnez-en un explicitement :
 
 ```ansi
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
 ```
 
 ## Sélection et persistance du modèle

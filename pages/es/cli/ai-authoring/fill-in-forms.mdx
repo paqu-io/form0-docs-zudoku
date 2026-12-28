@@ -1,0 +1,84 @@
+---
+title: Rellenar formularios con IA
+description: Pide a un modelo que responda a un formulario y dibuje el plano del edificio, revisa cada comando y guarda tú el registro.
+---
+
+<PageBadges />
+
+En el modo IA también puedes rellenar un registro del formulario. Di con tus palabras qué responder o
+dibujar, y el modelo da los comandos de [Rellenar formularios](/es/cli/fill-in-forms). Úsalo para
+introducir notas tomadas en una visita, o para dibujar una planta a partir de la descripción de sus
+habitaciones.
+
+## Empieza a rellenar
+
+Abre el formulario en el modo IA y escribe `/fill`:
+
+```ansi
+form0(schema,ai)> /fill
+[PREVIEW] Filling in the form with AI
+The model gets the form's questions, and the answers it reads or a command gives back; never photos or signatures.
+Unprefixed input is sent to AI. Commands start with /: /set, /draw…
+Only you can save, with /save. /schema goes to the form itself.
+form0(fill,ai)>
+```
+
+- `/fill inspection.json` continúa con un registro guardado.
+- `/fill new` empieza otro registro.
+
+Si el modelo seleccionado está en la nube, la CLI pregunta antes de enviarle nada. Consulta
+[Privacidad y seguridad](/es/cli/ai-authoring/privacy-security#cuando-rellenas-un-formulario).
+
+## Pide respuestas o un dibujo
+
+Escribe lo que sabes. No necesitas los nombres de los campos:
+
+```ansi
+form0(fill,ai)> The building is the North hall, reference BLD-001, assessed by Ada Rossi. Its overall condition is urgent.
+```
+
+La CLI muestra cada comando que da el modelo, con lo que ha cambiado. El modelo tiene la instrucción de
+usar solo lo que dijiste o lo que se deduce de ello, y de preguntar por lo que falta. Comprueba las
+respuestas antes de guardar.
+
+Los comandos rechazados no cambian nada. El modelo recibe el motivo y puede corregirlos.
+
+## Lo que solo puedes hacer tú
+
+- **Guardar.** `/save` comprueba el registro y lo escribe, y `/save --draft` conserva un trabajo sin
+  terminar. El modelo no puede guardar.
+- **Responder a las preguntas del formulario.** Cuando el formulario pregunta algo con
+  [`MESSAGEBOX()`](/es/core/builtins/events/messagebox), la pregunta te llega a ti.
+- **Eliminar una fila.** La CLI te pregunta antes de quitar una fila de una lista.
+- **Deshacer un dibujo.** `/undo` deshace todo lo que la última petición dibujó en el plano, y `/redo` lo
+  vuelve a dibujar. Las respuestas se quedan como están: cámbialas con una petición o con `/set`.
+
+Los comandos escritos también funcionan aquí, con una barra: `/inspect`, `/set`, `/add row`, `/draw`.
+Después de usarlos, se le dice al modelo que vuelva a leer aquello en lo que se basa.
+
+## Cambia el formulario mientras lo rellenas
+
+`/schema` va al propio formulario, y el registro sigue abierto. Pide el cambio, revísalo y aplícalo como
+en el [flujo de creación](/es/cli/ai-authoring/authoring-workflow). Después, `/fill` continúa con el
+registro en el formulario cambiado. La CLI indica qué respuestas ya no tienen pregunta.
+
+```ansi
+form0(fill,ai)> /schema
+form0(schema,ai)> Add an optional field for the year of construction
+form0(schema,ai)> /apply
+form0(schema,ai)> /fill
+```
+
+## Orienta al modelo desde el esquema
+
+Los [metadatos de IA](/es/core/ai-metadata) de un campo indican al modelo cómo responderlo. Con
+`fillStrategy`:
+
+| Valor                 | Qué se le dice al modelo                                             |
+| --------------------- | -------------------------------------------------------------------- |
+| `require_explicit`    | Responder solo con lo que la persona dijo expresamente.              |
+| `infer_from_previous` | La respuesta se puede deducir de otras respuestas.                   |
+| `suggest_options`     | Proponer las opciones en el texto y dejar la respuesta a la persona. |
+
+`inferrable: false` le dice que no deduzca la respuesta. Son instrucciones para el modelo, no
+comprobaciones: revisa lo que ha respondido.

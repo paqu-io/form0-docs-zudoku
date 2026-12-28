@@ -19,9 +19,15 @@ opérations sémantiques suivantes :
 - `setTitleField` et `setStatusField`
 - `setCalculation`
 - `setFormEventCode`
+- `updatePlanNode`, pour les réglages d’un élément du plan d’un bâtiment
 
-Les champs sont ciblés par des clés stables. Les renommages sûrs mettent à jour les références
-reconnues ; les suppressions dangereuses et les cibles non résolues sont refusées.
+Les champs sont ciblés par des clés stables, y compris les questions que vous avez ajoutées dans le plan
+d’un bâtiment. Un champ qui est encore lu n’est pas supprimé, et les cibles non résolues sont refusées.
+
+Un champ renommé garde sa clé : les enregistrements sauvegardés gardent donc leurs réponses. Les calculs, les
+conditions et les événements qui le lisent par son nom sont mis à jour, et la CLI les liste avec la
+proposition. Si les événements contiennent encore l’ancien nom comme texte, par exemple dans une variable, la
+CLI le signale : vérifiez ce code avant d’appliquer.
 
 ## Validation avant l’aperçu
 
@@ -45,9 +51,12 @@ sous-jacentes.
 Après une proposition valide, inspectez le formulaire de travail et le diff cumulé :
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
 ```
+
+`/preview`, ou `/p`, affiche les champs du formulaire. Le plan d’un bâtiment montre les questions que vous y
+avez ajoutées, et non les champs propres au plan.
 
 `/diff` compare le schéma au moment de l’entrée dans le mode IA avec le schéma de travail courant, y
 compris les modifications appliquées et en attente. `/diff --pending` compare le dernier schéma
@@ -68,7 +77,7 @@ l’étiquette **AI draft**. Il s’agit toujours d’un aperçu en mémoire.
 L’application est la seule opération qui écrit la proposition :
 
 ```ansi
-form0(ai)> /apply [schema-path]
+form0(schema,ai)> /apply [schema-path]
 ```
 
 Avant d’écrire, la CLI recalcule la révision sur disque. Si elle correspond, le schéma est écrit de
@@ -80,7 +89,7 @@ L’abandon supprime la proposition en attente et rétablit l’aperçu du sché
 navigateur :
 
 ```ansi
-form0(ai)> /discard
+form0(schema,ai)> /discard
 ```
 
 Quitter le mode IA rétablit l’aperçu de la même façon. Si une proposition n’est pas encore
@@ -100,9 +109,9 @@ L’annulation ne réécrit pas le fichier en silence. Elle prépare, sous forme
 le dernier schéma enregistré pendant la session d’IA courante :
 
 ```ansi
-form0(ai)> /undo
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /undo
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 Inspectez puis appliquez explicitement cette proposition. L’annulation est limitée à la session ; ce

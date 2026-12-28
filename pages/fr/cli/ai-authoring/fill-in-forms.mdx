@@ -1,0 +1,86 @@
+---
+title: Remplir des formulaires avec IA
+description: Demandez à un modèle de répondre à un formulaire et de dessiner le plan du bâtiment, relisez chaque commande et sauvegardez vous-même l’enregistrement.
+---
+
+<PageBadges />
+
+Dans le mode IA, vous pouvez aussi remplir un enregistrement du formulaire. Dites avec vos propres mots ce
+qu’il faut répondre ou dessiner, et le modèle donne les commandes de
+[Remplir des formulaires](/fr/cli/fill-in-forms). Utilisez-le pour saisir des notes prises sur place, ou
+pour dessiner un étage à partir de la description de ses pièces.
+
+## Commencer à remplir
+
+Ouvrez le formulaire dans le mode IA, puis saisissez `/fill` :
+
+```ansi
+form0(schema,ai)> /fill
+[PREVIEW] Filling in the form with AI
+The model gets the form's questions, and the answers it reads or a command gives back; never photos or signatures.
+Unprefixed input is sent to AI. Commands start with /: /set, /draw…
+Only you can save, with /save. /schema goes to the form itself.
+form0(fill,ai)>
+```
+
+- `/fill inspection.json` reprend un enregistrement sauvegardé.
+- `/fill new` commence un autre enregistrement.
+
+Si le modèle sélectionné est dans le cloud, la CLI demande votre accord avant de lui envoyer quoi que ce
+soit. Voir
+[Confidentialité et sécurité](/fr/cli/ai-authoring/privacy-security#quand-vous-remplissez-un-formulaire).
+
+## Demander des réponses ou un dessin
+
+Écrivez ce que vous savez. Vous n’avez pas besoin des noms des champs :
+
+```ansi
+form0(fill,ai)> The building is the North hall, reference BLD-001, assessed by Ada Rossi. Its overall condition is urgent.
+```
+
+La CLI affiche chaque commande donnée par le modèle, avec ce qu’elle a changé. Le modèle a pour consigne de
+n’utiliser que ce que vous avez dit ou ce qui en découle, et de demander ce qui manque. Vérifiez les
+réponses avant de sauvegarder.
+
+Les commandes refusées ne changent rien. Le modèle reçoit la raison et peut les corriger.
+
+## Ce que vous seul pouvez faire
+
+- **Sauvegarder.** `/save` vérifie l’enregistrement et l’écrit, et `/save --draft` conserve un travail
+  inachevé. Le modèle ne peut pas sauvegarder.
+- **Répondre aux questions du formulaire.** Quand le formulaire demande quelque chose avec
+  [`MESSAGEBOX()`](/fr/core/builtins/events/messagebox), la question vous est posée.
+- **Supprimer une ligne.** La CLI vous demande votre accord avant de retirer une ligne d’une liste.
+- **Annuler un dessin.** `/undo` annule tout ce que la dernière requête a dessiné dans le plan, et `/redo`
+  le redessine. Les réponses restent telles quelles : changez-les par une requête ou avec `/set`.
+
+Les commandes saisies fonctionnent aussi ici, avec une barre oblique : `/inspect`, `/set`, `/add row`,
+`/draw`. Après leur utilisation, le modèle est averti qu’il doit relire ce sur quoi il s’appuie.
+
+## Modifier le formulaire pendant que vous le remplissez
+
+`/schema` passe au formulaire lui-même, et l’enregistrement reste ouvert. Demandez la modification,
+relisez-la et appliquez-la comme dans le [flux de création](/fr/cli/ai-authoring/authoring-workflow).
+Ensuite, `/fill` reprend l’enregistrement sur le formulaire modifié. La CLI indique quelles réponses n’ont
+plus de question.
+
+```ansi
+form0(fill,ai)> /schema
+form0(schema,ai)> Add an optional field for the year of construction
+form0(schema,ai)> /apply
+form0(schema,ai)> /fill
+```
+
+## Guider le modèle depuis le schéma
+
+Les [métadonnées d’IA](/fr/core/ai-metadata) d’un champ indiquent au modèle comment y répondre. Avec
+`fillStrategy` :
+
+| Valeur                | Ce qui est dit au modèle                                              |
+| --------------------- | --------------------------------------------------------------------- |
+| `require_explicit`    | Répondre uniquement avec ce que la personne a dit expressément.       |
+| `infer_from_previous` | La réponse peut être déduite d’autres réponses.                       |
+| `suggest_options`     | Proposer les choix dans le texte et laisser la réponse à la personne. |
+
+`inferrable: false` lui dit de ne pas déduire la réponse. Ce sont des consignes pour le modèle, pas des
+contrôles : relisez ce qu’il a répondu.

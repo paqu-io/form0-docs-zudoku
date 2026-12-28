@@ -11,7 +11,7 @@ campi tramite il proprio array `elements`.
 ## Chiavi e nomi di dati
 
 - `data_name`: identificatore leggibile usato come chiave del valore nello stato del motore (univoco; solo minuscole a-z, 0-9 e underscore; massimo 42 caratteri)
-- `key`: identificatore interno, di solito derivato da `data_name` (univoco, esadecimale, 8 caratteri)
+- `key`: identificatore interno, di solito derivato da `data_name` quando il campo viene creato (univoco, esadecimale, 8 caratteri). Mantienilo quando rinomini il campo: i record salvano le risposte per chiave.
 
 Per fare riferimento ai campi nelle condizioni o in `title_field.elements`, puoi usare `key` oppure `data_name`. Quando scrivi uno schema a mano, `data_name` è spesso più pratico perché è più facile da ricordare.
 

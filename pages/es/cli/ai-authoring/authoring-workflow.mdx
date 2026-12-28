@@ -19,9 +19,15 @@ operaciones semánticas:
 - `setTitleField` y `setStatusField`
 - `setCalculation`
 - `setFormEventCode`
+- `updatePlanNode`, para los ajustes de un elemento del plano de un edificio
 
-Los campos se identifican por claves estables. Los renombrados seguros actualizan las referencias
-reconocidas; las eliminaciones inseguras y los destinos sin resolver se rechazan.
+Los campos se identifican por claves estables, también las preguntas que añadiste dentro del plano de un
+edificio. Un campo que algo todavía lee no se elimina, y los destinos sin resolver se rechazan.
+
+Un campo renombrado conserva su clave, así que los registros guardados conservan sus respuestas. Los
+cálculos, las condiciones y los eventos que lo leen por su nombre se actualizan, y la CLI los lista con la
+propuesta. Si los eventos todavía tienen el nombre anterior como texto, por ejemplo en una variable, la CLI
+lo indica: revisa ese código antes de aplicar.
 
 ## Validación antes de la vista previa
 
@@ -45,9 +51,12 @@ en las que se basa.
 Tras una propuesta válida, inspecciona el formulario de trabajo y el diff acumulado:
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
 ```
+
+`/preview`, o `/p`, muestra los campos del formulario. El plano de un edificio muestra las preguntas que le
+añadiste, y no los campos propios del plano.
 
 `/diff` compara el esquema del momento en que entraste en el modo IA con el esquema de trabajo
 actual, incluidos los cambios aplicados y los pendientes. `/diff --pending` compara el último
@@ -68,7 +77,7 @@ etiqueta **AI draft**. Sigue siendo una vista previa en memoria.
 Aplicar es la única operación que escribe la propuesta:
 
 ```ansi
-form0(ai)> /apply [schema-path]
+form0(schema,ai)> /apply [schema-path]
 ```
 
 Antes de escribir, la CLI vuelve a calcular la revisión en disco. Si coincide, el esquema se escribe
@@ -80,7 +89,7 @@ Descartar abandona la propuesta pendiente y restaura la vista previa del esquema
 navegador:
 
 ```ansi
-form0(ai)> /discard
+form0(schema,ai)> /discard
 ```
 
 Salir del modo IA restaura la vista previa de la misma forma. Si queda una propuesta sin aplicar,
@@ -100,9 +109,9 @@ Deshacer no reescribe el archivo en silencio. Prepara como nueva propuesta el ú
 guardado durante la sesión de IA actual:
 
 ```ansi
-form0(ai)> /undo
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /undo
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 Inspecciona y aplica esa propuesta de forma explícita. Deshacer se limita a la sesión; no es un

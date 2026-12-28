@@ -12,8 +12,8 @@ authentication capabilities. The catalog can evolve with the pinned Pi dependenc
 installed version rather than relying on a static list.
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /models <provider>
+form0(schema,ai)> /providers
+form0(schema,ai)> /models <provider>
 ```
 
 The manually exercised preview baseline covers:
@@ -32,7 +32,7 @@ Other providers exposed by Pi may work, but they are not part of the manually ve
 Use the authentication type shown by the provider catalog:
 
 ```ansi
-form0(ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /login <provider> <api_key|oauth>
 ```
 
 OAuth may offer browser or device-code flows depending on the provider. API keys are entered through
@@ -44,8 +44,8 @@ OpenAI provider for an API key and the OpenAI Codex provider for subscription OA
 Authentication does not automatically choose a model. After login, list and select one explicitly:
 
 ```ansi
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
 ```
 
 ## Model selection and persistence

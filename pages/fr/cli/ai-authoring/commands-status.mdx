@@ -21,7 +21,7 @@ exemple, utilisez `/preview`, et non `preview`.
 | `/model [provider/model]`      | Ouvre le sélecteur de modèle, ou sélectionne un fournisseur et un modèle explicites.                           |
 | `/privacy`                     | Explique la politique effective du schéma en matière de cloud et de consentement.                              |
 | `/load [file\|form]`           | Charge un autre formulaire et bascule vers la conversation propre à son schéma.                                |
-| `/preview`                     | Affiche l’arborescence lisible du formulaire pour le schéma de travail.                                        |
+| `/preview`, `/p`               | Affiche l’arborescence lisible du formulaire pour le schéma de travail.                                        |
 | `/json`                        | Affiche le schéma de travail en JSON brut.                                                                     |
 | `/validate`                    | Valide le schéma de travail, y compris une proposition non appliquée.                                          |
 | `/serve [options]`             | Lance le serveur d’aperçu ; `--app` lance aussi l’application configurée.                                      |
@@ -34,7 +34,28 @@ exemple, utilisez `/preview`, et non `preview`.
 | `/new`                         | Démarre une nouvelle conversation en conservant le modèle sélectionné.                                         |
 | `/clear`                       | Supprime l’historique enregistré de ce formulaire et recommence avec le modèle sélectionné.                    |
 | `/cancel`                      | Interrompt la requête active et vide la file des requêtes en attente.                                          |
+| `/fill [record\|new]`          | Remplit un enregistrement du formulaire ; `/schema` revient au formulaire.                                     |
 | `/exit`                        | Revient au shell ; demande d’abord une confirmation si une proposition n’est pas appliquée.                    |
+
+## Commandes pendant le remplissage d’un formulaire
+
+Après `/fill`, une saisie sans préfixe demande au modèle de répondre ou de dessiner. Les commandes pour les
+fournisseurs, les modèles, l’état, la confidentialité et l’annulation restent les mêmes. Celles-ci sont
+différentes :
+
+| Commande                 | Rôle                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `/schema`                | Travaille sur le formulaire lui-même ; l’enregistrement reste ouvert.                                |
+| `/fill [record\|new]`    | Ouvre un enregistrement sauvegardé, ou en commence un autre.                                         |
+| `/save`, `/save --draft` | Vérifie et sauvegarde l’enregistrement, ou sauvegarde un travail inachevé.                           |
+| `/undo`, `/redo`         | Annule tout ce que la dernière requête a dessiné, ou le redessine. Les réponses restent.             |
+| `/new`                   | Recommence la conversation ; l’enregistrement reste tel quel.                                        |
+| `/cancel`                | Arrête la requête et vide la file des requêtes en attente. `/cancel row` abandonne la ligne ouverte. |
+| `/help [command]`        | Liste les commandes, ou en explique une.                                                             |
+| `/exit`                  | Revient au shell ; demande d’abord une confirmation si l’enregistrement n’est pas sauvegardé.        |
+
+Les commandes de [Remplir des formulaires](/fr/cli/fill-in-forms#commandes) fonctionnent avec une barre
+oblique, comme `/inspect`, `/set` et `/draw`.
 
 ## État
 
@@ -42,7 +63,7 @@ L’état est calculé localement : il ne contacte aucun fournisseur et ne récu
 crédits :
 
 ```ansi
-form0(ai)> /status
+form0(schema,ai)> /status
 
 AI authoring status
   Schema:             /project/form.schema.json
@@ -67,11 +88,12 @@ Une requête change l’état de l’invite et affiche le modèle actif :
 
 ```ansi
 [AI] Thinking with openai-codex/gpt-5.6-luna…
-form0(ai,busy)>
+form0(schema,ai,busy)>
 ```
 
-Lorsque le serveur d’aperçu est en cours d’exécution, l’invite est `form0(server,ai,busy)>`. À la
-fin du traitement, elle revient à `form0(ai)>` ou `form0(server,ai)>`.
+Lorsque le serveur d’aperçu est en cours d’exécution, l’invite est `form0(server,schema,ai,busy)>`. À la
+fin du traitement, elle revient à `form0(schema,ai)>` ou `form0(server,schema,ai)>`. Pendant que vous
+remplissez un formulaire, l’invite contient `fill` au lieu de `schema`, et la ligne ouverte s’il y en a une.
 
 Appuyer sur Entrée sur une ligne vide ne fait rien d’autre que réafficher l’invite courante. Une
 saisie en langage naturel pendant un traitement est mise en file d’attente dans l’ordre FIFO, et la

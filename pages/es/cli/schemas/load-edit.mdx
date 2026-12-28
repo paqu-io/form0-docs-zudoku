@@ -6,8 +6,31 @@ description: Carga un esquema en la shell interactiva y edítalo con el editor q
 <PageBadges />
 
 Usa `load` para elegir un esquema de forma interactiva, o `load <file>` para indicarlo directamente.
-Con un esquema cargado, `schema edit` lo abre en el editor configurado mediante `EDITOR` o `VISUAL`.
+Con un esquema cargado, `schema edit` te permite cambiarlo campo a campo, en el editor configurado mediante
+`EDITOR` o `VISUAL`. [Edita tu primer esquema](/es/getting-started/schema-edit) lo muestra paso a paso.
 
-La CLI valida los cambios guardados antes de aplicarlos. Consulta la
+| Comando                                 | Finalidad                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| `preview`                               | Lista los campos del formulario, cada uno con el id que usan los comandos. |
+| `add <type> before\|after\|inside <id>` | Añade un campo junto a otro, o al final de una sección.                    |
+| `edit <id>`                             | Cambia un campo.                                                           |
+| `move <id> before\|after\|inside <id>`  | Mueve un campo con todo lo que contiene.                                   |
+| `remove <id>`                           | Elimina un campo.                                                          |
+
+Los ids siguen el orden de los campos, así que ejecuta `preview` de nuevo después de añadir, mover o eliminar
+uno.
+
+## Qué comprueba la CLI
+
+- **Una edición que introduce un error no se guarda.** La CLI indica qué está mal y ofrece volver a abrir tu
+  texto.
+- **Un campo que algo todavía lee no se elimina.** La CLI lista los cálculos, las condiciones y los eventos que
+  lo leen.
+- **Un campo que renombras conserva su `key`**, así que los registros guardados conservan sus respuestas. La
+  CLI lista los cálculos, los eventos y las condiciones que cambian con el nombre, y pregunta antes de guardar.
+  Si tus eventos todavía tienen el nombre anterior como texto, por ejemplo en una variable, lo indica: cámbialo
+  también allí.
+
+Consulta la
 [documentación de esquemas del núcleo](/es/core/schema/form) para la sintaxis de campos y
 formularios.

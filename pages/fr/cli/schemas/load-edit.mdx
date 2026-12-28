@@ -6,9 +6,32 @@ description: Chargez un schéma dans le shell interactif et modifiez-le avec l�
 <PageBadges />
 
 Utilisez `load` pour choisir un schéma de façon interactive, ou `load <file>` pour l’indiquer
-directement. Une fois un schéma chargé, `schema edit` l’ouvre dans l’éditeur configuré via `EDITOR`
-ou `VISUAL`.
+directement. Une fois un schéma chargé, `schema edit` vous permet de le modifier champ par champ, dans l’éditeur
+configuré via `EDITOR` ou `VISUAL`. [Modifiez votre premier schéma](/fr/getting-started/schema-edit) le montre
+étape par étape.
 
-La CLI valide les modifications enregistrées avant de les adopter. Consultez la
+| Commande                                | Rôle                                                                         |
+| --------------------------------------- | ---------------------------------------------------------------------------- |
+| `preview`                               | Liste les champs du formulaire, chacun avec l’id qu’utilisent les commandes. |
+| `add <type> before\|after\|inside <id>` | Ajoute un champ à côté d’un autre, ou à la fin d’une section.                |
+| `edit <id>`                             | Modifie un champ.                                                            |
+| `move <id> before\|after\|inside <id>`  | Déplace un champ avec tout ce qu’il contient.                                |
+| `remove <id>`                           | Supprime un champ.                                                           |
+
+Les ids suivent l’ordre des champs : exécutez donc de nouveau `preview` après avoir ajouté, déplacé ou supprimé
+un champ.
+
+## Ce que la CLI vérifie
+
+- **Une modification qui introduit une erreur n’est pas enregistrée.** La CLI dit ce qui ne va pas et propose de
+  rouvrir votre texte.
+- **Un champ qui est encore lu n’est pas supprimé.** La CLI liste les calculs, les conditions et les événements
+  qui le lisent.
+- **Un champ que vous renommez garde sa `key`** : les enregistrements sauvegardés gardent donc leurs réponses. La
+  CLI liste les calculs, les événements et les conditions qui changent avec le nom, et demande votre accord avant
+  d’enregistrer. Si vos événements contiennent encore l’ancien nom comme texte, par exemple dans une variable,
+  elle le signale : modifiez-le là aussi.
+
+Consultez la
 [documentation des schémas du noyau](/fr/core/schema/form) pour la syntaxe des champs et des
 formulaires.

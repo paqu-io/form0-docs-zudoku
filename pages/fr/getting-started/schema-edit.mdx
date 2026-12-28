@@ -76,11 +76,23 @@ Cette page suppose que vous avez déjà exécuté `serve` et que l'aperçu en di
 
 1. Enregistrez et fermez votre éditeur.
 
-   Le schéma est sauvegardé et validé automatiquement. Les éventuels avertissements s'afficheront dans la CLI.
+   La CLI vérifie le schéma, puis l'enregistre. Si votre modification introduit une erreur, rien n'est enregistré : la CLI dit ce qui ne va pas et propose de rouvrir votre texte.
 
 1. Vérifiez l'aperçu en direct.
 
    Vos nouveaux champs devraient apparaître immédiatement dans le navigateur.
+
+1. Renommez le champ `quantity`. Cherchez son numéro de ligne avec `preview`, puis modifiez-le et changez son `data_name` en `item_count` :
+
+   ```ansi
+   form0(server,schema)> edit <id>
+   Renaming "quantity" to "item_count" also changes what reads it:
+     • total (calculate)
+   Save it? (y/N): y
+   ✅ Updated: Quantity
+   ```
+
+   Le calcul de `total` est maintenant `$item_count * 2`. Voir [ce que la CLI vérifie](/fr/cli/schemas/load-edit#ce-que-la-cli-vérifie).
 
 1. Quittez le mode d'édition du schéma :
 

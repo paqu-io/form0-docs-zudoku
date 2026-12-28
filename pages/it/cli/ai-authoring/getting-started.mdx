@@ -28,7 +28,7 @@ Oppure combina la creazione con IA con il server di anteprima interattivo:
 form0> load form.schema.json
 form0> serve
 form0(server)> ai
-form0(server,ai)>
+form0(server,schema,ai)>
 ```
 
 L'avvio della modalità IA non avvia automaticamente un server. Un server già in esecuzione resta
@@ -38,8 +38,8 @@ Puoi anche avviare entrambi dalla modalità IA, anche quando il modulo non è an
 
 ```ansi
 form0> ai
-form0(ai)> /serve --app
-form0(server,ai)>
+form0(schema,ai)> /serve --app
+form0(server,schema,ai)>
 ```
 
 Il server riceve lo schema di lavoro corrente, inclusa una proposta validata non ancora applicata.
@@ -52,11 +52,11 @@ Elenca il catalogo dei provider, autenticati, consulta gli identificatori dei mo
 uno:
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login openai-codex oauth
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
-form0(ai)> /status
+form0(schema,ai)> /providers
+form0(schema,ai)> /login openai-codex oauth
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /status
 ```
 
 Gli identificatori di provider e di autenticazione provengono direttamente da Pi. Con
@@ -69,20 +69,23 @@ comportamento di archiviazione.
 Descrivi il comportamento desiderato del modulo, non modifiche dirette al JSON:
 
 ```ansi
-form0(ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
+form0(schema,ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
 ```
 
 L'agente può fare domande o restituire diagnostica mentre costruisce un batch di mutazioni valido.
 Quando la proposta è pronta:
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 Non viene scritto nulla finché non confermi l'applicazione. Consulta la guida al flusso per capire
 [la revisione delle bozze, le modifiche successive, l'annullamento e i conflitti](/it/cli/ai-authoring/authoring-workflow).
+
+Per rispondere al modulo invece di modificarlo, inserisci `/fill`: vedi
+[Compilare i moduli con IA](/it/cli/ai-authoring/fill-in-forms).
 
 ## Iniziare senza uno schema
 

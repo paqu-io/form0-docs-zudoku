@@ -12,8 +12,8 @@ capacità di autenticazione. Il catalogo può cambiare con la versione bloccata 
 consulta la versione installata invece di affidarti a un elenco statico.
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /models <provider>
+form0(schema,ai)> /providers
+form0(schema,ai)> /models <provider>
 ```
 
 La base dell'anteprima, verificata manualmente, comprende:
@@ -33,7 +33,7 @@ manualmente.
 Usa il tipo di autenticazione indicato dal catalogo dei provider:
 
 ```ansi
-form0(ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /login <provider> <api_key|oauth>
 ```
 
 A seconda del provider, OAuth può offrire un flusso nel browser o tramite codice dispositivo. Le
@@ -47,8 +47,8 @@ L'autenticazione non sceglie automaticamente un modello. Dopo l'accesso, elenca 
 selezionane uno esplicitamente:
 
 ```ansi
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
 ```
 
 ## Selezione e persistenza del modello

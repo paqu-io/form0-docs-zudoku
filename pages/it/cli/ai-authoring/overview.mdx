@@ -1,6 +1,6 @@
 ---
 title: Creazione con IA
-description: Genera e modifica schemi form0 tramite batch di mutazioni IA revisionati e validati.
+description: Genera e modifica schemi form0 tramite batch di mutazioni IA revisionati e validati, o compila i moduli con IA.
 ---
 
 <PageBadges />
@@ -15,7 +15,8 @@ generati.
 
 La creazione con IA aggiunge a form0-cli una modalità conversazionale per creare schemi. Funziona
 con normali schemi form0: il file finale non contiene la cronologia della conversazione, la
-configurazione del provider né dati di mutazione.
+configurazione del provider né dati di mutazione. Nella stessa modalità, `/fill` lavora su un record
+del modulo: vedi [Compilare i moduli con IA](/it/cli/ai-authoring/fill-in-forms).
 
 Avviala direttamente con uno schema, oppure entra in modalità IA dalla shell interattiva:
 
@@ -26,7 +27,7 @@ form0 ai [schema]
 ```ansi
 form0> serve
 form0(server)> ai
-form0(server,ai)> Add a calculated total from quantity and unit price
+form0(server,schema,ai)> Add a calculated total from quantity and unit price
 ```
 
 La modalità IA non avvia il server di anteprima. Se un server è già in esecuzione, le bozze validate
@@ -49,6 +50,7 @@ automaticamente.
 - [Per iniziare](/it/cli/ai-authoring/getting-started) descrive la configurazione e una prima sessione di creazione.
 - [Provider e modelli](/it/cli/ai-authoring/providers-models) spiega l'autenticazione Pi e la persistenza del modello.
 - [Flusso di creazione](/it/cli/ai-authoring/authoring-workflow) tratta bozze, validazione, approvazione e conflitti.
+- [Compilare i moduli con IA](/it/cli/ai-authoring/fill-in-forms) spiega come rispondere a un modulo e disegnare la pianta dell'edificio.
 - [Comandi e stato](/it/cli/ai-authoring/commands-status) documenta tutti i comandi della modalità IA e il comportamento durante l'elaborazione.
 - [Privacy e sicurezza](/it/cli/ai-authoring/privacy-security) definisce i confini dei dati e la policy cloud.
 - [Limiti e risoluzione dei problemi](/it/cli/ai-authoring/limitations-troubleshooting) descrive i vincoli dell'anteprima e gli errori più comuni.

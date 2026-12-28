@@ -6,7 +6,7 @@ description: Work with a loaded form schema in a persistent form0-cli session.
 <PageBadges />
 
 Run `form0` without arguments to start the interactive shell. A session can keep a schema loaded
-while you validate, preview, run, watch, edit, or serve it.
+while you validate, preview, run, watch, edit, serve, or fill it in.
 
 Use `help` to list commands available in the current mode, `status` to inspect the session, and
 `exit` to leave the CLI. Commands such as `load`, `schema edit`, and `serve` update the prompt to
@@ -14,13 +14,15 @@ show the active session state.
 
 ## Command grammar by mode
 
-| Prompt              | Input behavior                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `form0>`            | Enter shell commands without a prefix.                                                                                |
-| `form0(server)>`    | Enter the server-safe commands shown by `help`, such as `validate`, `preview`, `serve status`, `serve stop`, or `ai`. |
-| `form0(schema)>`    | Enter schema editor commands without a prefix.                                                                        |
-| `form0(ai)>`        | Unprefixed text goes to the model; CLI actions always start with `/`.                                                 |
-| `form0(server,ai)>` | Use AI slash commands, including `/preview`, `/validate`, `/serve status`, and `/serve stop`.                         |
+| Prompt                     | Input behavior                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `form0>`                   | Enter shell commands without a prefix.                                                                                |
+| `form0(server)>`           | Enter the server-safe commands shown by `help`, such as `validate`, `preview`, `serve status`, `serve stop`, or `ai`. |
+| `form0(schema)>`           | Enter schema editor commands without a prefix.                                                                        |
+| `form0(schema,ai)>`        | Unprefixed text goes to the model; CLI actions always start with `/`.                                                 |
+| `form0(server,schema,ai)>` | Use AI slash commands, including `/preview`, `/validate`, `/serve status`, and `/serve stop`.                         |
+| `form0(fill,ai)>`          | Unprefixed text asks the model to fill in the form; typed commands start with `/`.                                    |
+| `form>`                    | Enter the commands that [fill in a form](/cli/fill-in-forms).                                                         |
 
 This keeps natural-language requests unambiguous in AI mode while preserving the concise shell
 syntax elsewhere.

@@ -28,7 +28,7 @@ O combina la creación con IA con el servidor de vista previa interactivo:
 form0> load form.schema.json
 form0> serve
 form0(server)> ai
-form0(server,ai)>
+form0(server,schema,ai)>
 ```
 
 Iniciar el modo IA no inicia automáticamente un servidor. Un servidor que ya esté en ejecución sigue
@@ -38,8 +38,8 @@ También puedes iniciar ambos desde el modo IA, incluso si el formulario todaví
 
 ```ansi
 form0> ai
-form0(ai)> /serve --app
-form0(server,ai)>
+form0(schema,ai)> /serve --app
+form0(server,schema,ai)>
 ```
 
 El servidor recibe el esquema de trabajo actual, incluida una propuesta validada sin aplicar. En el
@@ -52,11 +52,11 @@ Lista el catálogo de proveedores, autentícate, consulta los identificadores de
 uno:
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login openai-codex oauth
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
-form0(ai)> /status
+form0(schema,ai)> /providers
+form0(schema,ai)> /login openai-codex oauth
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /status
 ```
 
 Los identificadores de proveedor y de autenticación proceden directamente de Pi. Con la
@@ -69,20 +69,23 @@ compatible y cómo se almacenan los datos.
 Describe el comportamiento que quieres para el formulario, no ediciones de JSON en bruto:
 
 ```ansi
-form0(ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
+form0(schema,ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
 ```
 
 El agente puede hacer preguntas o devolver diagnósticos mientras construye un lote de mutaciones
 válido. Cuando la propuesta esté lista:
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 No se escribe nada hasta que confirmas la aplicación. Consulta la guía del flujo para entender
 [la revisión de borradores, las revisiones, el deshacer y los conflictos](/es/cli/ai-authoring/authoring-workflow).
+
+Para responder al formulario en lugar de cambiarlo, escribe `/fill`: consulta
+[Rellenar formularios con IA](/es/cli/ai-authoring/fill-in-forms).
 
 ## Empieza sin esquema
 

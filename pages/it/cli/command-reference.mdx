@@ -11,7 +11,10 @@ Esegui `form0 --help` per l'elenco ufficiale dei comandi della versione installa
 - `init` crea un progetto.
 - `validate`, `preview`, `run`, `watch`, `serve` e `test` operano su schemi e progetti.
 - `schema` crea, importa, esporta e converte schemi.
-- `ai [schema]` apre la [creazione con IA](/it/cli/ai-authoring/overview) per applicare allo schema modifiche revisionate e validate.
+- `form fill <schema>` [compila un modulo](/it/cli/fill-in-forms) con comandi digitati, o da uno script con
+  `--jsonl`.
+- `ai [schema]` apre la [creazione con IA](/it/cli/ai-authoring/overview) per applicare allo schema modifiche
+  revisionate e validate, o per compilare un modulo.
 - `connector` installa e gestisce i connettori di dati. Esegui `form0 connector --help` per scoprire
   i suoi sottocomandi, tra cui `form0 connector install <name-or-path>`.
 - `export ifc <plan.json>` converte un BuildingPlan esportato in un [file IFC](/it/exporters/ifc).

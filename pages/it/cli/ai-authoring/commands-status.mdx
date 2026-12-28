@@ -21,7 +21,7 @@ viene sempre inviato al modello; tutti i comandi deterministici iniziano con `/`
 | `/model [provider/model]`      | Apre il selettore dei modelli o seleziona un provider e un modello espliciti.            |
 | `/privacy`                     | Spiega la policy effettiva dello schema su cloud e consenso.                             |
 | `/load [file\|form]`           | Carica un altro modulo e passa alla sua conversazione specifica dello schema.            |
-| `/preview`                     | Stampa l'albero leggibile del modulo per lo schema di lavoro.                            |
+| `/preview`, `/p`               | Stampa l'albero leggibile del modulo per lo schema di lavoro.                            |
 | `/json`                        | Stampa lo schema di lavoro in JSON grezzo.                                               |
 | `/validate`                    | Valida lo schema di lavoro, inclusa una proposta non applicata.                          |
 | `/serve [options]`             | Avvia il server di anteprima; `--app` avvia anche l'app configurata.                     |
@@ -34,14 +34,34 @@ viene sempre inviato al modello; tutti i comandi deterministici iniziano con `/`
 | `/new`                         | Avvia una nuova conversazione mantenendo il modello selezionato.                         |
 | `/clear`                       | Elimina la cronologia salvata per questo modulo e ricomincia con il modello selezionato. |
 | `/cancel`                      | Interrompe la richiesta attiva e svuota la coda delle richieste.                         |
+| `/fill [record\|new]`          | Compila un record del modulo; `/schema` torna al modulo.                                 |
 | `/exit`                        | Torna alla shell; chiede prima conferma se c'è una proposta non applicata.               |
+
+## Comandi mentre compili un modulo
+
+Dopo `/fill`, il testo senza prefisso chiede al modello di rispondere o disegnare. I comandi per provider,
+modelli, stato, privacy e annullamento restano gli stessi. Questi sono diversi:
+
+| Comando                  | Scopo                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `/schema`                | Lavora sul modulo stesso; il record resta aperto.                                           |
+| `/fill [record\|new]`    | Apre un record salvato, o ne inizia un altro.                                               |
+| `/save`, `/save --draft` | Controlla e salva il record, o salva un lavoro non finito.                                  |
+| `/undo`, `/redo`         | Annulla tutto ciò che ha disegnato l'ultima richiesta, o lo ridisegna. Le risposte restano. |
+| `/new`                   | Ricomincia la conversazione; il record resta com'è.                                         |
+| `/cancel`                | Ferma la richiesta e svuota la coda delle richieste. `/cancel row` scarta la riga aperta.   |
+| `/help [command]`        | Elenca i comandi, o ne spiega uno.                                                          |
+| `/exit`                  | Torna alla shell; chiede prima conferma se il record non è salvato.                         |
+
+I comandi di [Compilare i moduli](/it/cli/fill-in-forms#comandi) funzionano con una barra, come `/inspect`,
+`/set` e `/draw`.
 
 ## Stato
 
 Lo stato è locale: non contatta alcun provider e non recupera i saldi dei crediti:
 
 ```ansi
-form0(ai)> /status
+form0(schema,ai)> /status
 
 AI authoring status
   Schema:             /project/form.schema.json
@@ -66,11 +86,12 @@ Una richiesta cambia lo stato del prompt e stampa il modello attivo:
 
 ```ansi
 [AI] Thinking with openai-codex/gpt-5.6-luna…
-form0(ai,busy)>
+form0(schema,ai,busy)>
 ```
 
-Con il server di anteprima in esecuzione, il prompt è `form0(server,ai,busy)>`. Al termine
-dell'elaborazione, torna a `form0(ai)>` o `form0(server,ai)>`.
+Con il server di anteprima in esecuzione, il prompt è `form0(server,schema,ai,busy)>`. Al termine
+dell'elaborazione, torna a `form0(schema,ai)>` o `form0(server,schema,ai)>`. Mentre compili un modulo, il
+prompt ha `fill` al posto di `schema`, e la riga aperta se c'è.
 
 Premere Invio su una riga vuota non ha effetto se non ristampare il prompt corrente. L'input in
 linguaggio naturale inserito durante l'elaborazione viene messo in coda in ordine FIFO, e la CLI ne

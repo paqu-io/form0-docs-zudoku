@@ -6,8 +6,8 @@ description: Lavora con uno schema di modulo caricato in una sessione persistent
 <PageBadges />
 
 Esegui `form0` senza argomenti per avviare la shell interattiva. Una sessione può mantenere uno
-schema caricato mentre lo validi, ne visualizzi l'anteprima, lo esegui, lo osservi, lo modifichi o lo
-servi.
+schema caricato mentre lo validi, ne visualizzi l'anteprima, lo esegui, lo osservi, lo modifichi, lo
+servi o lo compili.
 
 Usa `help` per elencare i comandi disponibili nella modalità corrente, `status` per controllare la
 sessione ed `exit` per uscire dalla CLI. Comandi come `load`, `schema edit` e `serve` aggiornano il
@@ -15,13 +15,15 @@ prompt per mostrare lo stato attivo della sessione.
 
 ## Sintassi dei comandi per modalità
 
-| Prompt              | Comportamento dell'input                                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `form0>`            | Inserisci i comandi della shell senza prefisso.                                                                                    |
-| `form0(server)>`    | Inserisci i comandi compatibili con il server mostrati da `help`, come `validate`, `preview`, `serve status`, `serve stop` o `ai`. |
-| `form0(schema)>`    | Inserisci i comandi dell'editor dello schema senza prefisso.                                                                       |
-| `form0(ai)>`        | Il testo senza prefisso viene inviato al modello; le azioni della CLI iniziano sempre con `/`.                                     |
-| `form0(server,ai)>` | Usa i comandi con barra della modalità IA, tra cui `/preview`, `/validate`, `/serve status` e `/serve stop`.                       |
+| Prompt                     | Comportamento dell'input                                                                                                           |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `form0>`                   | Inserisci i comandi della shell senza prefisso.                                                                                    |
+| `form0(server)>`           | Inserisci i comandi compatibili con il server mostrati da `help`, come `validate`, `preview`, `serve status`, `serve stop` o `ai`. |
+| `form0(schema)>`           | Inserisci i comandi dell'editor dello schema senza prefisso.                                                                       |
+| `form0(schema,ai)>`        | Il testo senza prefisso viene inviato al modello; le azioni della CLI iniziano sempre con `/`.                                     |
+| `form0(server,schema,ai)>` | Usa i comandi con barra della modalità IA, tra cui `/preview`, `/validate`, `/serve status` e `/serve stop`.                       |
+| `form0(fill,ai)>`          | Il testo senza prefisso chiede al modello di compilare il modulo; i comandi digitati iniziano con `/`.                             |
+| `form>`                    | Inserisci i comandi che [compilano un modulo](/it/cli/fill-in-forms).                                                              |
 
 In questo modo le richieste in linguaggio naturale restano univoche in modalità IA, mentre il resto
 della shell mantiene la sua sintassi concisa.

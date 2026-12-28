@@ -76,11 +76,23 @@ Questa pagina presuppone che tu abbia già eseguito `serve` e che l'anteprima li
 
 1. Salva e chiudi l'editor.
 
-   Lo schema viene salvato e validato automaticamente. Eventuali avvisi verranno mostrati nella CLI.
+   La CLI controlla lo schema, poi lo salva. Se la tua modifica introduce un errore, non viene salvato nulla: la CLI dice che cosa non va e propone di riaprire il tuo testo.
 
 1. Controlla l'anteprima live.
 
    I nuovi campi dovrebbero apparire immediatamente nel browser.
+
+1. Rinomina il campo `quantity`. Cerca il suo numero di riga con `preview`, poi modificalo e cambia il suo `data_name` in `item_count`:
+
+   ```ansi
+   form0(server,schema)> edit <id>
+   Renaming "quantity" to "item_count" also changes what reads it:
+     • total (calculate)
+   Save it? (y/N): y
+   ✅ Updated: Quantity
+   ```
+
+   Il calcolo di `total` ora è `$item_count * 2`. Vedi [che cosa controlla la CLI](/it/cli/schemas/load-edit#che-cosa-controlla-la-cli).
 
 1. Esci dalla modalità di modifica dello schema:
 

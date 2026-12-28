@@ -76,11 +76,23 @@ This page assumes you already ran `serve` and have the live preview open at `htt
 
 1. Save and close your editor.
 
-   The form schema is saved and validated. Any warnings will be printed in the CLI.
+   The CLI checks the form schema, then saves it. If your edit brings an error, nothing is saved: the CLI says what is wrong and offers to open your text again.
 
 1. Check the live preview.
 
    Your new fields should appear immediately in the browser.
+
+1. Rename the `quantity` field. Look up its row number with `preview`, then edit it and change its `data_name` to `item_count`:
+
+   ```ansi
+   form0(server,schema)> edit <id>
+   Renaming "quantity" to "item_count" also changes what reads it:
+     • total (calculate)
+   Save it? (y/N): y
+   ✅ Updated: Quantity
+   ```
+
+   The calculation of `total` is now `$item_count * 2`. See [what the CLI checks](/cli/schemas/load-edit#what-the-cli-checks).
 
 1. Exit form schema edit mode:
 

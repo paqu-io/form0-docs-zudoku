@@ -1,0 +1,190 @@
+---
+title: Commands for applications
+description: Fill in a form or change its schema from your own code, with commands that check every step.
+---
+
+<PageBadges />
+
+form0-core has two sets of commands for code that works on a form without a screen, such as a script, an
+import, or an AI agent:
+
+- **Form commands** fill in a record: they answer fields, add rows, and draw a building plan.
+- **Schema operations** change the form itself: they add, update, move, and remove fields.
+
+Both are plain data, so they can come from a file, a queue, or a model's tool call. Both check what they
+are given and say what they did. form0-cli uses them to
+[fill in forms](/cli/fill-in-forms) and to [edit schemas](/getting-started/schema-edit).
+
+To show a form to a person, use the [bindings](/bindings/overview) instead.
+
+## Fill in a form
+
+`createFormSession()` opens a form, with its events and validation. `createFormCommands()` runs commands
+on it:
+
+```js
+import { readFile, writeFile } from "node:fs/promises"
+import { createFormCommands, createFormSession, expandBuildingPlanSchema } from "form0-core"
+
+const authored = JSON.parse(await readFile("form.schema.json", "utf8"))
+const { schema } = expandBuildingPlanSchema(authored)
+
+const session = await createFormSession({ schema })
+const commands = createFormCommands({
+  schema,
+  session,
+  store: {
+    write: (record) => writeFile("record.json", JSON.stringify(record, null, 2)),
+  },
+})
+
+await commands.open()
+const answer = await commands.run({
+  command: "set",
+  values: { building_name: "North hall", overall_condition: "urgent" },
+})
+```
+
+`expandBuildingPlanSchema()` prepares the form's building plans. It leaves a form without one as it is.
+
+To go on with a saved record, give it to the session: `createFormSession({ schema, record })`.
+
+### Read the answer
+
+Every command resolves to an answer. This is the one above, without its empty lists:
+
+```json
+{
+  "command": "set",
+  "status": "applied",
+  "notices": [
+    {
+      "title": "Urgent follow-up",
+      "message": "Describe the observation and record the next action and a follow-up contact."
+    }
+  ],
+  "question": null,
+  "row": null,
+  "problems": 4,
+  "changed": [
+    {
+      "kind": "form",
+      "what": [
+        { "field": "building_name", "from": null, "to": "North hall" },
+        { "field": "overall_condition", "from": null, "to": "urgent" },
+        { "field": "follow_up_priority", "from": null, "to": "Urgent follow-up" }
+      ]
+    }
+  ],
+  "shown": [{ "field": "urgent_details", "required": true }]
+}
+```
+
+| Property                        | Meaning                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `status`                        | `applied`, `unchanged`, `refused` (nothing was done), or `needs_answer`.                    |
+| `issues`                        | What couldn't be done and why, each with a stable `code` and a `message`.                   |
+| `created`, `changed`, `removed` | Rows, answers, and parts of the building plan.                                              |
+| `shown`, `hidden`               | Fields that the form asks now, or no longer asks.                                           |
+| `notices`                       | Messages from [`ALERT()`](/core/builtins/events/alert).                                     |
+| `question`                      | A question from [`MESSAGEBOX()`](/core/builtins/events/messagebox), until `answer` replies. |
+| `row`                           | The open row, if there is one.                                                              |
+| `problems`                      | How many things stop the open row, or the form, from being saved.                           |
+
+A wrong command doesn't throw: it resolves with `refused`. Messages are in the `locale` you pass to
+`createFormCommands()`: `en`, `es`, `fr`, or `it`.
+
+### Save the record
+
+`{ command: "save" }` checks the form, then calls `store.write()` with the
+[structured record](/core/output-records). If something is missing, it is refused and nothing is
+written. `{ command: "save", draft: true }` writes unfinished work, marked with `draft: true`.
+`commands.hasUnsavedChanges()` tells if anything changed since the last save.
+
+### List the commands
+
+`commands.definitions` holds every command that this form takes. `describeFormCommands()` turns them into
+descriptions with their arguments, ready for a help page or for a model's tool:
+
+```js
+import { describeFormCommands } from "form0-core"
+
+const description = describeFormCommands(commands.definitions)
+```
+
+## Change a schema
+
+`applyFormMutationBatch()` applies a list of operations to a copy of the schema and validates the
+result:
+
+```js
+import { applyFormMutationBatch, getFormSchemaRevision } from "form0-core"
+
+const result = applyFormMutationBatch({
+  schema,
+  baseRevision: getFormSchemaRevision(schema),
+  operations: [
+    {
+      op: "updateField",
+      fieldKey: "building_length_m",
+      changes: { data_name: "length_m" },
+    },
+  ],
+})
+
+if (result.valid) await save(result.schema)
+else console.error(result.diagnostics)
+```
+
+Give it the schema as its author wrote it, not the expanded one. `fieldKey` is the field's `key`. If
+one operation fails or the result isn't valid, nothing is applied and `diagnostics` says why. A field
+that something still reads isn't removed: its diagnostic lists what reads it in `references`.
+
+`getFormAuthoringContext({ schema }).mutationOperationCatalog` describes every operation with an example.
+
+### Rename a field
+
+A new `data_name` leaves the field's `key` as it is, so records saved before the rename keep their
+answers. The calculations, conditions, and events that read the field by name are updated.
+`semanticDiff` lists them, so you can show them before you save:
+
+```json
+[
+  {
+    "index": 0,
+    "op": "updateField",
+    "summary": "Updated field 'building_length_m'",
+    "renamed": { "from": "building_length_m", "to": "length_m" },
+    "references": ["CalculatedField:footprint_m2"]
+  }
+]
+```
+
+Event code can also hold a name in a way that can't be followed, for example in a variable:
+
+```js
+const target = "building_length_m"
+SETVALUE(target, 12)
+```
+
+That code isn't changed. The result then has a diagnostic with the code `old_name_in_events` and the
+severity `warning`. Correct the event with `setFormEventCode`.
+
+Your application's own code is not part of the schema. Update the places where it uses the old
+`data_name`.
+
+### Change questions in a building plan
+
+For a question inside a [`BuildingPlanSection`](/core/fields/containers#buildingplansection), add
+`planNode` to the operation. It names the plan's `key` and the element the question is on:
+
+```json
+{
+  "op": "updateField",
+  "fieldKey": "damp",
+  "planNode": { "planKey": "building_plan", "node": "walls" },
+  "changes": { "label": "Is the wall damp?" }
+}
+```
+
+`updatePlanNode` changes the other settings of an element.

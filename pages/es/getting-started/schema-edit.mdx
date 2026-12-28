@@ -76,11 +76,23 @@ Esta página asume que ya ejecutaste `serve` y tienes la vista previa abierta en
 
 1. Guarda y cierra tu editor.
 
-   El esquema se guarda y se valida automáticamente. Cualquier advertencia aparecerá en la CLI.
+   La CLI comprueba el esquema y después lo guarda. Si tu edición introduce un error, no se guarda nada: la CLI indica qué está mal y ofrece volver a abrir tu texto.
 
 1. Revisa la vista previa en vivo.
 
    Tus nuevos campos deberían aparecer inmediatamente en el navegador.
+
+1. Cambia el nombre del campo `quantity`. Busca su número de fila con `preview`, edítalo y cambia su `data_name` a `item_count`:
+
+   ```ansi
+   form0(server,schema)> edit <id>
+   Renaming "quantity" to "item_count" also changes what reads it:
+     • total (calculate)
+   Save it? (y/N): y
+   ✅ Updated: Quantity
+   ```
+
+   El cálculo de `total` es ahora `$item_count * 2`. Consulta [qué comprueba la CLI](/es/cli/schemas/load-edit#qué-comprueba-la-cli).
 
 1. Sal del modo de edición del esquema:
 

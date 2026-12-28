@@ -18,9 +18,14 @@ The agent cannot replace the root document or write files. It can propose these 
 - `setTitleField` and `setStatusField`
 - `setCalculation`
 - `setFormEventCode`
+- `updatePlanNode`, for the settings of an element of a building plan
 
-Fields are targeted by stable keys. Safe renames update recognized references; unsafe removals and
-unresolved targets are rejected.
+Fields are targeted by stable keys, including the questions you added inside a building plan. A field
+that something still reads isn't removed, and unresolved targets are rejected.
+
+A renamed field keeps its key, so saved records keep their answers. The calculations, conditions, and
+events that read it by name are updated, and the CLI lists them with the proposal. If the events still
+hold the old name as text, for example in a variable, the CLI says so: check that code before you apply.
 
 ## Validation before preview
 
@@ -43,9 +48,12 @@ capabilities are authoritative if remote documentation disagrees. See
 After a valid proposal, inspect the working form and cumulative diff:
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
 ```
+
+`/preview`, or `/p`, prints the form's fields. A building plan shows the questions you added to it, and
+not the plan's own fields.
 
 `/diff` compares the schema from AI entry with the current working schema, including applied and
 pending changes. `/diff --pending` compares the most recently applied schema with only the pending
@@ -64,7 +72,7 @@ label. This is still an in-memory preview.
 Apply is the only operation that writes the proposal:
 
 ```ansi
-form0(ai)> /apply [schema-path]
+form0(schema,ai)> /apply [schema-path]
 ```
 
 Before writing, the CLI recomputes the on-disk revision. A matching revision is written atomically,
@@ -74,7 +82,7 @@ path and confirms before overwriting an existing file.
 Discard abandons the pending proposal and restores the committed browser preview:
 
 ```ansi
-form0(ai)> /discard
+form0(schema,ai)> /discard
 ```
 
 Exiting AI mode has the same preview-restoration behavior. If a proposal is still unapplied, `/exit`
@@ -93,9 +101,9 @@ Undo does not silently rewrite the file. It stages the last schema saved during 
 session as a new proposal:
 
 ```ansi
-form0(ai)> /undo
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /undo
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 Inspect and apply that proposal explicitly. Undo is session-scoped, not a persistent schema history.

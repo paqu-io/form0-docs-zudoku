@@ -6,8 +6,30 @@ description: Carica uno schema nella shell interattiva e modificalo con l'editor
 <PageBadges />
 
 Usa `load` per scegliere uno schema in modo interattivo, oppure `load <file>` per indicarlo
-direttamente. Con uno schema caricato, `schema edit` lo apre nell'editor configurato tramite
-`EDITOR` o `VISUAL`.
+direttamente. Con uno schema caricato, `schema edit` ti permette di modificarlo un campo alla volta,
+nell'editor configurato tramite `EDITOR` o `VISUAL`.
+[Modifica il tuo primo schema](/it/getting-started/schema-edit) lo mostra passo per passo.
 
-La CLI valida le modifiche salvate prima di adottarle. Consulta la
+| Comando                                 | Scopo                                                             |
+| --------------------------------------- | ----------------------------------------------------------------- |
+| `preview`                               | Elenca i campi del modulo, ognuno con l'id che usano i comandi.   |
+| `add <type> before\|after\|inside <id>` | Aggiunge un campo accanto a un altro, o alla fine di una sezione. |
+| `edit <id>`                             | Modifica un campo.                                                |
+| `move <id> before\|after\|inside <id>`  | Sposta un campo con tutto ciò che contiene.                       |
+| `remove <id>`                           | Rimuove un campo.                                                 |
+
+Gli id seguono l'ordine dei campi, quindi esegui di nuovo `preview` dopo aver aggiunto, spostato o rimosso un
+campo.
+
+## Che cosa controlla la CLI
+
+- **Una modifica che introduce un errore non viene salvata.** La CLI dice che cosa non va e propone di riaprire
+  il tuo testo.
+- **Un campo che qualcosa legge ancora non viene rimosso.** La CLI elenca i calcoli, le condizioni e gli eventi
+  che lo leggono.
+- **Un campo che rinomini mantiene la sua `key`**, quindi i record salvati conservano le loro risposte. La CLI
+  elenca i calcoli, gli eventi e le condizioni che cambiano con il nome, e chiede conferma prima di salvare. Se i
+  tuoi eventi hanno ancora il vecchio nome come testo, per esempio in una variabile, lo dice: cambialo anche lì.
+
+Consulta la
 [documentazione degli schemi del nucleo](/it/core/schema/form) per la sintassi di campi e moduli.

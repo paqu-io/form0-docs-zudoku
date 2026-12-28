@@ -1,0 +1,206 @@
+---
+title: Fill in forms
+description: Fill in a form from the terminal with typed commands, draw its building plan, and save the record to a file.
+---
+
+<PageBadges />
+
+:::warning
+
+Filling in forms from the terminal is in preview. Commands, options, and output can change before a
+stable release.
+
+:::
+
+`form0 form fill` opens a form in the terminal. You answer its fields, add rows, and draw its building
+plan with typed commands, then save the record to a JSON file. Use it to try a form without a browser,
+to prepare a record for a test, or to fill in forms from a script.
+
+The form works as it does in your application: calculations, conditions, events, and validation run
+after every command.
+
+## Open a form
+
+Start with a schema, or go on with a record you saved before:
+
+```bash
+form0 form fill form.schema.json
+form0 form fill form.schema.json --open inspection.json
+```
+
+In the [interactive shell](/cli/interactive-shell), `fill` opens the loaded schema and
+`fill inspection.json` goes on with a saved record.
+
+## Try it
+
+These steps use the form of a new Standard project. See
+[Initialize a project](/cli/initialize-project) to create one.
+
+1. Open the form:
+
+   ```bash
+   form0 form fill form.schema.json
+   ```
+
+1. Read a section:
+
+   ```ansi
+   form> inspect visit_details
+   Building Inspection & Maintenance Plan
+     Visit and building visit_details
+       building_ref     none  (required)  Building reference
+       building_name    none  (required)  Building name
+       ...
+     4 things to fix before saving: inspect problems
+   ```
+
+1. Answer its required fields. One command can answer several:
+
+   ```ansi
+   form> set building_ref BLD-001
+   form> set building_name="North hall" assessor="Ada Rossi"
+   ```
+
+1. Answer the overall condition. The reply lists everything that changed with it:
+
+   ```ansi
+   form> set overall_condition urgent
+   Done
+     overall_condition: none → urgent
+     follow_up_priority: none → Urgent follow-up
+     Now visible: urgent_details (required)
+     i Urgent follow-up. Describe the observation and record the next action and a follow-up contact.
+     2 things to fix before saving: inspect problems
+   ```
+
+1. Add a row and put it in the form:
+
+   ```ansi
+   form> add row maintenance_items work_item="Repair gutter" work_quantity=12 work_unit_cost=18.5
+   maintenance_items #1> save row
+   ```
+
+1. Answer what is left and save:
+
+   ```ansi
+   form> set urgent_details "Loose gutter over the entrance"
+   form> set follow_up_contact "Ada Rossi"
+   form> save inspection.json
+   ```
+
+## Commands
+
+`help` lists every command, and `help <command>` explains one. The Tab key completes commands, field
+names, and choices.
+
+| Command                                    | Purpose                                                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `inspect [name]`                           | Read the form, or one field, section, list, or row.                                           |
+| `inspect problems`                         | List what to fix before the record can be saved.                                              |
+| `set <field> <value>`                      | Answer a field. Use `a=1 b="x y"` for several.                                                |
+| `clear <field>`                            | Empty an answer.                                                                              |
+| `add row <list>`                           | Add a [row](/core/fields/containers#repeatablesection) and open it.                           |
+| `open row <row>`, `save row`, `cancel row` | Change a row, put the open row in the form, or drop what was done in it.                      |
+| `remove row <row>`                         | Remove a row and the rows inside it.                                                          |
+| `answer <choice>`                          | Answer a question that the form asks with [`MESSAGEBOX()`](/core/builtins/events/messagebox). |
+| `save [file]`, `save --draft [file]`       | Check and save the record, or save unfinished work.                                           |
+| `preview`                                  | Show every field of the form with its type, hidden ones too.                                  |
+| `exit`                                     | Leave. With unsaved changes, the first `exit` only warns.                                     |
+
+A value that a field can't hold is refused, and the reply says what the field takes. A number outside
+the field's `min` and `max` is kept, but the record can't be saved until you correct it.
+
+Rows and parts of a building plan get short ids, such as `#3`, the first time they are shown. Use them
+in the commands that follow.
+
+## Draw a building plan
+
+If the form has a [`BuildingPlanSection`](/core/fields/containers#buildingplansection), more commands
+draw it. In the starter form, `set include_plan yes` shows the plan.
+
+```ansi
+form> add floor floor_name=ground_floor floor_elevation=0 floor_structural_clear_height=2.7 floor_interior_wall_thickness=100 floor_exterior_wall_thickness=300
+form> add room --rectangle 0 0 5 2
+form> add room --rectangle 5 0 3 2 --attach
+form> add door #3 --offset 0.5
+form> draw
+```
+
+`draw` shows the floor in characters, with the id of each element:
+
+```text
+floor #1 Ground floor
++----DDDDDDDDDD---------#3------------------------++-------------#8--------------+
+|       #12                                       ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|#6                  Room 1 #2                  #4||#11       Room 2 #7        #9|
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
++-----------------------#5------------------------++-------------#10-------------+
+D doors, one character is 0.1 m wide, one line 0.2 m high
+```
+
+- A rectangle is `x y width height`, measured inside the walls. `x` goes right and `y` goes down.
+- `--attach` puts a room against its neighbour, and the two share the wall between them.
+- Without a unit, a length is in metres and a thickness in millimetres. You can also write the unit:
+  `50cm`, or `"12 ft 6 in"`. If the form's plan uses imperial units, values are read in those.
+- `add window`, `add column`, `add beam`, `move`, `resize room`, `set length`, and `split wall` are some
+  of the other commands. `help` lists them all.
+
+`undo` and `redo` work on what is drawn. They never change an answer: use `set` or `clear` for that.
+
+## Save the record
+
+`save` checks the form first. If something is missing or wrong, it lists what to fix and writes
+nothing. Give a file name the first time; later, `save` alone writes to the same file. It never
+replaces a different file.
+
+`save --draft` keeps unfinished work, whatever is left to fix. Open the draft with `--open`, complete it,
+and `save` makes it a finished record. A draft never replaces a finished record.
+
+The file holds a [structured record](/core/output-records). Commands don't send it to a connector.
+
+## Fill in forms from a script
+
+With `--jsonl`, the CLI reads one JSON command per line and writes one JSON answer per line, in the same
+order:
+
+```bash
+form0 form fill form.schema.json --jsonl < commands.jsonl
+```
+
+For example, with these commands:
+
+```json
+{"command":"set","values":{"building_ref":"BLD-002"}}
+{"command":"set","values":{"storeys":"two"}}
+{"command":"save","draft":true,"to":"second.json"}
+```
+
+The first answer describes the form as it opens. The answers to the first two commands are:
+
+```json
+{"command":"set","status":"applied","problems":3,"changed":[{"kind":"form","what":[{"field":"building_ref","from":null,"to":"BLD-002"}]}]}
+{"command":"set","status":"refused","problems":3,"issues":[{"code":"not_number","message":"storeys takes a number, not two.","field":"storeys","expected":{"type":"NumericField","min":1,"max":100,"integer":true}}]}
+```
+
+- `status` is `applied`, `unchanged`, `refused`, or `needs_answer`. `problems` counts what stops the
+  record, or the open row, from being saved.
+- Empty parts are left out: an answer without `issues` has none.
+- Ids are the ones in the record, not short ids. Take them from the answers.
+- `{"command":"help"}` lists the commands with their arguments.
+- The last answer has `unsavedChanges`. The exit status is `1` if the form can't open or if changes are
+  lost, and `0` otherwise. A refused command doesn't change it.
+
+To run the same commands inside your application, see
+[Commands for applications](/core/form-commands).
+
+## Limits
+
+- Photos, videos, and signatures can't be added from the terminal.
+- Only the first building plan at the root of the form can be drawn.
+- An event attached to one of the plan's own fields doesn't run for changes made by commands.

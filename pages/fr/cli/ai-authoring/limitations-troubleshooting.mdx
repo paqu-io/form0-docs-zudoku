@@ -7,11 +7,12 @@ description: Comprenez les limites de la préversion et résolvez les échecs li
 
 ## Limites actuelles de la préversion
 
-La création avec IA est volontairement limitée à la création et à la modification interactives de
-schémas form0. Cette préversion n’inclut pas :
+La création avec IA est volontairement limitée au travail interactif sur les schémas form0 et sur
+l’enregistrement que vous remplissez. Cette préversion n’inclut pas :
 
 - la génération sans surveillance ou sans interface, ni l’application automatique
-- le remplissage, l’extraction ou l’inférence d’enregistrements, ni l’analyse des soumissions
+- l’extraction de données de fichiers, ni l’analyse de soumissions sauvegardées
+- les photos, les vidéos ou les signatures pendant le remplissage d’un formulaire
 - l’accès arbitraire au système de fichiers, au shell, au web, à MCP, aux extensions ou à des skills tiers
 - la génération de formulaires à partir d’images, de PDF ou d’autres contenus multimodaux
 - la génération de helpers personnalisés à usage général en dehors des calculs et du code des événements du formulaire
@@ -29,10 +30,10 @@ L’authentification et la sélection du modèle sont distinctes. Consultez les 
 authentifiez-vous si nécessaire et sélectionnez un identifiant de modèle exact :
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login <provider> <api_key|oauth>
-form0(ai)> /models <provider>
-form0(ai)> /model <provider>/<model>
+form0(schema,ai)> /providers
+form0(schema,ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /models <provider>
+form0(schema,ai)> /model <provider>/<model>
 ```
 
 Utilisez `/status` ou `/model` sans argument pour vérifier la sélection courante.

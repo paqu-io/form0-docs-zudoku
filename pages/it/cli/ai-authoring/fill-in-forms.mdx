@@ -1,0 +1,82 @@
+---
+title: Compilare i moduli con IA
+description: Chiedi a un modello di rispondere a un modulo e di disegnare la pianta dell'edificio, controlla ogni comando e salva tu il record.
+---
+
+<PageBadges />
+
+In modalità IA puoi anche compilare un record del modulo. Di' con parole tue che cosa rispondere o
+disegnare, e il modello dà i comandi di [Compilare i moduli](/it/cli/fill-in-forms). Usalo per inserire
+appunti presi sul posto, o per disegnare un piano a partire dalla descrizione delle sue stanze.
+
+## Iniziare a compilare
+
+Apri il modulo in modalità IA, poi inserisci `/fill`:
+
+```ansi
+form0(schema,ai)> /fill
+[PREVIEW] Filling in the form with AI
+The model gets the form's questions, and the answers it reads or a command gives back; never photos or signatures.
+Unprefixed input is sent to AI. Commands start with /: /set, /draw…
+Only you can save, with /save. /schema goes to the form itself.
+form0(fill,ai)>
+```
+
+- `/fill inspection.json` continua con un record salvato.
+- `/fill new` inizia un altro record.
+
+Se il modello selezionato è nel cloud, la CLI chiede conferma prima di inviargli qualsiasi cosa. Vedi
+[Privacy e sicurezza](/it/cli/ai-authoring/privacy-security#quando-compili-un-modulo).
+
+## Chiedere risposte o un disegno
+
+Scrivi quello che sai. Non ti servono i nomi dei campi:
+
+```ansi
+form0(fill,ai)> The building is the North hall, reference BLD-001, assessed by Ada Rossi. Its overall condition is urgent.
+```
+
+La CLI mostra ogni comando dato dal modello, con ciò che ha cambiato. Il modello ha l'istruzione di usare
+solo quello che hai detto o ciò che ne consegue, e di chiedere quello che manca. Controlla le risposte prima
+di salvare.
+
+I comandi rifiutati non cambiano nulla. Il modello riceve il motivo e può correggerli.
+
+## Che cosa puoi fare solo tu
+
+- **Salvare.** `/save` controlla il record e lo scrive, e `/save --draft` conserva un lavoro non finito. Il
+  modello non può salvare.
+- **Rispondere alle domande del modulo.** Quando il modulo chiede qualcosa con
+  [`MESSAGEBOX()`](/it/core/builtins/events/messagebox), la domanda arriva a te.
+- **Rimuovere una riga.** La CLI ti chiede conferma prima di togliere una riga da una lista.
+- **Annullare un disegno.** `/undo` annulla tutto ciò che l'ultima richiesta ha disegnato nella pianta, e
+  `/redo` lo ridisegna. Le risposte restano come sono: cambiale con una richiesta o con `/set`.
+
+Anche qui funzionano i comandi digitati, con una barra: `/inspect`, `/set`, `/add row`, `/draw`. Dopo che li
+hai usati, al modello viene detto di rileggere ciò su cui si basa.
+
+## Cambiare il modulo mentre lo compili
+
+`/schema` passa al modulo stesso, e il record resta aperto. Chiedi la modifica, controllala e applicala come
+nel [flusso di creazione](/it/cli/ai-authoring/authoring-workflow). Poi `/fill` continua con il record sul
+modulo modificato. La CLI dice quali risposte non hanno più una domanda.
+
+```ansi
+form0(fill,ai)> /schema
+form0(schema,ai)> Add an optional field for the year of construction
+form0(schema,ai)> /apply
+form0(schema,ai)> /fill
+```
+
+## Guidare il modello dallo schema
+
+I [metadati IA](/it/core/ai-metadata) di un campo dicono al modello come rispondere. Con `fillStrategy`:
+
+| Valore                | Che cosa viene detto al modello                                   |
+| --------------------- | ----------------------------------------------------------------- |
+| `require_explicit`    | Rispondere solo con ciò che la persona ha detto espressamente.    |
+| `infer_from_previous` | La risposta può essere ricavata da altre risposte.                |
+| `suggest_options`     | Proporre le scelte nel testo e lasciare la risposta alla persona. |
+
+`inferrable: false` gli dice di non ricavare la risposta. Sono istruzioni per il modello, non controlli:
+verifica ciò che ha risposto.

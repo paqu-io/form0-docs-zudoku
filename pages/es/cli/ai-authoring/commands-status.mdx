@@ -21,7 +21,7 @@ no `preview`.
 | `/model [provider/model]`      | Abre el selector de modelos o selecciona un proveedor y un modelo concretos.                       |
 | `/privacy`                     | Explica la política efectiva de nube y consentimiento del esquema.                                 |
 | `/load [file\|form]`           | Carga otro formulario y cambia a su conversación propia del esquema.                               |
-| `/preview`                     | Muestra el árbol legible del formulario del esquema de trabajo.                                    |
+| `/preview`, `/p`               | Muestra el árbol legible del formulario del esquema de trabajo.                                    |
 | `/json`                        | Muestra el esquema de trabajo en JSON sin formato.                                                 |
 | `/validate`                    | Valida el esquema de trabajo, incluida una propuesta sin aplicar.                                  |
 | `/serve [options]`             | Inicia el servidor de vista previa; `--app` inicia también la aplicación configurada.              |
@@ -34,14 +34,34 @@ no `preview`.
 | `/new`                         | Inicia una conversación nueva y conserva el modelo seleccionado.                                   |
 | `/clear`                       | Elimina el historial guardado de este formulario y empieza de nuevo con el modelo seleccionado.    |
 | `/cancel`                      | Interrumpe la petición activa y vacía la cola de peticiones pendientes.                            |
+| `/fill [record\|new]`          | Rellena un registro del formulario; `/schema` vuelve al formulario.                                |
 | `/exit`                        | Vuelve a la shell; pide confirmación si hay una propuesta sin aplicar.                             |
+
+## Comandos mientras rellenas un formulario
+
+Después de `/fill`, el texto sin prefijo pide al modelo que responda o dibuje. Los comandos de proveedores,
+modelos, estado, privacidad y cancelación son los mismos. Estos son distintos:
+
+| Comando                  | Finalidad                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `/schema`                | Trabaja en el propio formulario; el registro sigue abierto.                                           |
+| `/fill [record\|new]`    | Abre un registro guardado o empieza otro.                                                             |
+| `/save`, `/save --draft` | Comprueba y guarda el registro, o guarda un trabajo sin terminar.                                     |
+| `/undo`, `/redo`         | Deshace todo lo que dibujó la última petición, o lo vuelve a dibujar. Las respuestas se quedan.       |
+| `/new`                   | Empieza de nuevo la conversación; el registro se queda como está.                                     |
+| `/cancel`                | Detiene la petición y vacía la cola de peticiones pendientes. `/cancel row` descarta la fila abierta. |
+| `/help [command]`        | Lista los comandos o explica uno.                                                                     |
+| `/exit`                  | Vuelve a la shell; pide confirmación si el registro no está guardado.                                 |
+
+Los comandos de [Rellenar formularios](/es/cli/fill-in-forms#comandos) funcionan con una barra, como
+`/inspect`, `/set` y `/draw`.
 
 ## Estado
 
 El estado es local: no contacta con ningún proveedor ni consulta saldos de créditos:
 
 ```ansi
-form0(ai)> /status
+form0(schema,ai)> /status
 
 AI authoring status
   Schema:             /project/form.schema.json
@@ -66,11 +86,12 @@ Una petición cambia el estado del prompt y muestra el modelo activo:
 
 ```ansi
 [AI] Thinking with openai-codex/gpt-5.6-luna…
-form0(ai,busy)>
+form0(schema,ai,busy)>
 ```
 
-Con el servidor de vista previa en ejecución, el prompt es `form0(server,ai,busy)>`. Al terminar el
-procesamiento, vuelve a `form0(ai)>` o `form0(server,ai)>`.
+Con el servidor de vista previa en ejecución, el prompt es `form0(server,schema,ai,busy)>`. Al terminar el
+procesamiento, vuelve a `form0(schema,ai)>` o `form0(server,schema,ai)>`. Mientras rellenas un formulario, el
+prompt tiene `fill` en lugar de `schema`, y la fila abierta si la hay.
 
 Pulsar Intro en una línea vacía no hace nada salvo volver a mostrar el prompt actual. El texto en
 lenguaje natural que se introduce mientras la CLI está ocupada se pone en cola en orden FIFO, y la

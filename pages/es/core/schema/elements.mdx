@@ -11,7 +11,7 @@ campos mediante su propio array `elements`.
 ## Claves y nombres de datos
 
 - `data_name`: identificador legible que se usa como clave del valor en el estado del motor (único; solo minúsculas a-z, 0-9 y guion bajo; máximo 42 caracteres)
-- `key`: identificador interno, normalmente derivado de `data_name` (único, hexadecimal, 8 caracteres)
+- `key`: identificador interno, normalmente derivado de `data_name` cuando se crea el campo (único, hexadecimal, 8 caracteres). Consérvalo al renombrar el campo: los registros guardan las respuestas por clave.
 
 Para hacer referencia a campos en condiciones o en `title_field.elements`, puedes usar `key` o `data_name`. Al escribir esquemas a mano, `data_name` suele ser más práctico porque es más fácil de recordar.
 

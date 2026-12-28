@@ -24,6 +24,8 @@ changement. Un paquet absent de la ligne n’est pas concerné.
 
 | Date         | Changement                                                                                                                                                                            | Versions                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [Un champ numérique commence avec sa valeur par défaut 0](#un-champ-numérique-commence-avec-sa-valeur-par-défaut-0)                                                                   | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
+| `YYYY-MM-DD` | [Un champ renommé garde sa clé](#un-champ-renommé-garde-sa-clé)                                                                                                                       | core X.Y.Z, cli X.Y.Z                                      |
 | `2026-10-31` | [Les lignes vides enregistrées restent dans l’enregistrement](#les-lignes-vides-enregistrées-restent-dans-lenregistrement)                                                            | core 0.11.0, react 0.10.0, react-native 0.11.0, cli 0.10.0 |
 | `2026-10-30` | [Les valeurs des champs sont vérifiées par type](#les-valeurs-des-champs-sont-vérifiées-par-type)                                                                                     | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
 | `2026-10-30` | [Les schémas qui effacent les valeurs masquées exigent que tous les paquets soient à jour](#les-schémas-qui-effacent-les-valeurs-masquées-exigent-que-tous-les-paquets-soient-à-jour) | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
@@ -40,6 +42,35 @@ Chaque binding dépend d’une version correspondante de `form0-core` : installe
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## Un champ numérique commence avec sa valeur par défaut 0
+
+**Publié :** YYYY-MM-DD
+
+**S’applique à partir de :** `form0-core` X.Y.Z, `form0-react` X.Y.Z, `form0-react-native` X.Y.Z, `form0-cli` X.Y.Z
+
+**Agissez si** un schéma a un `NumericField` dont la `default_value` est `0`. Le champ commençait vide auparavant. Il commence désormais avec 0 : un champ obligatoire a déjà sa réponse, une condition qui le compare à 0 est remplie et les calculs lisent 0. Cela vaut aussi pour un enregistrement sauvegardé avant que le champ soit dans le formulaire. Un enregistrement sauvegardé avec le champ vide le garde vide.
+
+**Que faire :** Pour que le champ commence vide, mettez sa `default_value` à `null`. Les schémas que form0-cli a importés de Form.io peuvent avoir de telles valeurs par défaut.
+
+**Vérifiez :** Ouvrez un formulaire vierge et confirmez que chaque champ numérique commence comme vous le voulez.
+
+## Un champ renommé garde sa clé
+
+**Publié :** YYYY-MM-DD
+
+**S’applique à partir de :** `form0-core` X.Y.Z, `form0-cli` X.Y.Z
+
+**Agissez si** l’une de ces conditions est vraie :
+
+- Votre application change un `data_name` avec `applyFormMutationBatch()`, puis utilise la nouvelle clé du champ.
+- Vous avez renommé un champ avec `schema edit` ou `form0 ai`, et vous avez des enregistrements antérieurs au changement.
+
+Renommer un champ lui donnait auparavant une autre `key`. Les enregistrements stockent les réponses par clé : le champ n’affichait donc plus les réponses sauvegardées avant. Il garde désormais sa clé.
+
+**Que faire :** Retirez le code qui déplace les réponses de l’ancienne clé vers la nouvelle. Si un champ a déjà une autre clé, les enregistrements antérieurs au changement gardent sa réponse sous la clé précédente. Copiez ces réponses vers la clé actuelle dans vos enregistrements stockés, ou remettez la `key` précédente dans le schéma, ainsi que dans les conditions qui l’utilisent. Les enregistrements sauvegardés depuis ont la réponse sous la clé actuelle.
+
+**Vérifiez :** Renommez un champ et confirmez que sa `key` dans le schéma est la même. Ouvrez ensuite un enregistrement sauvegardé avant et confirmez que la réponse y est.
 
 ## Les lignes vides enregistrées restent dans l’enregistrement
 

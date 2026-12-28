@@ -6,7 +6,28 @@ description: Load a schema into the interactive shell and edit it with your conf
 <PageBadges />
 
 Use `load` to select a schema interactively, or `load <file>` to choose one directly. When a schema
-is loaded, `schema edit` opens it with the editor configured through `EDITOR` or `VISUAL`.
+is loaded, `schema edit` lets you change it one field at a time, in the editor configured through
+`EDITOR` or `VISUAL`. [Edit your first schema](/getting-started/schema-edit) shows it step by step.
 
-The CLI validates saved changes before adopting them. Use the [Core schema documentation](/core/schema/form)
+| Command                                 | Purpose                                                          |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| `preview`                               | List the form's fields, each with the id that the commands take. |
+| `add <type> before\|after\|inside <id>` | Add a field next to another, or at the end of a section.         |
+| `edit <id>`                             | Change a field.                                                  |
+| `move <id> before\|after\|inside <id>`  | Move a field with everything in it.                              |
+| `remove <id>`                           | Remove a field.                                                  |
+
+Ids follow the order of the fields, so run `preview` again after you add, move, or remove one.
+
+## What the CLI checks
+
+- **An edit that brings an error isn't saved.** The CLI says what is wrong and offers to open your text
+  again.
+- **A field that something still reads isn't removed.** The CLI lists the calculations, conditions, and
+  events that read it.
+- **A field that you rename keeps its `key`**, so saved records keep their answers. The CLI lists the
+  calculations, events, and conditions that change with the name, and asks before it saves. If your
+  events still hold the old name as text, for example in a variable, it says so: change it there too.
+
+Use the [Core schema documentation](/core/schema/form)
 for field and form syntax.

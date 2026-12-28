@@ -78,6 +78,7 @@ const documentationItems = [
         doc("cli/ai-authoring/getting-started", "Getting started"),
         doc("cli/ai-authoring/providers-models", "Providers and models"),
         doc("cli/ai-authoring/authoring-workflow", "Authoring workflow"),
+        doc("cli/ai-authoring/fill-in-forms", "Fill in forms with AI"),
         doc("cli/ai-authoring/commands-status", "Commands and status"),
         doc("cli/ai-authoring/privacy-security", "Privacy and security"),
         doc("cli/ai-authoring/limitations-troubleshooting", "Limitations and troubleshooting"),
@@ -89,6 +90,9 @@ const documentationItems = [
         doc("cli/schemas/watch-test", "Watch and test"),
         doc("cli/schemas/import-export-csv", "Import and export CSV"),
       ]),
+      doc("cli/fill-in-forms", "Fill in forms", {
+        badge: { label: "Preview", color: "yellow" },
+      }),
       category("Local development", [
         doc("cli/local-development/live-preview", "Live preview server"),
         doc("cli/local-development/app-development-servers", "App development servers"),
@@ -201,6 +205,7 @@ const documentationItems = [
       }),
       doc("core/security", "Executable schema security"),
       doc("core/output-records", "Output and records"),
+      doc("core/form-commands", "Commands for applications"),
     ],
     { icon: "nav-cpu" },
   ),

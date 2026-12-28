@@ -1,0 +1,196 @@
+---
+title: Commandes pour les applications
+description: Remplissez un formulaire ou modifiez son schéma depuis votre propre code, avec des commandes qui vérifient chaque étape.
+---
+
+<PageBadges />
+
+form0-core a deux ensembles de commandes pour le code qui travaille sur un formulaire sans écran, comme un
+script, une importation ou un agent d’IA :
+
+- **Les commandes de formulaire** remplissent un enregistrement : elles répondent à des champs, ajoutent
+  des lignes et dessinent le plan d’un bâtiment.
+- **Les opérations de schéma** modifient le formulaire lui-même : elles ajoutent, mettent à jour, déplacent
+  et suppriment des champs.
+
+Les unes et les autres sont de simples données : elles peuvent venir d’un fichier, d’une file d’attente ou
+de l’appel d’outil d’un modèle. Elles vérifient ce qu’elles reçoivent et disent ce qu’elles ont fait.
+form0-cli les utilise pour [remplir des formulaires](/fr/cli/fill-in-forms) et pour
+[modifier des schémas](/fr/getting-started/schema-edit).
+
+Pour afficher un formulaire à une personne, utilisez plutôt les [bindings](/fr/bindings/overview).
+
+## Remplir un formulaire
+
+`createFormSession()` ouvre un formulaire, avec ses événements et sa validation. `createFormCommands()`
+exécute des commandes dessus :
+
+```js
+import { readFile, writeFile } from "node:fs/promises"
+import { createFormCommands, createFormSession, expandBuildingPlanSchema } from "form0-core"
+
+const authored = JSON.parse(await readFile("form.schema.json", "utf8"))
+const { schema } = expandBuildingPlanSchema(authored)
+
+const session = await createFormSession({ schema })
+const commands = createFormCommands({
+  schema,
+  session,
+  store: {
+    write: (record) => writeFile("record.json", JSON.stringify(record, null, 2)),
+  },
+})
+
+await commands.open()
+const answer = await commands.run({
+  command: "set",
+  values: { building_name: "North hall", overall_condition: "urgent" },
+})
+```
+
+`expandBuildingPlanSchema()` prépare les plans de bâtiment du formulaire. Un formulaire qui n’en a pas
+reste tel quel.
+
+Pour reprendre un enregistrement sauvegardé, donnez-le à la session :
+`createFormSession({ schema, record })`.
+
+### Lire la réponse
+
+Chaque commande renvoie une réponse. Voici celle de l’exemple ci-dessus, sans ses listes vides :
+
+```json
+{
+  "command": "set",
+  "status": "applied",
+  "notices": [
+    {
+      "title": "Urgent follow-up",
+      "message": "Describe the observation and record the next action and a follow-up contact."
+    }
+  ],
+  "question": null,
+  "row": null,
+  "problems": 4,
+  "changed": [
+    {
+      "kind": "form",
+      "what": [
+        { "field": "building_name", "from": null, "to": "North hall" },
+        { "field": "overall_condition", "from": null, "to": "urgent" },
+        { "field": "follow_up_priority", "from": null, "to": "Urgent follow-up" }
+      ]
+    }
+  ],
+  "shown": [{ "field": "urgent_details", "required": true }]
+}
+```
+
+| Propriété                       | Signification                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `status`                        | `applied`, `unchanged`, `refused` (rien n’a été fait) ou `needs_answer`.                                  |
+| `issues`                        | Ce qui n’a pas pu être fait et pourquoi, chacun avec un `code` stable et un `message`.                    |
+| `created`, `changed`, `removed` | Les lignes, les réponses et les parties du plan.                                                          |
+| `shown`, `hidden`               | Les champs que le formulaire demande maintenant, ou ne demande plus.                                      |
+| `notices`                       | Les messages de [`ALERT()`](/fr/core/builtins/events/alert).                                              |
+| `question`                      | Une question de [`MESSAGEBOX()`](/fr/core/builtins/events/messagebox), jusqu’à ce que `answer` y réponde. |
+| `row`                           | La ligne ouverte, s’il y en a une.                                                                        |
+| `problems`                      | Le nombre de choses qui empêchent de sauvegarder la ligne ouverte ou le formulaire.                       |
+
+Une commande incorrecte ne lève pas d’erreur : elle renvoie `refused`. Les messages sont dans la `locale`
+que vous passez à `createFormCommands()` : `en`, `es`, `fr` ou `it`.
+
+### Sauvegarder l’enregistrement
+
+`{ command: "save" }` vérifie le formulaire, puis appelle `store.write()` avec
+l’[enregistrement structuré](/fr/core/output-records). S’il manque quelque chose, la commande est refusée et
+rien n’est écrit. `{ command: "save", draft: true }` écrit un travail inachevé, marqué par `draft: true`.
+`commands.hasUnsavedChanges()` indique si quelque chose a changé depuis la dernière sauvegarde.
+
+### Lister les commandes
+
+`commands.definitions` contient toutes les commandes que ce formulaire accepte. `describeFormCommands()` en
+fait des descriptions avec leurs arguments, prêtes pour une page d’aide ou pour l’outil d’un modèle :
+
+```js
+import { describeFormCommands } from "form0-core"
+
+const description = describeFormCommands(commands.definitions)
+```
+
+## Modifier un schéma
+
+`applyFormMutationBatch()` applique une liste d’opérations à une copie du schéma et valide le résultat :
+
+```js
+import { applyFormMutationBatch, getFormSchemaRevision } from "form0-core"
+
+const result = applyFormMutationBatch({
+  schema,
+  baseRevision: getFormSchemaRevision(schema),
+  operations: [
+    {
+      op: "updateField",
+      fieldKey: "building_length_m",
+      changes: { data_name: "length_m" },
+    },
+  ],
+})
+
+if (result.valid) await save(result.schema)
+else console.error(result.diagnostics)
+```
+
+Donnez-lui le schéma tel que son auteur l’a écrit, pas le schéma étendu. `fieldKey` est la `key` du champ.
+Si une opération échoue ou si le résultat n’est pas valide, rien n’est appliqué et `diagnostics` dit
+pourquoi. Un champ qui est encore lu n’est pas supprimé : son diagnostic liste dans `references` ce qui le
+lit.
+
+`getFormAuthoringContext({ schema }).mutationOperationCatalog` décrit chaque opération avec un exemple.
+
+### Renommer un champ
+
+Un nouveau `data_name` laisse la `key` du champ telle quelle : les enregistrements sauvegardés avant le
+renommage gardent donc leurs réponses. Les calculs, les conditions et les événements qui lisent le champ par
+son nom sont mis à jour. `semanticDiff` les liste, pour que vous puissiez les montrer avant de sauvegarder :
+
+```json
+[
+  {
+    "index": 0,
+    "op": "updateField",
+    "summary": "Updated field 'building_length_m'",
+    "renamed": { "from": "building_length_m", "to": "length_m" },
+    "references": ["CalculatedField:footprint_m2"]
+  }
+]
+```
+
+Le code des événements peut aussi contenir un nom d’une façon qui ne peut pas être suivie, par exemple dans
+une variable :
+
+```js
+const target = "building_length_m"
+SETVALUE(target, 12)
+```
+
+Ce code n’est pas modifié. Le résultat a alors un diagnostic avec le code `old_name_in_events` et la gravité
+`warning`. Corrigez l’événement avec `setFormEventCode`.
+
+Le code propre à votre application ne fait pas partie du schéma. Mettez à jour les endroits où il utilise
+l’ancien `data_name`.
+
+### Modifier les questions du plan d’un bâtiment
+
+Pour une question dans une [`BuildingPlanSection`](/fr/core/fields/containers#buildingplansection), ajoutez
+`planNode` à l’opération. Il indique la `key` du plan et l’élément sur lequel porte la question :
+
+```json
+{
+  "op": "updateField",
+  "fieldKey": "damp",
+  "planNode": { "planKey": "building_plan", "node": "walls" },
+  "changes": { "label": "Is the wall damp?" }
+}
+```
+
+`updatePlanNode` modifie les autres réglages d’un élément.

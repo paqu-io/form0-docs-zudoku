@@ -11,7 +11,7 @@ d'autres champs grâce à leur propre tableau `elements`.
 ## Clés et noms de données
 
 - `data_name` : identifiant lisible utilisé comme clé de la valeur dans l'état du moteur (unique ; uniquement minuscules a-z, 0-9 et tiret bas ; 42 caractères maximum)
-- `key` : identifiant interne, généralement dérivé de `data_name` (unique, hexadécimal, 8 caractères)
+- `key` : identifiant interne, généralement dérivé de `data_name` à la création du champ (unique, hexadécimal, 8 caractères). Gardez-le quand vous renommez le champ : les enregistrements stockent les réponses par clé.
 
 Pour faire référence à des champs dans des conditions ou dans `title_field.elements`, vous pouvez utiliser `key` ou `data_name`. Lorsque vous écrivez un schéma à la main, `data_name` est souvent plus pratique, car plus facile à retenir.
 

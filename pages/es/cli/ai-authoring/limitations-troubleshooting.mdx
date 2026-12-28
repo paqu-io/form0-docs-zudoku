@@ -7,11 +7,12 @@ description: Conoce los límites de la vista previa y resuelve fallos de autenti
 
 ## Límites actuales de la vista previa
 
-La creación con IA se limita intencionadamente a crear y editar esquemas form0 de forma interactiva.
-Esta vista previa no incluye:
+La creación con IA se limita intencionadamente al trabajo interactivo con esquemas form0 y con el registro
+que rellenas. Esta vista previa no incluye:
 
 - generación desatendida o sin interfaz, ni aplicación automática
-- rellenado, extracción o inferencia de registros, ni análisis de envíos
+- extracción de datos de archivos, ni análisis de envíos guardados
+- fotos, vídeos ni firmas mientras rellenas un formulario
 - acceso arbitrario al sistema de archivos, a la shell, a la web, a MCP, a extensiones o a skills de terceros
 - generación de formularios a partir de imágenes, PDF u otros contenidos multimodales
 - generación de helpers personalizados de uso general fuera de los cálculos y del código de eventos del formulario
@@ -29,10 +30,10 @@ La autenticación y la selección del modelo son pasos distintos. Consulta los p
 autentícate si es necesario y selecciona un identificador de modelo exacto:
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login <provider> <api_key|oauth>
-form0(ai)> /models <provider>
-form0(ai)> /model <provider>/<model>
+form0(schema,ai)> /providers
+form0(schema,ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /models <provider>
+form0(schema,ai)> /model <provider>/<model>
 ```
 
 Usa `/status` o `/model` sin argumentos para comprobar la selección actual.

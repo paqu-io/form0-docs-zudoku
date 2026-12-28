@@ -1,6 +1,6 @@
 ---
 title: Création avec IA
-description: Générez et modifiez des schémas form0 au moyen de lots de mutations d’IA relus et validés.
+description: Générez et modifiez des schémas form0 au moyen de lots de mutations d’IA relus et validés, ou remplissez des formulaires avec IA.
 ---
 
 <PageBadges />
@@ -15,7 +15,9 @@ JavaScript d’événements générés.
 
 La création avec IA ajoute à form0-cli un mode conversationnel de création de schémas. Elle
 travaille sur des schémas form0 ordinaires : le fichier final ne contient ni historique de
-conversation, ni configuration de fournisseur, ni données de mutation.
+conversation, ni configuration de fournisseur, ni données de mutation. Dans le même mode, `/fill`
+travaille sur un enregistrement du formulaire : voir
+[Remplir des formulaires avec IA](/fr/cli/ai-authoring/fill-in-forms).
 
 Lancez-la directement avec un schéma, ou entrez dans le mode IA depuis le shell interactif :
 
@@ -26,7 +28,7 @@ form0 ai [schema]
 ```ansi
 form0> serve
 form0(server)> ai
-form0(server,ai)> Add a calculated total from quantity and unit price
+form0(server,schema,ai)> Add a calculated total from quantity and unit price
 ```
 
 Le mode IA ne lance pas le serveur d’aperçu. Si un serveur est déjà en cours d’exécution, les
@@ -50,6 +52,7 @@ ajoutées automatiquement.
 - [Prise en main](/fr/cli/ai-authoring/getting-started) couvre la configuration et une première session de création.
 - [Fournisseurs et modèles](/fr/cli/ai-authoring/providers-models) explique l’authentification Pi et la persistance du modèle.
 - [Flux de création](/fr/cli/ai-authoring/authoring-workflow) couvre les brouillons, la validation, l’approbation et les conflits.
+- [Remplir des formulaires avec IA](/fr/cli/ai-authoring/fill-in-forms) explique comment répondre à un formulaire et dessiner le plan du bâtiment.
 - [Commandes et état](/fr/cli/ai-authoring/commands-status) documente toutes les commandes du mode IA et leur comportement pendant un traitement.
 - [Confidentialité et sécurité](/fr/cli/ai-authoring/privacy-security) définit les limites des données et la politique cloud.
 - [Limites et résolution des problèmes](/fr/cli/ai-authoring/limitations-troubleshooting) décrit les contraintes de la préversion et les échecs courants.

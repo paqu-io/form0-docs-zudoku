@@ -1,0 +1,194 @@
+---
+title: Comandos para aplicaciones
+description: Rellena un formulario o cambia su esquema desde tu propio código, con comandos que comprueban cada paso.
+---
+
+<PageBadges />
+
+form0-core tiene dos conjuntos de comandos para el código que trabaja con un formulario sin pantalla, como
+un script, una importación o un agente de IA:
+
+- **Comandos del formulario**: rellenan un registro. Responden a campos, añaden filas y dibujan el plano de
+  un edificio.
+- **Operaciones del esquema**: cambian el propio formulario. Añaden, actualizan, mueven y eliminan campos.
+
+Ambos son datos simples, así que pueden venir de un archivo, de una cola o de la llamada a una herramienta
+de un modelo. Ambos comprueban lo que reciben y dicen lo que han hecho. form0-cli los usa para
+[rellenar formularios](/es/cli/fill-in-forms) y para
+[editar esquemas](/es/getting-started/schema-edit).
+
+Para mostrar un formulario a una persona, usa los [bindings](/es/bindings/overview).
+
+## Rellena un formulario
+
+`createFormSession()` abre un formulario, con sus eventos y su validación. `createFormCommands()` ejecuta
+comandos sobre él:
+
+```js
+import { readFile, writeFile } from "node:fs/promises"
+import { createFormCommands, createFormSession, expandBuildingPlanSchema } from "form0-core"
+
+const authored = JSON.parse(await readFile("form.schema.json", "utf8"))
+const { schema } = expandBuildingPlanSchema(authored)
+
+const session = await createFormSession({ schema })
+const commands = createFormCommands({
+  schema,
+  session,
+  store: {
+    write: (record) => writeFile("record.json", JSON.stringify(record, null, 2)),
+  },
+})
+
+await commands.open()
+const answer = await commands.run({
+  command: "set",
+  values: { building_name: "North hall", overall_condition: "urgent" },
+})
+```
+
+`expandBuildingPlanSchema()` prepara los planos de edificio del formulario. Deja como está un formulario
+que no tenga ninguno.
+
+Para continuar con un registro guardado, pásalo a la sesión: `createFormSession({ schema, record })`.
+
+### Lee la respuesta
+
+Cada comando devuelve una respuesta. Esta es la del ejemplo anterior, sin sus listas vacías:
+
+```json
+{
+  "command": "set",
+  "status": "applied",
+  "notices": [
+    {
+      "title": "Urgent follow-up",
+      "message": "Describe the observation and record the next action and a follow-up contact."
+    }
+  ],
+  "question": null,
+  "row": null,
+  "problems": 4,
+  "changed": [
+    {
+      "kind": "form",
+      "what": [
+        { "field": "building_name", "from": null, "to": "North hall" },
+        { "field": "overall_condition", "from": null, "to": "urgent" },
+        { "field": "follow_up_priority", "from": null, "to": "Urgent follow-up" }
+      ]
+    }
+  ],
+  "shown": [{ "field": "urgent_details", "required": true }]
+}
+```
+
+| Propiedad                       | Significado                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `status`                        | `applied`, `unchanged`, `refused` (no se hizo nada) o `needs_answer`.                                  |
+| `issues`                        | Lo que no se pudo hacer y por qué, cada uno con un `code` estable y un `message`.                      |
+| `created`, `changed`, `removed` | Filas, respuestas y partes del plano.                                                                  |
+| `shown`, `hidden`               | Campos que el formulario pregunta ahora, o que ya no pregunta.                                         |
+| `notices`                       | Mensajes de [`ALERT()`](/es/core/builtins/events/alert).                                               |
+| `question`                      | Una pregunta de [`MESSAGEBOX()`](/es/core/builtins/events/messagebox), hasta que `answer` la responda. |
+| `row`                           | La fila abierta, si la hay.                                                                            |
+| `problems`                      | Cuántas cosas impiden guardar la fila abierta o el formulario.                                         |
+
+Un comando incorrecto no lanza un error: devuelve `refused`. Los mensajes están en el `locale` que pases a
+`createFormCommands()`: `en`, `es`, `fr` o `it`.
+
+### Guarda el registro
+
+`{ command: "save" }` comprueba el formulario y después llama a `store.write()` con el
+[registro estructurado](/es/core/output-records). Si falta algo, se rechaza y no se escribe nada.
+`{ command: "save", draft: true }` escribe un trabajo sin terminar, marcado con `draft: true`.
+`commands.hasUnsavedChanges()` indica si algo cambió desde el último guardado.
+
+### Lista los comandos
+
+`commands.definitions` contiene todos los comandos que admite este formulario. `describeFormCommands()` los
+convierte en descripciones con sus argumentos, listas para una página de ayuda o para la herramienta de un
+modelo:
+
+```js
+import { describeFormCommands } from "form0-core"
+
+const description = describeFormCommands(commands.definitions)
+```
+
+## Cambia un esquema
+
+`applyFormMutationBatch()` aplica una lista de operaciones a una copia del esquema y valida el resultado:
+
+```js
+import { applyFormMutationBatch, getFormSchemaRevision } from "form0-core"
+
+const result = applyFormMutationBatch({
+  schema,
+  baseRevision: getFormSchemaRevision(schema),
+  operations: [
+    {
+      op: "updateField",
+      fieldKey: "building_length_m",
+      changes: { data_name: "length_m" },
+    },
+  ],
+})
+
+if (result.valid) await save(result.schema)
+else console.error(result.diagnostics)
+```
+
+Pásale el esquema tal como lo escribió su autor, no el expandido. `fieldKey` es la `key` del campo. Si una
+operación falla o el resultado no es válido, no se aplica nada y `diagnostics` indica por qué. Un campo que
+algo todavía lee no se elimina: su diagnóstico lista en `references` lo que lo lee.
+
+`getFormAuthoringContext({ schema }).mutationOperationCatalog` describe cada operación con un ejemplo.
+
+### Cambia el nombre de un campo
+
+Un nuevo `data_name` deja la `key` del campo como está, así que los registros guardados antes conservan sus
+respuestas. Los cálculos, las condiciones y los eventos que leen el campo por su nombre se actualizan.
+`semanticDiff` los lista, para que puedas mostrarlos antes de guardar:
+
+```json
+[
+  {
+    "index": 0,
+    "op": "updateField",
+    "summary": "Updated field 'building_length_m'",
+    "renamed": { "from": "building_length_m", "to": "length_m" },
+    "references": ["CalculatedField:footprint_m2"]
+  }
+]
+```
+
+El código de los eventos también puede tener un nombre de una forma que no se puede seguir, por ejemplo en
+una variable:
+
+```js
+const target = "building_length_m"
+SETVALUE(target, 12)
+```
+
+Ese código no se cambia. El resultado tiene entonces un diagnóstico con el código `old_name_in_events` y la
+gravedad `warning`. Corrige el evento con `setFormEventCode`.
+
+El código propio de tu aplicación no forma parte del esquema. Actualiza los lugares donde use el
+`data_name` anterior.
+
+### Cambia las preguntas del plano de un edificio
+
+Para una pregunta dentro de una [`BuildingPlanSection`](/es/core/fields/containers#buildingplansection),
+añade `planNode` a la operación. Indica la `key` del plano y el elemento en el que está la pregunta:
+
+```json
+{
+  "op": "updateField",
+  "fieldKey": "damp",
+  "planNode": { "planKey": "building_plan", "node": "walls" },
+  "changes": { "label": "Is the wall damp?" }
+}
+```
+
+`updatePlanNode` cambia los demás ajustes de un elemento.

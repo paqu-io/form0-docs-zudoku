@@ -6,7 +6,7 @@ description: Trabaja con un esquema de formulario cargado en una sesión persist
 <PageBadges />
 
 Ejecuta `form0` sin argumentos para iniciar la shell interactiva. Una sesión puede mantener un
-esquema cargado mientras lo validas, lo previsualizas, lo ejecutas, lo observas, lo editas o lo sirves.
+esquema cargado mientras lo validas, lo previsualizas, lo ejecutas, lo observas, lo editas, lo sirves o lo rellenas.
 
 Usa `help` para ver los comandos disponibles en el modo actual, `status` para consultar el estado de
 la sesión y `exit` para salir de la CLI. Comandos como `load`, `schema edit` y `serve` actualizan el
@@ -14,13 +14,15 @@ prompt para mostrar el estado activo de la sesión.
 
 ## Sintaxis de comandos por modo
 
-| Prompt              | Comportamiento de la entrada                                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `form0>`            | Introduce los comandos de la shell sin prefijo.                                                                                         |
-| `form0(server)>`    | Introduce los comandos compatibles con el servidor que muestra `help`, como `validate`, `preview`, `serve status`, `serve stop` o `ai`. |
-| `form0(schema)>`    | Introduce los comandos del editor de esquemas sin prefijo.                                                                              |
-| `form0(ai)>`        | El texto sin prefijo se envía al modelo; las acciones de la CLI siempre empiezan por `/`.                                               |
-| `form0(server,ai)>` | Usa los comandos con barra del modo IA, como `/preview`, `/validate`, `/serve status` y `/serve stop`.                                  |
+| Prompt                     | Comportamiento de la entrada                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `form0>`                   | Introduce los comandos de la shell sin prefijo.                                                                                         |
+| `form0(server)>`           | Introduce los comandos compatibles con el servidor que muestra `help`, como `validate`, `preview`, `serve status`, `serve stop` o `ai`. |
+| `form0(schema)>`           | Introduce los comandos del editor de esquemas sin prefijo.                                                                              |
+| `form0(schema,ai)>`        | El texto sin prefijo se envía al modelo; las acciones de la CLI siempre empiezan por `/`.                                               |
+| `form0(server,schema,ai)>` | Usa los comandos con barra del modo IA, como `/preview`, `/validate`, `/serve status` y `/serve stop`.                                  |
+| `form0(fill,ai)>`          | El texto sin prefijo pide al modelo que rellene el formulario; los comandos escritos empiezan por `/`.                                  |
+| `form>`                    | Introduce los comandos que [rellenan un formulario](/es/cli/fill-in-forms).                                                             |
 
 Así, las peticiones en lenguaje natural no son ambiguas en el modo IA, y el resto de la shell conserva
 su sintaxis concisa.

@@ -1,6 +1,6 @@
 ---
 title: Creación con IA
-description: Genera y edita esquemas form0 mediante lotes de mutaciones con IA, revisados y validados.
+description: Genera y edita esquemas form0 mediante lotes de mutaciones con IA, revisados y validados, o rellena formularios con IA.
 ---
 
 <PageBadges />
@@ -15,7 +15,8 @@ JavaScript de eventos generados.
 
 La creación con IA añade a form0-cli un modo conversacional para crear esquemas. Trabaja con
 esquemas form0 normales: el archivo final no contiene el historial de la conversación, la
-configuración del proveedor ni datos de mutaciones.
+configuración del proveedor ni datos de mutaciones. En el mismo modo, `/fill` trabaja con un registro
+del formulario: consulta [Rellenar formularios con IA](/es/cli/ai-authoring/fill-in-forms).
 
 Empieza directamente con un esquema o entra en el modo IA desde la shell interactiva:
 
@@ -26,7 +27,7 @@ form0 ai [schema]
 ```ansi
 form0> serve
 form0(server)> ai
-form0(server,ai)> Add a calculated total from quantity and unit price
+form0(server,schema,ai)> Add a calculated total from quantity and unit price
 ```
 
 El modo IA no inicia el servidor de vista previa. Si ya hay un servidor en ejecución, los borradores
@@ -49,6 +50,7 @@ metadatos de IA añadidos automáticamente.
 - [Primeros pasos](/es/cli/ai-authoring/getting-started) explica la configuración y una primera sesión de creación.
 - [Proveedores y modelos](/es/cli/ai-authoring/providers-models) explica la autenticación de Pi y la persistencia del modelo.
 - [Flujo de creación](/es/cli/ai-authoring/authoring-workflow) trata los borradores, la validación, la aprobación y los conflictos.
+- [Rellenar formularios con IA](/es/cli/ai-authoring/fill-in-forms) explica cómo responder a un formulario y dibujar el plano del edificio.
 - [Comandos y estado](/es/cli/ai-authoring/commands-status) documenta todos los comandos del modo IA y su comportamiento mientras está ocupado.
 - [Privacidad y seguridad](/es/cli/ai-authoring/privacy-security) define los límites de los datos y la política de nube.
 - [Limitaciones y solución de problemas](/es/cli/ai-authoring/limitations-troubleshooting) describe las restricciones de la vista previa y los fallos habituales.

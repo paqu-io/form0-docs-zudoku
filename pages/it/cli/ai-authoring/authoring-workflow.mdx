@@ -19,9 +19,16 @@ semantiche:
 - `setTitleField` e `setStatusField`
 - `setCalculation`
 - `setFormEventCode`
+- `updatePlanNode`, per le impostazioni di un elemento della pianta di un edificio
 
-I campi sono identificati da chiavi stabili. Le ridenominazioni sicure aggiornano i riferimenti
-riconosciuti; le rimozioni non sicure e le destinazioni non risolte vengono rifiutate.
+I campi sono identificati da chiavi stabili, comprese le domande che hai aggiunto dentro la pianta di un
+edificio. Un campo che qualcosa legge ancora non viene rimosso, e le destinazioni non risolte vengono
+rifiutate.
+
+Un campo rinominato mantiene la sua chiave, quindi i record salvati conservano le loro risposte. I calcoli, le
+condizioni e gli eventi che lo leggono per nome vengono aggiornati, e la CLI li elenca con la proposta. Se gli
+eventi hanno ancora il vecchio nome come testo, per esempio in una variabile, la CLI lo dice: controlla quel
+codice prima di applicare.
 
 ## Validazione prima dell'anteprima
 
@@ -45,9 +52,12 @@ basa.
 Dopo una proposta valida, ispeziona il modulo di lavoro e il diff cumulativo:
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
 ```
+
+`/preview`, o `/p`, stampa i campi del modulo. La pianta di un edificio mostra le domande che vi hai aggiunto,
+e non i campi propri della pianta.
 
 `/diff` confronta lo schema al momento dell'ingresso in modalità IA con lo schema di lavoro
 corrente, incluse le modifiche applicate e quelle in sospeso. `/diff --pending` confronta l'ultimo
@@ -68,7 +78,7 @@ draft**. Si tratta comunque di un'anteprima in memoria.
 Applicare è l'unica operazione che scrive la proposta:
 
 ```ansi
-form0(ai)> /apply [schema-path]
+form0(schema,ai)> /apply [schema-path]
 ```
 
 Prima di scrivere, la CLI ricalcola la revisione su disco. Se corrisponde, lo schema viene scritto
@@ -78,7 +88,7 @@ modulo, l'applicazione chiede un percorso e una conferma prima di sovrascrivere 
 Scartare abbandona la proposta in sospeso e ripristina nel browser l'anteprima dello schema salvato:
 
 ```ansi
-form0(ai)> /discard
+form0(schema,ai)> /discard
 ```
 
 Uscire dalla modalità IA ripristina l'anteprima allo stesso modo. Se una proposta non è ancora stata
@@ -98,9 +108,9 @@ L'annullamento non riscrive il file in modo silenzioso. Prepara come nuova propo
 salvato durante la sessione IA corrente:
 
 ```ansi
-form0(ai)> /undo
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /undo
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 Ispeziona e applica esplicitamente quella proposta. L'annullamento è limitato alla sessione; non è

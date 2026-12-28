@@ -1,11 +1,15 @@
 ---
 title: AI authoring privacy and security
-description: Understand full-schema transmission, cloud policy, consent, local storage, and restricted documentation access.
+description: Understand what is sent for a schema or a record, cloud policy, consent, local storage, and restricted documentation access.
 ---
 
 <PageBadges />
 
 ## What enters model context
+
+What is sent depends on what you work on: the form's schema, or a record that you fill in.
+
+### When you change the schema
 
 Each request contains the complete current form schema and the installed form0 authoring catalog.
 This full context is required so the agent can preserve structure, resolve references, and validate
@@ -21,6 +25,17 @@ The model does not receive:
 
 Schema attributes, including paths and AI metadata already present in the form, are part of the
 complete schema and are therefore included.
+
+### When you fill in a form
+
+After `/fill`, the model receives:
+
+- your requests
+- the form's questions, with their choices and AI metadata
+- the answers it reads, and those that a command changes or gives back
+
+It does not receive photos, videos, or signatures, nor the author, project, and dates of the record.
+Answers can be about other people: check that you may share them with the provider.
 
 ## Cloud policy from schema metadata
 
@@ -45,6 +60,9 @@ the AI session and asks again after switching cloud providers. Otherwise, enteri
 selecting or authenticating a cloud provider counts as consent after the CLI explains that the full
 schema is transmitted.
 
+Filling in a form is different: the CLI always asks before the first request to a cloud provider, once
+for each provider in the session. If you answer no, nothing is sent, and the typed commands still work.
+
 Use `/privacy` to inspect the effective policy and the form or field entries responsible for it.
 
 ## Credentials and conversations
@@ -56,6 +74,9 @@ remain supported and are not copied into schemas.
 Conversation history is scoped to the canonical schema path and may contain the complete schema.
 Use `/clear` to delete stored history for the current form. An unsaved form uses a temporary identity
 that is reassigned after its first successful apply.
+
+The conversation while you fill in a form is kept only in memory, since it can contain answers. It is
+gone when you leave AI mode.
 
 :::warning
 

@@ -1,0 +1,211 @@
+---
+title: Compilare i moduli
+description: Compila un modulo dal terminale con comandi digitati, disegna la pianta dell'edificio e salva il record in un file.
+---
+
+<PageBadges />
+
+:::warning
+
+La compilazione dei moduli dal terminale è in anteprima. Comandi, opzioni e output possono cambiare
+prima di una versione stabile.
+
+:::
+
+`form0 form fill` apre un modulo nel terminale. Rispondi ai suoi campi, aggiungi righe e disegni la pianta
+dell'edificio con comandi digitati, poi salvi il record in un file JSON. Usalo per provare un modulo senza
+browser, per preparare il record di un test o per compilare moduli da uno script.
+
+Il modulo funziona come nella tua applicazione: calcoli, condizioni, eventi e validazione vengono eseguiti
+dopo ogni comando.
+
+## Aprire un modulo
+
+Parti da uno schema, oppure continua con un record salvato in precedenza:
+
+```bash
+form0 form fill form.schema.json
+form0 form fill form.schema.json --open inspection.json
+```
+
+Nella [shell interattiva](/it/cli/interactive-shell), `fill` apre lo schema caricato e
+`fill inspection.json` continua con un record salvato.
+
+## Provalo
+
+Questi passaggi usano il modulo di un nuovo progetto Standard. Vedi
+[Inizializzare un progetto](/it/cli/initialize-project) per crearne uno.
+
+1. Apri il modulo:
+
+   ```bash
+   form0 form fill form.schema.json
+   ```
+
+1. Leggi una sezione:
+
+   ```ansi
+   form> inspect visit_details
+   Building Inspection & Maintenance Plan
+     Visit and building visit_details
+       building_ref     none  (required)  Building reference
+       building_name    none  (required)  Building name
+       ...
+     4 things to fix before saving: inspect problems
+   ```
+
+1. Rispondi ai suoi campi obbligatori. Un comando può rispondere a più campi:
+
+   ```ansi
+   form> set building_ref BLD-001
+   form> set building_name="North hall" assessor="Ada Rossi"
+   ```
+
+1. Rispondi alla condizione generale. La risposta della CLI elenca tutto ciò che è cambiato con essa:
+
+   ```ansi
+   form> set overall_condition urgent
+   Done
+     overall_condition: none → urgent
+     follow_up_priority: none → Urgent follow-up
+     Now visible: urgent_details (required)
+     i Urgent follow-up. Describe the observation and record the next action and a follow-up contact.
+     2 things to fix before saving: inspect problems
+   ```
+
+1. Aggiungi una riga e inseriscila nel modulo:
+
+   ```ansi
+   form> add row maintenance_items work_item="Repair gutter" work_quantity=12 work_unit_cost=18.5
+   maintenance_items #1> save row
+   ```
+
+1. Rispondi a ciò che manca e salva:
+
+   ```ansi
+   form> set urgent_details "Loose gutter over the entrance"
+   form> set follow_up_contact "Ada Rossi"
+   form> save inspection.json
+   ```
+
+## Comandi
+
+`help` elenca tutti i comandi e `help <command>` ne spiega uno. Il tasto Tab completa comandi, nomi dei
+campi e scelte.
+
+| Comando                                    | Scopo                                                                                                |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `inspect [name]`                           | Legge il modulo, oppure un campo, una sezione, una lista o una riga.                                 |
+| `inspect problems`                         | Elenca ciò che va corretto prima di poter salvare il record.                                         |
+| `set <field> <value>`                      | Risponde a un campo. Usa `a=1 b="x y"` per più campi.                                                |
+| `clear <field>`                            | Svuota una risposta.                                                                                 |
+| `add row <list>`                           | Aggiunge una [riga](/it/core/fields/containers#repeatablesection) e la apre.                         |
+| `open row <row>`, `save row`, `cancel row` | Modifica una riga, inserisce nel modulo la riga aperta o scarta ciò che vi è stato fatto.            |
+| `remove row <row>`                         | Rimuove una riga e le righe al suo interno.                                                          |
+| `answer <choice>`                          | Risponde a una domanda che il modulo pone con [`MESSAGEBOX()`](/it/core/builtins/events/messagebox). |
+| `save [file]`, `save --draft [file]`       | Controlla e salva il record, o salva un lavoro non finito.                                           |
+| `preview`                                  | Mostra tutti i campi del modulo con il loro tipo, anche quelli nascosti.                             |
+| `exit`                                     | Esce. Con modifiche non salvate, il primo `exit` avvisa soltanto.                                    |
+
+Un valore che il campo non accetta viene rifiutato, e la risposta dice che cosa accetta il campo. Un numero
+fuori dal `min` e dal `max` del campo viene mantenuto, ma il record non può essere salvato finché non lo
+correggi.
+
+Le righe e le parti della pianta ricevono identificatori brevi, come `#3`, la prima volta che vengono
+mostrate. Usali nei comandi successivi.
+
+## Disegnare la pianta di un edificio
+
+Se il modulo ha una [`BuildingPlanSection`](/it/core/fields/containers#buildingplansection), altri comandi
+servono a disegnarla. Nel modulo iniziale, `set include_plan yes` mostra la pianta.
+
+```ansi
+form> add floor floor_name=ground_floor floor_elevation=0 floor_structural_clear_height=2.7 floor_interior_wall_thickness=100 floor_exterior_wall_thickness=300
+form> add room --rectangle 0 0 5 2
+form> add room --rectangle 5 0 3 2 --attach
+form> add door #3 --offset 0.5
+form> draw
+```
+
+`draw` mostra il piano in caratteri, con l'identificatore di ogni elemento:
+
+```text
+floor #1 Ground floor
++----DDDDDDDDDD---------#3------------------------++-------------#8--------------+
+|       #12                                       ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|#6                  Room 1 #2                  #4||#11       Room 2 #7        #9|
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
++-----------------------#5------------------------++-------------#10-------------+
+D doors, one character is 0.1 m wide, one line 0.2 m high
+```
+
+- Un rettangolo è `x y width height`, misurato all'interno delle pareti. `x` va verso destra e `y` verso il
+  basso.
+- `--attach` accosta una stanza a quella vicina, e le due condividono la parete che le separa.
+- Senza unità, una lunghezza è in metri e uno spessore in millimetri. Puoi anche scrivere l'unità: `50cm`,
+  oppure `"12 ft 6 in"`. Se la pianta del modulo usa le unità imperiali, i valori vengono letti in quelle.
+- `add window`, `add column`, `add beam`, `move`, `resize room`, `set length` e `split wall` sono alcuni
+  degli altri comandi. `help` li elenca tutti.
+
+`undo` e `redo` agiscono su ciò che è disegnato. Non cambiano mai una risposta: per quello usa `set` o
+`clear`.
+
+## Salvare il record
+
+`save` controlla prima il modulo. Se manca qualcosa o qualcosa è sbagliato, elenca ciò che va corretto e non
+scrive nulla. Indica un nome di file la prima volta; in seguito, `save` da solo scrive nello stesso file.
+Non sostituisce mai un altro file.
+
+`save --draft` conserva un lavoro non finito, qualunque cosa resti da correggere. Apri la bozza con
+`--open`, completala, e `save` la rende un record finito. Una bozza non sostituisce mai un record finito.
+
+Il file contiene un [record strutturato](/it/core/output-records). I comandi non lo inviano ad alcun
+connettore.
+
+## Compilare moduli da uno script
+
+Con `--jsonl`, la CLI legge un comando JSON per riga e scrive una risposta JSON per riga, nello stesso
+ordine:
+
+```bash
+form0 form fill form.schema.json --jsonl < commands.jsonl
+```
+
+Per esempio, con questi comandi:
+
+```json
+{"command":"set","values":{"building_ref":"BLD-002"}}
+{"command":"set","values":{"storeys":"two"}}
+{"command":"save","draft":true,"to":"second.json"}
+```
+
+La prima risposta descrive il modulo così come si apre. Le risposte ai primi due comandi sono:
+
+```json
+{"command":"set","status":"applied","problems":3,"changed":[{"kind":"form","what":[{"field":"building_ref","from":null,"to":"BLD-002"}]}]}
+{"command":"set","status":"refused","problems":3,"issues":[{"code":"not_number","message":"storeys takes a number, not two.","field":"storeys","expected":{"type":"NumericField","min":1,"max":100,"integer":true}}]}
+```
+
+- `status` è `applied`, `unchanged`, `refused` o `needs_answer`. `problems` conta ciò che impedisce di
+  salvare il record o la riga aperta.
+- Le parti vuote vengono omesse: una risposta senza `issues` non ne ha.
+- Gli identificatori sono quelli del record, non quelli brevi. Prendili dalle risposte.
+- `{"command":"help"}` elenca i comandi con i loro argomenti.
+- L'ultima risposta contiene `unsavedChanges`. Il codice di uscita è `1` se il modulo non si apre o se si
+  perdono modifiche, e `0` negli altri casi. Un comando rifiutato non lo cambia.
+
+Per eseguire gli stessi comandi nella tua applicazione, vedi
+[Comandi per le applicazioni](/it/core/form-commands).
+
+## Limiti
+
+- Foto, video e firme non si possono aggiungere dal terminale.
+- Si può disegnare solo la prima pianta alla radice del modulo.
+- Un evento associato a uno dei campi propri della pianta non viene eseguito per le modifiche fatte con i
+  comandi.

@@ -23,6 +23,8 @@ is not affected.
 
 | Date         | Change                                                                                                                        | Versions                                                   |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [A number field starts with its default of 0](#a-number-field-starts-with-its-default-of-0)                                   | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
+| `YYYY-MM-DD` | [A renamed field keeps its key](#a-renamed-field-keeps-its-key)                                                               | core X.Y.Z, cli X.Y.Z                                      |
 | `2026-10-31` | [Saved empty rows stay in the record](#saved-empty-rows-stay-in-the-record)                                                   | core 0.11.0, react 0.10.0, react-native 0.11.0, cli 0.10.0 |
 | `2026-10-30` | [Field values are checked by type](#field-values-are-checked-by-type)                                                         | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
 | `2026-10-30` | [Schemas that clear hidden values need every package upgraded](#schemas-that-clear-hidden-values-need-every-package-upgraded) | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
@@ -39,6 +41,35 @@ Each binding depends on a matching `form0-core` version, so install them at the 
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## A number field starts with its default of 0
+
+**Released:** YYYY-MM-DD
+
+**Applies from:** `form0-core` X.Y.Z, `form0-react` X.Y.Z, `form0-react-native` X.Y.Z, `form0-cli` X.Y.Z
+
+**Act if** a schema has a `NumericField` with `default_value` set to `0`. The field used to start empty. It now starts with 0: a required field already has its answer, a condition that compares it with 0 is met, and calculations read 0. This also applies to a saved record from before the field was in the form. A record saved with the field empty keeps it empty.
+
+**What to do:** To have the field start empty, set its `default_value` to `null`. Schemas that form0-cli imported from Form.io can have such defaults.
+
+**Check it:** Open a blank form and confirm that each number field starts as you want.
+
+## A renamed field keeps its key
+
+**Released:** YYYY-MM-DD
+
+**Applies from:** `form0-core` X.Y.Z, `form0-cli` X.Y.Z
+
+**Act if** one of these is true:
+
+- Your application changes a `data_name` with `applyFormMutationBatch()` and then uses the field's new key.
+- You renamed a field with `schema edit` or `form0 ai`, and you have records from before the change.
+
+Renaming a field used to give it another `key`. Records store answers by key, so the field no longer showed the answers saved before. It now keeps its key.
+
+**What to do:** Remove the code that moves answers from the old key to the new one. For a field that already has another key, records from before the change hold its answer under the previous key. Either copy those answers to the current key in your stored records, or put the previous `key` back in the schema, along with the conditions that use it. Records saved since then hold the answer under the current key.
+
+**Check it:** Rename a field and confirm that its `key` in the schema is the same. Then open a record saved before and confirm that the answer is there.
 
 ## Saved empty rows stay in the record
 

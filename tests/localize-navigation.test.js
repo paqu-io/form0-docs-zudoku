@@ -170,7 +170,7 @@ test("AI authoring navigation is expand-only with a localized preview overview",
     path: "/es/cli/ai-authoring/overview",
     badge: { label: "Vista previa", color: "yellow" },
   })
-  assert.equal(ai.items.length, 7)
+  assert.equal(ai.items.length, 8)
 })
 
 test("the immutable source definition is never mutated", () => {

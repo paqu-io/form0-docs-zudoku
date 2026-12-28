@@ -12,8 +12,8 @@ capacidades de autenticación. El catálogo puede cambiar con la versión fijada
 Pi; consulta la versión instalada en lugar de confiar en una lista estática.
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /models <provider>
+form0(schema,ai)> /providers
+form0(schema,ai)> /models <provider>
 ```
 
 La base de la vista previa, probada manualmente, cubre:
@@ -33,7 +33,7 @@ manualmente.
 Usa el tipo de autenticación que muestra el catálogo de proveedores:
 
 ```ansi
-form0(ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /login <provider> <api_key|oauth>
 ```
 
 Según el proveedor, OAuth puede ofrecer un flujo en el navegador o con código de dispositivo. Las
@@ -48,8 +48,8 @@ La autenticación no elige un modelo automáticamente. Después de iniciar sesi�
 selecciona uno de forma explícita:
 
 ```ansi
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
 ```
 
 ## Selección y persistencia del modelo

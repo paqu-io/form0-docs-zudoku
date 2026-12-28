@@ -1,11 +1,15 @@
 ---
 title: Privacy e sicurezza nella creazione con IA
-description: Comprendi l'invio dell'intero schema, la policy cloud, il consenso, l'archiviazione locale e l'accesso limitato alla documentazione.
+description: Comprendi che cosa viene inviato di uno schema o di un record, la policy cloud, il consenso, l'archiviazione locale e l'accesso limitato alla documentazione.
 ---
 
 <PageBadges />
 
 ## Cosa entra nel contesto del modello
+
+Ciò che viene inviato dipende da ciò su cui stai lavorando: lo schema del modulo, oppure un record che compili.
+
+### Quando modifichi lo schema
 
 Ogni richiesta contiene lo schema completo del modulo corrente e il catalogo di creazione form0
 installato. Questo contesto completo serve all'agente per preservare la struttura, risolvere i
@@ -21,6 +25,17 @@ Il modello non riceve:
 
 Gli attributi dello schema, compresi i percorsi e i metadati IA già presenti nel modulo, fanno parte
 dello schema completo e sono quindi inclusi.
+
+### Quando compili un modulo
+
+Dopo `/fill`, il modello riceve:
+
+- le tue richieste
+- le domande del modulo, con le loro scelte e i metadati IA
+- le risposte che legge, e quelle che un comando cambia o restituisce
+
+Non riceve foto, video o firme, né l'autore, il progetto e le date del record. Le risposte possono riguardare
+altre persone: verifica di poterle condividere con il provider.
 
 ## Policy cloud dai metadati dello schema
 
@@ -47,6 +62,10 @@ richiesta cloud della sessione IA e di nuovo dopo un cambio di provider cloud. A
 in modalità IA e selezionare o autenticare un provider cloud vale come consenso, dopo che la CLI ha
 spiegato che viene inviato l'intero schema.
 
+Compilare un modulo è diverso: la CLI chiede sempre conferma prima della prima richiesta a un provider cloud,
+una volta per ogni provider nella sessione. Se rispondi di no, non viene inviato nulla, e i comandi digitati
+continuano a funzionare.
+
 Usa `/privacy` per controllare la policy effettiva e le voci del modulo o dei campi che la
 determinano.
 
@@ -59,6 +78,9 @@ Le credenziali nelle variabili d'ambiente restano supportate e non vengono copia
 La cronologia della conversazione è associata al percorso canonico dello schema e può contenere lo
 schema completo. Usa `/clear` per eliminare la cronologia salvata del modulo corrente. Un modulo non
 salvato usa un'identità temporanea, riassegnata dopo la prima applicazione riuscita.
+
+La conversazione mentre compili un modulo resta solo in memoria, perché può contenere risposte. Scompare quando
+esci dalla modalità IA.
 
 :::warning
 

@@ -7,11 +7,12 @@ description: Comprendi i limiti dell'anteprima e risolvi i problemi di autentica
 
 ## Limiti attuali dell'anteprima
 
-La creazione con IA è intenzionalmente limitata alla creazione e modifica interattiva di schemi
-form0. Questa anteprima non include:
+La creazione con IA è intenzionalmente limitata al lavoro interattivo sugli schemi form0 e sul record che
+compili. Questa anteprima non include:
 
 - generazione non presidiata o headless e applicazione automatica
-- compilazione, estrazione o inferenza di record, né analisi degli invii
+- estrazione di dati da file, né analisi degli invii salvati
+- foto, video o firme mentre compili un modulo
 - accesso arbitrario a file system, shell, web, MCP, estensioni o skill di terze parti
 - generazione di moduli da immagini, PDF o altri contenuti multimodali
 - generazione di helper personalizzati generici al di fuori dei calcoli e del codice degli eventi del modulo
@@ -29,10 +30,10 @@ Autenticazione e selezione del modello sono passaggi distinti. Controlla i provi
 necessario e seleziona un identificatore di modello esatto:
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login <provider> <api_key|oauth>
-form0(ai)> /models <provider>
-form0(ai)> /model <provider>/<model>
+form0(schema,ai)> /providers
+form0(schema,ai)> /login <provider> <api_key|oauth>
+form0(schema,ai)> /models <provider>
+form0(schema,ai)> /model <provider>/<model>
 ```
 
 Usa `/status` o `/model` senza argomenti per verificare la selezione corrente.

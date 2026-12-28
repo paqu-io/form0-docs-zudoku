@@ -27,7 +27,7 @@ Or compose AI authoring with the interactive preview server:
 form0> load form.schema.json
 form0> serve
 form0(server)> ai
-form0(server,ai)>
+form0(server,schema,ai)>
 ```
 
 Starting AI mode does not automatically start a server. An existing server remains active and shows
@@ -37,8 +37,8 @@ You can also start both from AI mode, including when the form has not been saved
 
 ```ansi
 form0> ai
-form0(ai)> /serve --app
-form0(server,ai)>
+form0(schema,ai)> /serve --app
+form0(server,schema,ai)>
 ```
 
 The server receives the current working schema, including a validated unapplied proposal. In AI
@@ -50,11 +50,11 @@ and `/preview` for CLI actions.
 List the provider catalog, authenticate, inspect model identifiers, and select one:
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login openai-codex oauth
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
-form0(ai)> /status
+form0(schema,ai)> /providers
+form0(schema,ai)> /login openai-codex oauth
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /status
 ```
 
 Provider and authentication identifiers come directly from Pi. For API-key authentication, the CLI
@@ -67,20 +67,23 @@ behavior.
 Describe the desired form behavior, not raw JSON edits:
 
 ```ansi
-form0(ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
+form0(schema,ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
 ```
 
 The agent may ask questions or return diagnostics while it constructs a valid mutation batch. Once a
 proposal is ready:
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 Nothing is written until apply is confirmed. Use the workflow guide to understand
 [draft review, revisions, undo, and conflicts](/cli/ai-authoring/authoring-workflow).
+
+To answer the form instead of changing it, enter `/fill`: see
+[Fill in forms with AI](/cli/ai-authoring/fill-in-forms).
 
 ## Start without a schema
 

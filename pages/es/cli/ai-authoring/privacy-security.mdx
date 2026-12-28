@@ -1,11 +1,15 @@
 ---
 title: Privacidad y seguridad en la creación con IA
-description: Entiende el envío del esquema completo, la política de nube, el consentimiento, el almacenamiento local y el acceso restringido a la documentación.
+description: Entiende qué se envía de un esquema o de un registro, la política de nube, el consentimiento, el almacenamiento local y el acceso restringido a la documentación.
 ---
 
 <PageBadges />
 
 ## Qué entra en el contexto del modelo
+
+Lo que se envía depende de con qué trabajas: el esquema del formulario o un registro que rellenas.
+
+### Cuando cambias el esquema
 
 Cada petición contiene el esquema del formulario actual completo y el catálogo de creación de form0
 instalado. Este contexto completo es necesario para que el agente conserve la estructura, resuelva
@@ -21,6 +25,17 @@ El modelo no recibe:
 
 Los atributos del esquema, incluidas las rutas y los metadatos de IA que ya tenga el formulario,
 forman parte del esquema completo y, por tanto, se incluyen.
+
+### Cuando rellenas un formulario
+
+Después de `/fill`, el modelo recibe:
+
+- tus peticiones
+- las preguntas del formulario, con sus opciones y sus metadatos de IA
+- las respuestas que lee, y las que un comando cambia o devuelve
+
+No recibe fotos, vídeos ni firmas, ni el autor, el proyecto y las fechas del registro. Las respuestas pueden
+referirse a otras personas: comprueba que puedes compartirlas con el proveedor.
 
 ## Política de nube a partir de los metadatos del esquema
 
@@ -47,6 +62,10 @@ primera petición en la nube de la sesión de IA, y de nuevo al cambiar de prove
 caso contrario, entrar en el modo IA y seleccionar o autenticar un proveedor en la nube cuenta como
 consentimiento, después de que la CLI explique que se envía el esquema completo.
 
+Rellenar un formulario es distinto: la CLI siempre pregunta antes de la primera petición a un proveedor en la
+nube, una vez por proveedor en la sesión. Si respondes que no, no se envía nada, y los comandos escritos
+siguen funcionando.
+
 Usa `/privacy` para consultar la política efectiva y las entradas del formulario o de los campos que
 la determinan.
 
@@ -61,6 +80,9 @@ El historial de la conversación está asociado a la ruta canónica del esquema 
 esquema completo. Usa `/clear` para eliminar el historial guardado del formulario actual. Un
 formulario sin guardar usa una identidad temporal que se reasigna tras la primera aplicación
 correcta.
+
+La conversación mientras rellenas un formulario se guarda solo en memoria, porque puede contener respuestas.
+Desaparece cuando sales del modo IA.
 
 :::warning
 

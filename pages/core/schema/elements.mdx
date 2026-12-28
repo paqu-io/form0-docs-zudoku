@@ -11,7 +11,7 @@ fields via their own `elements` array.
 ## Keys and data names
 
 - `data_name`: human-readable identifier used as the value key in engine state (unique, lowercase a-z, 0-9, underscore only, maximum 42 characters)
-- `key`: internal identifier, typically derived from `data_name` (unique, hexadecimal, 8 characters)
+- `key`: internal identifier, typically derived from `data_name` when the field is created (unique, hexadecimal, 8 characters). Keep it when you rename the field: records store answers by key.
 
 When referencing fields in conditions or `title_field.elements`, you can use either `key` or `data_name`. Using `data_name` is often more practical when writing schemas manually since it's more memorable.
 

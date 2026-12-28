@@ -23,6 +23,8 @@ no se ve afectado.
 
 | Fecha        | Cambio                                                                                                                                                                  | Versiones                                                  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [Un campo numérico empieza con su valor predeterminado 0](#un-campo-numérico-empieza-con-su-valor-predeterminado-0)                                                     | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
+| `YYYY-MM-DD` | [Un campo renombrado conserva su clave](#un-campo-renombrado-conserva-su-clave)                                                                                         | core X.Y.Z, cli X.Y.Z                                      |
 | `2026-10-31` | [Las filas vacías guardadas permanecen en el registro](#las-filas-vacías-guardadas-permanecen-en-el-registro)                                                           | core 0.11.0, react 0.10.0, react-native 0.11.0, cli 0.10.0 |
 | `2026-10-30` | [Los valores de los campos se comprueban por tipo](#los-valores-de-los-campos-se-comprueban-por-tipo)                                                                   | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
 | `2026-10-30` | [Los esquemas que borran valores ocultos necesitan todos los paquetes actualizados](#los-esquemas-que-borran-valores-ocultos-necesitan-todos-los-paquetes-actualizados) | core 0.10.0, react 0.9.0, react-native 0.10.0, cli 0.10.0  |
@@ -39,6 +41,35 @@ Cada binding depende de una versión concreta de `form0-core`, así que instála
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## Un campo numérico empieza con su valor predeterminado 0
+
+**Publicado:** YYYY-MM-DD
+
+**Se aplica desde:** `form0-core` X.Y.Z, `form0-react` X.Y.Z, `form0-react-native` X.Y.Z, `form0-cli` X.Y.Z
+
+**Actúa si** un esquema tiene un `NumericField` con `default_value` igual a `0`. Antes el campo empezaba vacío. Ahora empieza con 0: un campo obligatorio ya tiene su respuesta, una condición que lo compara con 0 se cumple y los cálculos leen 0. También se aplica a un registro guardado antes de que el campo estuviera en el formulario. Un registro guardado con el campo vacío lo conserva vacío.
+
+**Qué hacer:** Para que el campo empiece vacío, pon su `default_value` en `null`. Los esquemas que form0-cli importó desde Form.io pueden tener estos valores predeterminados.
+
+**Compruébalo:** Abre un formulario en blanco y confirma que cada campo numérico empieza como quieres.
+
+## Un campo renombrado conserva su clave
+
+**Publicado:** YYYY-MM-DD
+
+**Se aplica desde:** `form0-core` X.Y.Z, `form0-cli` X.Y.Z
+
+**Actúa si** se cumple una de estas condiciones:
+
+- Tu aplicación cambia un `data_name` con `applyFormMutationBatch()` y después usa la nueva clave del campo.
+- Cambiaste el nombre de un campo con `schema edit` o `form0 ai` y tienes registros anteriores al cambio.
+
+Antes, renombrar un campo le daba otra `key`. Los registros guardan las respuestas por clave, así que el campo dejaba de mostrar las respuestas guardadas antes. Ahora conserva su clave.
+
+**Qué hacer:** Quita el código que pasa las respuestas de la clave anterior a la nueva. Si un campo ya tiene otra clave, los registros anteriores al cambio guardan su respuesta con la clave previa. Copia esas respuestas a la clave actual en tus registros guardados, o vuelve a poner la `key` previa en el esquema, junto con las condiciones que la usan. Los registros guardados desde entonces tienen la respuesta con la clave actual.
+
+**Compruébalo:** Cambia el nombre de un campo y confirma que su `key` en el esquema es la misma. Después abre un registro guardado antes y confirma que la respuesta está ahí.
 
 ## Las filas vacías guardadas permanecen en el registro
 

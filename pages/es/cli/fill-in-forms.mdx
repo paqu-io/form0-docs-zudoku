@@ -1,0 +1,213 @@
+---
+title: Rellenar formularios
+description: Rellena un formulario desde la terminal con comandos escritos, dibuja el plano del edificio y guarda el registro en un archivo.
+---
+
+<PageBadges />
+
+:::warning
+
+Rellenar formularios desde la terminal está en vista previa. Los comandos, las opciones y la salida
+pueden cambiar antes de una versión estable.
+
+:::
+
+`form0 form fill` abre un formulario en la terminal. Respondes a sus campos, añades filas y dibujas el
+plano del edificio con comandos escritos, y después guardas el registro en un archivo JSON. Úsalo para
+probar un formulario sin navegador, para preparar el registro de una prueba o para rellenar formularios
+desde un script.
+
+El formulario funciona como en tu aplicación: los cálculos, las condiciones, los eventos y la validación
+se ejecutan después de cada comando.
+
+## Abre un formulario
+
+Empieza con un esquema, o continúa con un registro que guardaste antes:
+
+```bash
+form0 form fill form.schema.json
+form0 form fill form.schema.json --open inspection.json
+```
+
+En la [shell interactiva](/es/cli/interactive-shell), `fill` abre el esquema cargado y
+`fill inspection.json` continúa con un registro guardado.
+
+## Pruébalo
+
+Estos pasos usan el formulario de un proyecto Standard nuevo. Consulta
+[Inicializar un proyecto](/es/cli/initialize-project) para crear uno.
+
+1. Abre el formulario:
+
+   ```bash
+   form0 form fill form.schema.json
+   ```
+
+1. Lee una sección:
+
+   ```ansi
+   form> inspect visit_details
+   Building Inspection & Maintenance Plan
+     Visit and building visit_details
+       building_ref     none  (required)  Building reference
+       building_name    none  (required)  Building name
+       ...
+     4 things to fix before saving: inspect problems
+   ```
+
+1. Responde a sus campos obligatorios. Un comando puede responder a varios:
+
+   ```ansi
+   form> set building_ref BLD-001
+   form> set building_name="North hall" assessor="Ada Rossi"
+   ```
+
+1. Responde al estado general. La respuesta de la CLI indica todo lo que cambió con él:
+
+   ```ansi
+   form> set overall_condition urgent
+   Done
+     overall_condition: none → urgent
+     follow_up_priority: none → Urgent follow-up
+     Now visible: urgent_details (required)
+     i Urgent follow-up. Describe the observation and record the next action and a follow-up contact.
+     2 things to fix before saving: inspect problems
+   ```
+
+1. Añade una fila y ponla en el formulario:
+
+   ```ansi
+   form> add row maintenance_items work_item="Repair gutter" work_quantity=12 work_unit_cost=18.5
+   maintenance_items #1> save row
+   ```
+
+1. Responde a lo que falta y guarda:
+
+   ```ansi
+   form> set urgent_details "Loose gutter over the entrance"
+   form> set follow_up_contact "Ada Rossi"
+   form> save inspection.json
+   ```
+
+## Comandos
+
+`help` lista todos los comandos, y `help <command>` explica uno. La tecla Tab completa comandos, nombres
+de campos y opciones.
+
+| Comando                                    | Finalidad                                                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `inspect [name]`                           | Lee el formulario, o un campo, una sección, una lista o una fila.                                         |
+| `inspect problems`                         | Lista lo que hay que corregir para poder guardar el registro.                                             |
+| `set <field> <value>`                      | Responde a un campo. Usa `a=1 b="x y"` para varios.                                                       |
+| `clear <field>`                            | Vacía una respuesta.                                                                                      |
+| `add row <list>`                           | Añade una [fila](/es/core/fields/containers#repeatablesection) y la abre.                                 |
+| `open row <row>`, `save row`, `cancel row` | Cambia una fila, pone la fila abierta en el formulario o descarta lo que se hizo en ella.                 |
+| `remove row <row>`                         | Elimina una fila y las filas que contiene.                                                                |
+| `answer <choice>`                          | Responde a una pregunta que el formulario hace con [`MESSAGEBOX()`](/es/core/builtins/events/messagebox). |
+| `save [file]`, `save --draft [file]`       | Comprueba y guarda el registro, o guarda un trabajo sin terminar.                                         |
+| `preview`                                  | Muestra todos los campos del formulario con su tipo, también los ocultos.                                 |
+| `exit`                                     | Sale. Con cambios sin guardar, el primer `exit` solo avisa.                                               |
+
+Un valor que el campo no admite se rechaza, y la respuesta indica qué admite el campo. Un número fuera
+del `min` y el `max` del campo se conserva, pero el registro no se puede guardar hasta que lo corrijas.
+
+Las filas y las partes del plano reciben identificadores cortos, como `#3`, la primera vez que se
+muestran. Úsalos en los comandos siguientes.
+
+## Dibuja el plano de un edificio
+
+Si el formulario tiene una [`BuildingPlanSection`](/es/core/fields/containers#buildingplansection), hay
+más comandos para dibujarla. En el formulario inicial, `set include_plan yes` muestra el plano.
+
+```ansi
+form> add floor floor_name=ground_floor floor_elevation=0 floor_structural_clear_height=2.7 floor_interior_wall_thickness=100 floor_exterior_wall_thickness=300
+form> add room --rectangle 0 0 5 2
+form> add room --rectangle 5 0 3 2 --attach
+form> add door #3 --offset 0.5
+form> draw
+```
+
+`draw` muestra la planta en caracteres, con el identificador de cada elemento:
+
+```text
+floor #1 Ground floor
++----DDDDDDDDDD---------#3------------------------++-------------#8--------------+
+|       #12                                       ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|#6                  Room 1 #2                  #4||#11       Room 2 #7        #9|
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
+|                                                 ||                             |
++-----------------------#5------------------------++-------------#10-------------+
+D doors, one character is 0.1 m wide, one line 0.2 m high
+```
+
+- Un rectángulo es `x y width height`, medido por dentro de los muros. `x` va hacia la derecha e `y`,
+  hacia abajo.
+- `--attach` coloca una habitación junto a su vecina, y las dos comparten el muro que las separa.
+- Sin unidad, una longitud va en metros y un grosor en milímetros. También puedes escribir la unidad:
+  `50cm` o `"12 ft 6 in"`. Si el plano del formulario usa unidades imperiales, los valores se leen en
+  ellas.
+- `add window`, `add column`, `add beam`, `move`, `resize room`, `set length` y `split wall` son algunos
+  de los demás comandos. `help` los lista todos.
+
+`undo` y `redo` actúan sobre lo dibujado. Nunca cambian una respuesta: para eso usa `set` o `clear`.
+
+## Guarda el registro
+
+`save` comprueba primero el formulario. Si falta algo o hay algo incorrecto, lista lo que hay que
+corregir y no escribe nada. Indica un nombre de archivo la primera vez; después, `save` solo escribe en
+el mismo archivo. Nunca sustituye otro archivo.
+
+`save --draft` conserva un trabajo sin terminar, quede lo que quede por corregir. Abre el borrador con
+`--open`, complétalo, y `save` lo convierte en un registro terminado. Un borrador nunca sustituye un
+registro terminado.
+
+El archivo contiene un [registro estructurado](/es/core/output-records). Los comandos no lo envían a
+ningún conector.
+
+## Rellena formularios desde un script
+
+Con `--jsonl`, la CLI lee un comando JSON por línea y escribe una respuesta JSON por línea, en el mismo
+orden:
+
+```bash
+form0 form fill form.schema.json --jsonl < commands.jsonl
+```
+
+Por ejemplo, con estos comandos:
+
+```json
+{"command":"set","values":{"building_ref":"BLD-002"}}
+{"command":"set","values":{"storeys":"two"}}
+{"command":"save","draft":true,"to":"second.json"}
+```
+
+La primera respuesta describe el formulario tal como se abre. Las respuestas a los dos primeros comandos
+son:
+
+```json
+{"command":"set","status":"applied","problems":3,"changed":[{"kind":"form","what":[{"field":"building_ref","from":null,"to":"BLD-002"}]}]}
+{"command":"set","status":"refused","problems":3,"issues":[{"code":"not_number","message":"storeys takes a number, not two.","field":"storeys","expected":{"type":"NumericField","min":1,"max":100,"integer":true}}]}
+```
+
+- `status` es `applied`, `unchanged`, `refused` o `needs_answer`. `problems` cuenta lo que impide guardar
+  el registro o la fila abierta.
+- Las partes vacías se omiten: una respuesta sin `issues` no tiene ninguno.
+- Los identificadores son los del registro, no los cortos. Tómalos de las respuestas.
+- `{"command":"help"}` lista los comandos con sus argumentos.
+- La última respuesta incluye `unsavedChanges`. El código de salida es `1` si el formulario no se puede
+  abrir o si se pierden cambios, y `0` en los demás casos. Un comando rechazado no lo cambia.
+
+Para ejecutar los mismos comandos dentro de tu aplicación, consulta
+[Comandos para aplicaciones](/es/core/form-commands).
+
+## Límites
+
+- No se pueden añadir fotos, vídeos ni firmas desde la terminal.
+- Solo se puede dibujar el primer plano que esté en la raíz del formulario.
+- Un evento asociado a uno de los campos propios del plano no se ejecuta con los cambios hechos por
+  comandos.

@@ -1,11 +1,16 @@
 ---
 title: Confidentialité et sécurité de la création avec IA
-description: Comprenez la transmission du schéma complet, la politique cloud, le consentement, le stockage local et l’accès restreint à la documentation.
+description: Comprenez ce qui est envoyé d’un schéma ou d’un enregistrement, la politique cloud, le consentement, le stockage local et l’accès restreint à la documentation.
 ---
 
 <PageBadges />
 
 ## Ce qui entre dans le contexte du modèle
+
+Ce qui est envoyé dépend de ce sur quoi vous travaillez : le schéma du formulaire, ou un enregistrement que
+vous remplissez.
+
+### Quand vous modifiez le schéma
 
 Chaque requête contient le schéma complet du formulaire courant et le catalogue de création form0
 installé. Ce contexte complet est nécessaire pour que l’agent préserve la structure, résolve les
@@ -22,6 +27,17 @@ Le modèle ne reçoit pas :
 
 Les attributs du schéma, y compris les chemins et les métadonnées d’IA déjà présents dans le
 formulaire, font partie du schéma complet et sont donc inclus.
+
+### Quand vous remplissez un formulaire
+
+Après `/fill`, le modèle reçoit :
+
+- vos requêtes
+- les questions du formulaire, avec leurs choix et leurs métadonnées d’IA
+- les réponses qu’il lit, et celles qu’une commande change ou renvoie
+
+Il ne reçoit ni photos, ni vidéos, ni signatures, ni l’auteur, le projet et les dates de l’enregistrement. Les
+réponses peuvent concerner d’autres personnes : vérifiez que vous pouvez les partager avec le fournisseur.
 
 ## Politique cloud définie par les métadonnées du schéma
 
@@ -49,6 +65,10 @@ changement de fournisseur cloud. Sinon, entrer dans le mode IA et sélectionner 
 fournisseur cloud vaut consentement, une fois que la CLI a expliqué que le schéma complet est
 transmis.
 
+Remplir un formulaire est différent : la CLI demande toujours votre accord avant la première requête à un
+fournisseur cloud, une fois par fournisseur dans la session. Si vous répondez non, rien n’est envoyé, et les
+commandes saisies continuent de fonctionner.
+
 Utilisez `/privacy` pour consulter la politique effective et les entrées du formulaire ou des champs
 qui la déterminent.
 
@@ -63,6 +83,9 @@ L’historique de conversation est associé au chemin canonique du schéma et pe
 complet. Utilisez `/clear` pour supprimer l’historique enregistré du formulaire courant. Un
 formulaire non enregistré utilise une identité temporaire, réaffectée après sa première application
 réussie.
+
+La conversation pendant le remplissage d’un formulaire est gardée uniquement en mémoire, car elle peut
+contenir des réponses. Elle disparaît quand vous quittez le mode IA.
 
 :::warning
 

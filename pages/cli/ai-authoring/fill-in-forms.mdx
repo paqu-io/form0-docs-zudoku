@@ -1,0 +1,81 @@
+---
+title: Fill in forms with AI
+description: Ask a model to answer a form and draw its building plan, review each command, and save the record yourself.
+---
+
+<PageBadges />
+
+In AI mode you can also fill in a record of the form. Say in your own words what to answer or draw, and
+the model gives the commands of [Fill in forms](/cli/fill-in-forms). Use it to enter notes taken on
+site, or to draw a floor from a description of its rooms.
+
+## Start filling in
+
+Open the form in AI mode, then enter `/fill`:
+
+```ansi
+form0(schema,ai)> /fill
+[PREVIEW] Filling in the form with AI
+The model gets the form's questions, and the answers it reads or a command gives back; never photos or signatures.
+Unprefixed input is sent to AI. Commands start with /: /set, /draw…
+Only you can save, with /save. /schema goes to the form itself.
+form0(fill,ai)>
+```
+
+- `/fill inspection.json` goes on with a saved record.
+- `/fill new` starts another record.
+
+If the selected model is in the cloud, the CLI asks before anything is sent to it. See
+[Privacy and security](/cli/ai-authoring/privacy-security#when-you-fill-in-a-form).
+
+## Ask for answers or a drawing
+
+Write what you know. You don't need the names of the fields:
+
+```ansi
+form0(fill,ai)> The building is the North hall, reference BLD-001, assessed by Ada Rossi. Its overall condition is urgent.
+```
+
+The CLI shows each command the model gives, with what it changed. The model is told to use only what you
+said or what follows from it, and to ask for what is missing. Check the answers before you save.
+
+Refused commands change nothing. The model gets the reason and can correct them.
+
+## What only you can do
+
+- **Save.** `/save` checks the record and writes it, and `/save --draft` keeps unfinished work. The model
+  can't save.
+- **Answer the form's questions.** When the form asks something with
+  [`MESSAGEBOX()`](/core/builtins/events/messagebox), the question comes to you.
+- **Remove a row.** The CLI asks you before a row is removed from a list.
+- **Undo a drawing.** `/undo` takes back everything the last request drew in the building plan, and
+  `/redo` draws it again. Answers stay as they are: change them with a request or with `/set`.
+
+The typed commands work here too, with a slash: `/inspect`, `/set`, `/add row`, `/draw`. After you use
+them, the model is told to read again what it relies on.
+
+## Change the form while you fill it in
+
+`/schema` goes to the form itself, and the record stays open. Ask for the change, review it, and apply it
+as in the [authoring workflow](/cli/ai-authoring/authoring-workflow). Then `/fill` goes on with the
+record on the changed form. The CLI says which answers no longer have a question.
+
+```ansi
+form0(fill,ai)> /schema
+form0(schema,ai)> Add an optional field for the year of construction
+form0(schema,ai)> /apply
+form0(schema,ai)> /fill
+```
+
+## Guide the model from the schema
+
+[AI metadata](/core/ai-metadata) on a field tells the model how to answer it. With `fillStrategy`:
+
+| Value                 | What the model is told                                                |
+| --------------------- | --------------------------------------------------------------------- |
+| `require_explicit`    | Answer only with what the person said in so many words.               |
+| `infer_from_previous` | The answer can be worked out from other answers.                      |
+| `suggest_options`     | Propose the choices in the reply, and leave the answer to the person. |
+
+`inferrable: false` tells it not to work the answer out. These are instructions to the model, not checks:
+review what it answered.

@@ -28,7 +28,7 @@ Ou combinez la création avec IA et le serveur d’aperçu interactif :
 form0> load form.schema.json
 form0> serve
 form0(server)> ai
-form0(server,ai)>
+form0(server,schema,ai)>
 ```
 
 Le lancement du mode IA ne démarre pas automatiquement de serveur. Un serveur déjà en cours
@@ -39,8 +39,8 @@ Vous pouvez aussi lancer les deux depuis le mode IA, y compris lorsque le formul
 
 ```ansi
 form0> ai
-form0(ai)> /serve --app
-form0(server,ai)>
+form0(schema,ai)> /serve --app
+form0(server,schema,ai)>
 ```
 
 Le serveur reçoit le schéma de travail courant, y compris une proposition validée non appliquée. En
@@ -53,11 +53,11 @@ Listez le catalogue des fournisseurs, authentifiez-vous, consultez les identifia
 sélectionnez-en un :
 
 ```ansi
-form0(ai)> /providers
-form0(ai)> /login openai-codex oauth
-form0(ai)> /models openai-codex
-form0(ai)> /model openai-codex/gpt-5.6-luna
-form0(ai)> /status
+form0(schema,ai)> /providers
+form0(schema,ai)> /login openai-codex oauth
+form0(schema,ai)> /models openai-codex
+form0(schema,ai)> /model openai-codex/gpt-5.6-luna
+form0(schema,ai)> /status
 ```
 
 Les identifiants de fournisseur et d’authentification proviennent directement de Pi. Pour une
@@ -70,21 +70,24 @@ stockage.
 Décrivez le comportement attendu du formulaire, et non des modifications brutes du JSON :
 
 ```ansi
-form0(ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
+form0(schema,ai)> Add quantity and unit price fields, then a calculated total rounded to two decimals.
 ```
 
 L’agent peut poser des questions ou renvoyer des diagnostics pendant qu’il construit un lot de
 mutations valide. Une fois la proposition prête :
 
 ```ansi
-form0(ai)> /preview
-form0(ai)> /diff
-form0(ai)> /apply
+form0(schema,ai)> /preview
+form0(schema,ai)> /diff
+form0(schema,ai)> /apply
 ```
 
 Rien n’est écrit tant que l’application n’est pas confirmée. Consultez le guide du flux pour
 comprendre
 [la relecture des brouillons, les révisions, l’annulation et les conflits](/fr/cli/ai-authoring/authoring-workflow).
+
+Pour répondre au formulaire au lieu de le modifier, saisissez `/fill` : voir
+[Remplir des formulaires avec IA](/fr/cli/ai-authoring/fill-in-forms).
 
 ## Commencer sans schéma
 

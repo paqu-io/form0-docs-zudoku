@@ -620,6 +620,33 @@
       }
     ]
   },
+  "/cli/ai-authoring/fill-in-forms": {
+    "pathname": "/cli/ai-authoring/fill-in-forms",
+    "translationKey": "/cli/ai-authoring/fill-in-forms",
+    "locale": "en",
+    "title": "Fill in forms with AI",
+    "description": "Ask a model to answer a form and draw its building plan, review each command, and save the record yourself.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/ai-authoring/fill-in-forms"
+      }
+    ]
+  },
   "/cli/ai-authoring/getting-started": {
     "pathname": "/cli/ai-authoring/getting-started",
     "translationKey": "/cli/ai-authoring/getting-started",
@@ -679,7 +706,7 @@
     "translationKey": "/cli/ai-authoring/overview",
     "locale": "en",
     "title": "AI authoring",
-    "description": "Generate and edit form0 schemas through reviewed, validated AI mutation batches.",
+    "description": "Generate and edit form0 schemas through reviewed, validated AI mutation batches, or fill in forms with AI.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -706,7 +733,7 @@
     "translationKey": "/cli/ai-authoring/privacy-security",
     "locale": "en",
     "title": "AI authoring privacy and security",
-    "description": "Understand full-schema transmission, cloud policy, consent, local storage, and restricted documentation access.",
+    "description": "Understand what is sent for a schema or a record, cloud policy, consent, local storage, and restricted documentation access.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -806,6 +833,33 @@
       {
         "locale": "it",
         "pathname": "/it/cli/connector-management"
+      }
+    ]
+  },
+  "/cli/fill-in-forms": {
+    "pathname": "/cli/fill-in-forms",
+    "translationKey": "/cli/fill-in-forms",
+    "locale": "en",
+    "title": "Fill in forms",
+    "description": "Fill in a form from the terminal with typed commands, draw its building plan, and save the record to a file.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/fill-in-forms"
       }
     ]
   },
@@ -2780,6 +2834,33 @@
       }
     ]
   },
+  "/core/form-commands": {
+    "pathname": "/core/form-commands",
+    "translationKey": "/core/form-commands",
+    "locale": "en",
+    "title": "Commands for applications",
+    "description": "Fill in a form or change its schema from your own code, with commands that check every step.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/form-commands"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/form-commands"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/form-commands"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/form-commands"
+      }
+    ]
+  },
   "/core/output-records": {
     "pathname": "/core/output-records",
     "translationKey": "/core/output-records",
@@ -3617,6 +3698,33 @@
       }
     ]
   },
+  "/es/cli/ai-authoring/fill-in-forms": {
+    "pathname": "/es/cli/ai-authoring/fill-in-forms",
+    "translationKey": "/cli/ai-authoring/fill-in-forms",
+    "locale": "es",
+    "title": "Rellenar formularios con IA",
+    "description": "Pide a un modelo que responda a un formulario y dibuje el plano del edificio, revisa cada comando y guarda tú el registro.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/ai-authoring/fill-in-forms"
+      }
+    ]
+  },
   "/es/cli/ai-authoring/getting-started": {
     "pathname": "/es/cli/ai-authoring/getting-started",
     "translationKey": "/cli/ai-authoring/getting-started",
@@ -3676,7 +3784,7 @@
     "translationKey": "/cli/ai-authoring/overview",
     "locale": "es",
     "title": "Creación con IA",
-    "description": "Genera y edita esquemas form0 mediante lotes de mutaciones con IA, revisados y validados.",
+    "description": "Genera y edita esquemas form0 mediante lotes de mutaciones con IA, revisados y validados, o rellena formularios con IA.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -3703,7 +3811,7 @@
     "translationKey": "/cli/ai-authoring/privacy-security",
     "locale": "es",
     "title": "Privacidad y seguridad en la creación con IA",
-    "description": "Entiende el envío del esquema completo, la política de nube, el consentimiento, el almacenamiento local y el acceso restringido a la documentación.",
+    "description": "Entiende qué se envía de un esquema o de un registro, la política de nube, el consentimiento, el almacenamiento local y el acceso restringido a la documentación.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -3803,6 +3911,33 @@
       {
         "locale": "it",
         "pathname": "/it/cli/connector-management"
+      }
+    ]
+  },
+  "/es/cli/fill-in-forms": {
+    "pathname": "/es/cli/fill-in-forms",
+    "translationKey": "/cli/fill-in-forms",
+    "locale": "es",
+    "title": "Rellenar formularios",
+    "description": "Rellena un formulario desde la terminal con comandos escritos, dibuja el plano del edificio y guarda el registro en un archivo.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/fill-in-forms"
       }
     ]
   },
@@ -5777,6 +5912,33 @@
       }
     ]
   },
+  "/es/core/form-commands": {
+    "pathname": "/es/core/form-commands",
+    "translationKey": "/core/form-commands",
+    "locale": "es",
+    "title": "Comandos para aplicaciones",
+    "description": "Rellena un formulario o cambia su esquema desde tu propio código, con comandos que comprueban cada paso.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/form-commands"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/form-commands"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/form-commands"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/form-commands"
+      }
+    ]
+  },
   "/es/core/output-records": {
     "pathname": "/es/core/output-records",
     "translationKey": "/core/output-records",
@@ -7343,6 +7505,33 @@
       }
     ]
   },
+  "/fr/cli/ai-authoring/fill-in-forms": {
+    "pathname": "/fr/cli/ai-authoring/fill-in-forms",
+    "translationKey": "/cli/ai-authoring/fill-in-forms",
+    "locale": "fr",
+    "title": "Remplir des formulaires avec IA",
+    "description": "Demandez à un modèle de répondre à un formulaire et de dessiner le plan du bâtiment, relisez chaque commande et sauvegardez vous-même l’enregistrement.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/ai-authoring/fill-in-forms"
+      }
+    ]
+  },
   "/fr/cli/ai-authoring/getting-started": {
     "pathname": "/fr/cli/ai-authoring/getting-started",
     "translationKey": "/cli/ai-authoring/getting-started",
@@ -7402,7 +7591,7 @@
     "translationKey": "/cli/ai-authoring/overview",
     "locale": "fr",
     "title": "Création avec IA",
-    "description": "Générez et modifiez des schémas form0 au moyen de lots de mutations d’IA relus et validés.",
+    "description": "Générez et modifiez des schémas form0 au moyen de lots de mutations d’IA relus et validés, ou remplissez des formulaires avec IA.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -7429,7 +7618,7 @@
     "translationKey": "/cli/ai-authoring/privacy-security",
     "locale": "fr",
     "title": "Confidentialité et sécurité de la création avec IA",
-    "description": "Comprenez la transmission du schéma complet, la politique cloud, le consentement, le stockage local et l’accès restreint à la documentation.",
+    "description": "Comprenez ce qui est envoyé d’un schéma ou d’un enregistrement, la politique cloud, le consentement, le stockage local et l’accès restreint à la documentation.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -7529,6 +7718,33 @@
       {
         "locale": "it",
         "pathname": "/it/cli/connector-management"
+      }
+    ]
+  },
+  "/fr/cli/fill-in-forms": {
+    "pathname": "/fr/cli/fill-in-forms",
+    "translationKey": "/cli/fill-in-forms",
+    "locale": "fr",
+    "title": "Remplir des formulaires",
+    "description": "Remplissez un formulaire depuis le terminal avec des commandes saisies, dessinez le plan du bâtiment et enregistrez le résultat dans un fichier.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/fill-in-forms"
       }
     ]
   },
@@ -9503,6 +9719,33 @@
       }
     ]
   },
+  "/fr/core/form-commands": {
+    "pathname": "/fr/core/form-commands",
+    "translationKey": "/core/form-commands",
+    "locale": "fr",
+    "title": "Commandes pour les applications",
+    "description": "Remplissez un formulaire ou modifiez son schéma depuis votre propre code, avec des commandes qui vérifient chaque étape.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/form-commands"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/form-commands"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/form-commands"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/form-commands"
+      }
+    ]
+  },
   "/fr/core/output-records": {
     "pathname": "/fr/core/output-records",
     "translationKey": "/core/output-records",
@@ -11204,6 +11447,33 @@
       }
     ]
   },
+  "/it/cli/ai-authoring/fill-in-forms": {
+    "pathname": "/it/cli/ai-authoring/fill-in-forms",
+    "translationKey": "/cli/ai-authoring/fill-in-forms",
+    "locale": "it",
+    "title": "Compilare i moduli con IA",
+    "description": "Chiedi a un modello di rispondere a un modulo e di disegnare la pianta dell'edificio, controlla ogni comando e salva tu il record.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/ai-authoring/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/ai-authoring/fill-in-forms"
+      }
+    ]
+  },
   "/it/cli/ai-authoring/getting-started": {
     "pathname": "/it/cli/ai-authoring/getting-started",
     "translationKey": "/cli/ai-authoring/getting-started",
@@ -11263,7 +11533,7 @@
     "translationKey": "/cli/ai-authoring/overview",
     "locale": "it",
     "title": "Creazione con IA",
-    "description": "Genera e modifica schemi form0 tramite batch di mutazioni IA revisionati e validati.",
+    "description": "Genera e modifica schemi form0 tramite batch di mutazioni IA revisionati e validati, o compila i moduli con IA.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -11290,7 +11560,7 @@
     "translationKey": "/cli/ai-authoring/privacy-security",
     "locale": "it",
     "title": "Privacy e sicurezza nella creazione con IA",
-    "description": "Comprendi l'invio dell'intero schema, la policy cloud, il consenso, l'archiviazione locale e l'accesso limitato alla documentazione.",
+    "description": "Comprendi che cosa viene inviato di uno schema o di un record, la policy cloud, il consenso, l'archiviazione locale e l'accesso limitato alla documentazione.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -11390,6 +11660,33 @@
       {
         "locale": "it",
         "pathname": "/it/cli/connector-management"
+      }
+    ]
+  },
+  "/it/cli/fill-in-forms": {
+    "pathname": "/it/cli/fill-in-forms",
+    "translationKey": "/cli/fill-in-forms",
+    "locale": "it",
+    "title": "Compilare i moduli",
+    "description": "Compila un modulo dal terminale con comandi digitati, disegna la pianta dell'edificio e salva il record in un file.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/cli/fill-in-forms"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/cli/fill-in-forms"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/cli/fill-in-forms"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/cli/fill-in-forms"
       }
     ]
   },
@@ -13361,6 +13658,33 @@
       {
         "locale": "it",
         "pathname": "/it/core/fields/meta-fields"
+      }
+    ]
+  },
+  "/it/core/form-commands": {
+    "pathname": "/it/core/form-commands",
+    "translationKey": "/core/form-commands",
+    "locale": "it",
+    "title": "Comandi per le applicazioni",
+    "description": "Compila un modulo o modifica il suo schema dal tuo codice, con comandi che controllano ogni passaggio.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/form-commands"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/form-commands"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/form-commands"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/form-commands"
       }
     ]
   },
