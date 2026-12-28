@@ -17,20 +17,22 @@ are given and say what they did. form0-cli uses them to
 
 To show a form to a person, use the [bindings](/bindings/overview) instead.
 
+Core command contract v4 uses `snake_case` command names and a `command` property for schema, record and geometry commands. Catalog entries use `name`. JavaScript function names stay `camelCase`; schema editing remains a batch and record filling remains sequential.
+
 ## Fill in a form
 
-`createFormSession()` opens a form, with its events and validation. `createFormCommands()` runs commands
+`createFormSession()` opens a form, with its events and validation. `createRecordCommands()` runs commands
 on it:
 
 ```js
 import { readFile, writeFile } from "node:fs/promises"
-import { createFormCommands, createFormSession, expandBuildingPlanSchema } from "form0-core"
+import { createRecordCommands, createFormSession, expandBuildingPlanSchema } from "form0-core"
 
 const authored = JSON.parse(await readFile("form.schema.json", "utf8"))
 const { schema } = expandBuildingPlanSchema(authored)
 
 const session = await createFormSession({ schema })
-const commands = createFormCommands({
+const commands = createRecordCommands({
   schema,
   session,
   store: {
@@ -92,7 +94,7 @@ Every command resolves to an answer. This is the one above, without its empty li
 | `problems`                      | How many things stop the open row, or the form, from being saved.                           |
 
 A wrong command doesn't throw: it resolves with `refused`. Messages are in the `locale` you pass to
-`createFormCommands()`: `en`, `es`, `fr`, or `it`.
+`createRecordCommands()`: `en`, `es`, `fr`, or `it`.
 
 ### Save the record
 
@@ -103,30 +105,41 @@ written. `{ command: "save", draft: true }` writes unfinished work, marked with 
 
 ### List the commands
 
-`commands.definitions` holds every command that this form takes. `describeFormCommands()` turns them into
+`commands.definitions` holds every command that this form takes. `describeRecordCommands()` turns them into
 descriptions with their arguments, ready for a help page or for a model's tool:
 
 ```js
-import { describeFormCommands } from "form0-core"
+import { describeRecordCommands } from "form0-core"
 
-const description = describeFormCommands(commands.definitions)
+const description = describeRecordCommands(commands.definitions)
 ```
+
+### Shared walls and automatic defaults
+
+A `draw` answer includes `drawing.sharedWalls`: one entry per shared physical wall, with `name`,
+`thickness` in metres, `rooms` (`id`, `name`) and `sides` (`id`, `room`). Different side IDs can refer
+to the room-facing surfaces of the same wall. Grouping uses physical identity, not matching labels.
+
+A thickness entry in `changed[].what` can include `reason.code` (`wall_became_interior` or
+`wall_became_exterior`) and `reason.source` (`scope`, `id`, `field`). These explain a proven switch
+between the floor's exterior and interior thickness defaults. No reason is inferred from numeric
+equality, and explicit wall overrides are not presented as default switches.
 
 ## Change a schema
 
-`applyFormMutationBatch()` applies a list of operations to a copy of the schema and validates the
+`applySchemaCommandBatch()` applies a list of operations to a copy of the schema and validates the
 result:
 
 ```js
-import { applyFormMutationBatch, getFormSchemaRevision } from "form0-core"
+import { applySchemaCommandBatch, getFormSchemaRevision } from "form0-core"
 
-const result = applyFormMutationBatch({
+const result = applySchemaCommandBatch({
   schema,
   baseRevision: getFormSchemaRevision(schema),
   operations: [
     {
-      op: "updateField",
-      fieldKey: "building_length_m",
+      command: "update_field",
+      field_key: "building_length_m",
       changes: { data_name: "length_m" },
     },
   ],
@@ -136,11 +149,11 @@ if (result.valid) await save(result.schema)
 else console.error(result.diagnostics)
 ```
 
-Give it the schema as its author wrote it, not the expanded one. `fieldKey` is the field's `key`. If
+Give it the schema as its author wrote it, not the expanded one. `field_key` is the field's `key`. If
 one operation fails or the result isn't valid, nothing is applied and `diagnostics` says why. A field
 that something still reads isn't removed: its diagnostic lists what reads it in `references`.
 
-`getFormAuthoringContext({ schema }).mutationOperationCatalog` describes every operation with an example.
+`getFormAuthoringContext({ schema }).commands` describes every operation with an example.
 
 ### Rename a field
 
@@ -152,7 +165,7 @@ answers. The calculations, conditions, and events that read the field by name ar
 [
   {
     "index": 0,
-    "op": "updateField",
+    "command": "update_field",
     "summary": "Updated field 'building_length_m'",
     "renamed": { "from": "building_length_m", "to": "length_m" },
     "references": ["CalculatedField:footprint_m2"]
@@ -168,7 +181,7 @@ SETVALUE(target, 12)
 ```
 
 That code isn't changed. The result then has a diagnostic with the code `old_name_in_events` and the
-severity `warning`. Correct the event with `setFormEventCode`.
+severity `warning`. Correct the event with `set_form_event_code`.
 
 Your application's own code is not part of the schema. Update the places where it uses the old
 `data_name`.
@@ -176,15 +189,15 @@ Your application's own code is not part of the schema. Update the places where i
 ### Change questions in a building plan
 
 For a question inside a [`BuildingPlanSection`](/core/fields/containers#buildingplansection), add
-`planNode` to the operation. It names the plan's `key` and the element the question is on:
+`plan_node` to the operation. It names the plan's `key` and the element the question is on:
 
 ```json
 {
-  "op": "updateField",
-  "fieldKey": "damp",
-  "planNode": { "planKey": "building_plan", "node": "walls" },
+  "command": "update_field",
+  "field_key": "damp",
+  "plan_node": { "plan_key": "building_plan", "node": "walls" },
   "changes": { "label": "Is the wall damp?" }
 }
 ```
 
-`updatePlanNode` changes the other settings of an element.
+`update_plan_node` changes the other settings of an element.

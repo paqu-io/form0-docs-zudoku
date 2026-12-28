@@ -153,6 +153,17 @@ D doors, one character is 0.1 m wide, one line 0.2 m high
 
 `undo` and `redo` work on what is drawn. They never change an answer: use `set` or `clear` for that.
 
+### Shared walls and automatic defaults
+
+`draw` adds a summary for each shared physical wall, with its rooms, thickness and room-facing
+side IDs. The ASCII lines trace the surfaces facing the rooms: two lines can be the two sides of
+one wall, not a gap between separate walls. The summary identifies that relationship explicitly.
+
+When a wall becomes internal and its thickness changes from the floor's exterior default to its
+interior default, the reply explains that switch. Undo can explain the reverse switch. This is
+reported only when core's property provenance proves the source; matching numbers alone are not
+evidence. A thickness explicitly set on a wall is not described as a floor-default switch.
+
 ## Save the record
 
 `save` checks the form first. If something is missing or wrong, it lists what to fix and writes

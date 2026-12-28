@@ -42,6 +42,35 @@ Ogni binding dipende da una versione corrispondente di `form0-core`, quindi inst
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
 
+## Nomi dei comandi uniformi (non pubblicato)
+
+Questa modifica delle interfacce prima del lancio riguarda i prossimi pacchetti core e CLI.
+Aggiornali insieme; le versioni di pubblicazione non sono ancora state assegnate. Schemi e record
+salvati non cambiano.
+
+Nel codice che usa le interfacce dei comandi:
+
+- Sostituisci `applyFormMutationBatch` con `applySchemaCommandBatch`.
+- Sostituisci `createFormCommands`, `FORM_COMMANDS` e `describeFormCommands` con
+  `createRecordCommands`, `RECORD_COMMANDS` e `describeRecordCommands`.
+- Nei comandi dello schema, sostituisci `op` con `command` e nomi come `addField` con `add_field`.
+- Usa `field_key`, `parent_key`, `plan_node`, `plan_key`, `before_key` e `after_key` per gli argomenti
+  dei comandi. Non rinominare le proprietà dello schema o i valori dei tuoi campi.
+- Leggi `getFormAuthoringContext({ schema }).commands`: ogni definizione ha un `name`; il suo esempio
+  usa `command`. Il `contractVersion` di authoring è 4. I vecchi nomi non sono alias.
+
+Le proposte sullo schema rimangono batch; i comandi su record e geometria rimangono sequenziali.
+Le opzioni JavaScript come `baseRevision` e `allowKnownErrors`, e le proprietà dei risultati come
+`semanticDiff`, mantengono i loro nomi. Gli strumenti AI sono `form0_schema_propose` e
+`form0_record_execute`.
+
+Le conversazioni AI sugli schemi ripartono da zero con questo contratto. Le precedenti rimangono su
+disco, ma non vengono riprese con nomi di strumenti incompatibili. Nessuno schema o record viene
+eliminato.
+
+**Verifica:** Prova la modifica dello schema tramite comandi, una proposta AI seguita da `/apply`
+e un record con una stanza nella planimetria. Vedi [Comandi da codice](/core/form-commands).
+
 ## Un campo numerico inizia con il suo valore predefinito 0
 
 **Pubblicato:** YYYY-MM-DD
@@ -62,7 +91,7 @@ Ogni binding dipende da una versione corrispondente di `form0-core`, quindi inst
 
 **Intervieni se** è vera una di queste condizioni:
 
-- La tua applicazione cambia un `data_name` con `applyFormMutationBatch()` e poi usa la nuova chiave del campo.
+- La tua applicazione cambia un `data_name` con `applySchemaCommandBatch()` e poi usa la nuova chiave del campo.
 - Hai rinominato un campo con `schema edit` o `form0 ai` e hai record precedenti alla modifica.
 
 Prima, rinominare un campo gli dava un'altra `key`. I record salvano le risposte per chiave, quindi il campo non mostrava più le risposte salvate prima. Ora mantiene la sua chiave.

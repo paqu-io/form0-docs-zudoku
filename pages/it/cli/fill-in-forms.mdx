@@ -156,6 +156,17 @@ D doors, one character is 0.1 m wide, one line 0.2 m high
 `undo` e `redo` agiscono su ciò che è disegnato. Non cambiano mai una risposta: per quello usa `set` o
 `clear`.
 
+### Pareti condivise e valori predefiniti automatici
+
+`draw` aggiunge un riepilogo di ogni parete fisica condivisa, con stanze, spessore e ID delle facce
+verso le stanze. Le linee ASCII tracciano queste superfici: due linee possono essere le due facce
+di una parete, non uno spazio fra pareti separate. Il riepilogo esplicita questo rapporto.
+
+Se una parete diventa interna e lo spessore passa dal valore esterno predefinito del piano a quello
+interno, la risposta spiega il cambiamento. Annullare può spiegare il passaggio inverso. Core lo
+indica solo quando la provenienza della proprietà dimostra la fonte; numeri uguali non bastano.
+Uno spessore impostato esplicitamente sulla parete non viene descritto come questo passaggio.
+
 ## Salvare il record
 
 `save` controlla prima il modulo. Se manca qualcosa o qualcosa è sbagliato, elenca ciò che va corretto e non

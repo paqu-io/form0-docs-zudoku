@@ -158,6 +158,19 @@ D doors, one character is 0.1 m wide, one line 0.2 m high
 `undo` et `redo` agissent sur ce qui est dessiné. Elles ne changent jamais une réponse : utilisez `set` ou
 `clear` pour cela.
 
+### Murs partagés et valeurs par défaut automatiques
+
+`draw` ajoute un résumé de chaque mur physique partagé, avec ses pièces, son épaisseur et les
+identifiants des faces côté pièce. Les lignes ASCII tracent ces surfaces : deux lignes peuvent
+être les deux faces d’un mur, pas un vide entre des murs séparés. Le résumé indique explicitement
+cette relation.
+
+Si un mur devient intérieur et que son épaisseur passe de la valeur extérieure par défaut de
+l’étage à sa valeur intérieure, la réponse explique ce changement. Annuler peut expliquer le
+changement inverse. Core ne l’indique que si la provenance de la propriété prouve la source ;
+l’égalité des nombres ne suffit pas. Une épaisseur fixée explicitement sur le mur n’est pas
+présentée comme ce changement de valeur par défaut.
+
 ## Sauvegarder l’enregistrement
 
 `save` vérifie d’abord le formulaire. S’il manque quelque chose ou si une réponse est incorrecte, la

@@ -43,6 +43,35 @@ Chaque binding dépend d’une version correspondante de `form0-core` : installe
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
 
+## Noms de commandes unifiés (non publié)
+
+Ce changement d’interface avant lancement concerne les prochains paquets core et CLI. Mets-les à
+jour ensemble ; les versions de publication ne sont pas encore attribuées. Les schémas et les
+enregistrements sauvegardés ne changent pas.
+
+Dans le code qui utilise les interfaces de commandes :
+
+- Remplace `applyFormMutationBatch` par `applySchemaCommandBatch`.
+- Remplace `createFormCommands`, `FORM_COMMANDS` et `describeFormCommands` par
+  `createRecordCommands`, `RECORD_COMMANDS` et `describeRecordCommands`.
+- Dans les commandes de schéma, remplace `op` par `command` et les noms comme `addField` par `add_field`.
+- Utilise `field_key`, `parent_key`, `plan_node`, `plan_key`, `before_key` et `after_key` pour les
+  arguments de commande. Ne renomme pas les propriétés du schéma ni les valeurs de tes champs.
+- Lis `getFormAuthoringContext({ schema }).commands` : chaque définition a un `name` ; son exemple
+  utilise `command`. Le `contractVersion` de création est 4. Les anciens noms ne sont pas des alias.
+
+Les propositions de schéma restent des lots ; les commandes d’enregistrement et de géométrie restent
+séquentielles. Les options JavaScript telles que `baseRevision` et `allowKnownErrors`, et les
+propriétés du résultat telles que `semanticDiff`, gardent leur nom. Les outils IA sont
+`form0_schema_propose` et `form0_record_execute`.
+
+Les conversations IA sur les schémas repartent de zéro avec ce contrat. Les anciennes restent sur
+disque, mais ne sont pas reprises avec des noms d’outils incompatibles. Aucun schéma ni enregistrement
+n’est supprimé.
+
+**Vérifie :** Essaie l’édition de schéma par commandes, une proposition IA suivie de `/apply`, puis
+un enregistrement avec une pièce sur son plan. Voir [Commandes depuis le code](/core/form-commands).
+
 ## Un champ numérique commence avec sa valeur par défaut 0
 
 **Publié :** YYYY-MM-DD
@@ -63,7 +92,7 @@ Chaque binding dépend d’une version correspondante de `form0-core` : installe
 
 **Agissez si** l’une de ces conditions est vraie :
 
-- Votre application change un `data_name` avec `applyFormMutationBatch()`, puis utilise la nouvelle clé du champ.
+- Votre application change un `data_name` avec `applySchemaCommandBatch()`, puis utilise la nouvelle clé du champ.
 - Vous avez renommé un champ avec `schema edit` ou `form0 ai`, et vous avez des enregistrements antérieurs au changement.
 
 Renommer un champ lui donnait auparavant une autre `key`. Les enregistrements stockent les réponses par clé : le champ n’affichait donc plus les réponses sauvegardées avant. Il garde désormais sa clé.

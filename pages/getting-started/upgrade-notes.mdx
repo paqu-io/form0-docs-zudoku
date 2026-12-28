@@ -42,6 +42,32 @@ Each binding depends on a matching `form0-core` version, so install them at the 
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
 
+## Unified command names (unreleased)
+
+This is a pre-launch interface change for the next core and CLI packages. Upgrade both together;
+package release versions have not been assigned yet. Stored schemas and records do not change.
+
+For code using the command interfaces:
+
+- Replace `applyFormMutationBatch` with `applySchemaCommandBatch`.
+- Replace `createFormCommands`, `FORM_COMMANDS` and `describeFormCommands` with
+  `createRecordCommands`, `RECORD_COMMANDS` and `describeRecordCommands`.
+- In schema commands, replace `op` with `command` and names such as `addField` with `add_field`.
+- Use `field_key`, `parent_key`, `plan_node`, `plan_key`, `before_key` and `after_key` for command
+  arguments. Do not rename properties inside the schema or your field values.
+- Read `getFormAuthoringContext({ schema }).commands`: each definition has a `name`; its example
+  uses `command`. The authoring `contractVersion` is 4. Old command names are not aliases.
+
+Schema proposals remain batches; record and geometry commands remain sequential. JavaScript options
+such as `baseRevision` and `allowKnownErrors`, and existing result properties such as `semanticDiff`,
+keep their names. The AI tools are `form0_schema_propose` and `form0_record_execute`.
+
+AI schema conversations start fresh for this contract. Previous conversations remain on disk but
+are not resumed with incompatible tool names. No records or schemas are deleted.
+
+**Check it:** Try typed schema editing, an AI proposal followed by `/apply`, and filling a record
+with a room in its plan. See [Commands from code](/core/form-commands).
+
 ## A number field starts with its default of 0
 
 **Released:** YYYY-MM-DD
@@ -62,7 +88,7 @@ Each binding depends on a matching `form0-core` version, so install them at the 
 
 **Act if** one of these is true:
 
-- Your application changes a `data_name` with `applyFormMutationBatch()` and then uses the field's new key.
+- Your application changes a `data_name` with `applySchemaCommandBatch()` and then uses the field's new key.
 - You renamed a field with `schema edit` or `form0 ai`, and you have records from before the change.
 
 Renaming a field used to give it another `key`. Records store answers by key, so the field no longer showed the answers saved before. It now keeps its key.

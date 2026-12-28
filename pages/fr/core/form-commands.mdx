@@ -20,20 +20,22 @@ form0-cli les utilise pour [remplir des formulaires](/fr/cli/fill-in-forms) et p
 
 Pour afficher un formulaire à une personne, utilisez plutôt les [bindings](/fr/bindings/overview).
 
+Le contrat de commandes v4 de core utilise des noms `snake_case` et une propriété `command` pour les commandes de schéma, d’enregistrement et de géométrie. Les entrées du catalogue utilisent `name`. Les fonctions JavaScript restent en `camelCase` ; le schéma est modifié par lots et l’enregistrement de façon séquentielle.
+
 ## Remplir un formulaire
 
-`createFormSession()` ouvre un formulaire, avec ses événements et sa validation. `createFormCommands()`
+`createFormSession()` ouvre un formulaire, avec ses événements et sa validation. `createRecordCommands()`
 exécute des commandes dessus :
 
 ```js
 import { readFile, writeFile } from "node:fs/promises"
-import { createFormCommands, createFormSession, expandBuildingPlanSchema } from "form0-core"
+import { createRecordCommands, createFormSession, expandBuildingPlanSchema } from "form0-core"
 
 const authored = JSON.parse(await readFile("form.schema.json", "utf8"))
 const { schema } = expandBuildingPlanSchema(authored)
 
 const session = await createFormSession({ schema })
-const commands = createFormCommands({
+const commands = createRecordCommands({
   schema,
   session,
   store: {
@@ -97,7 +99,7 @@ Chaque commande renvoie une réponse. Voici celle de l’exemple ci-dessus, sans
 | `problems`                      | Le nombre de choses qui empêchent de sauvegarder la ligne ouverte ou le formulaire.                       |
 
 Une commande incorrecte ne lève pas d’erreur : elle renvoie `refused`. Les messages sont dans la `locale`
-que vous passez à `createFormCommands()` : `en`, `es`, `fr` ou `it`.
+que vous passez à `createRecordCommands()` : `en`, `es`, `fr` ou `it`.
 
 ### Sauvegarder l’enregistrement
 
@@ -108,29 +110,41 @@ rien n’est écrit. `{ command: "save", draft: true }` écrit un travail inache
 
 ### Lister les commandes
 
-`commands.definitions` contient toutes les commandes que ce formulaire accepte. `describeFormCommands()` en
+`commands.definitions` contient toutes les commandes que ce formulaire accepte. `describeRecordCommands()` en
 fait des descriptions avec leurs arguments, prêtes pour une page d’aide ou pour l’outil d’un modèle :
 
 ```js
-import { describeFormCommands } from "form0-core"
+import { describeRecordCommands } from "form0-core"
 
-const description = describeFormCommands(commands.definitions)
+const description = describeRecordCommands(commands.definitions)
 ```
+
+### Murs partagés et valeurs par défaut automatiques
+
+Une réponse à `draw` inclut `drawing.sharedWalls` : une entrée par mur physique partagé, avec
+`name`, `thickness` en mètres, `rooms` (`id`, `name`) et `sides` (`id`, `room`). Des IDs différents
+peuvent désigner les faces côté pièce d’un même mur. Le regroupement utilise l’identité physique,
+pas l’égalité des étiquettes.
+
+Une entrée d’épaisseur dans `changed[].what` peut inclure `reason.code` (`wall_became_interior`
+ou `wall_became_exterior`) et `reason.source` (`scope`, `id`, `field`). Ils expliquent un changement
+prouvé entre les épaisseurs extérieure et intérieure par défaut de l’étage. Aucune raison n’est
+déduite de l’égalité numérique et les valeurs explicites du mur ne sont pas présentées ainsi.
 
 ## Modifier un schéma
 
-`applyFormMutationBatch()` applique une liste d’opérations à une copie du schéma et valide le résultat :
+`applySchemaCommandBatch()` applique une liste d’opérations à une copie du schéma et valide le résultat :
 
 ```js
-import { applyFormMutationBatch, getFormSchemaRevision } from "form0-core"
+import { applySchemaCommandBatch, getFormSchemaRevision } from "form0-core"
 
-const result = applyFormMutationBatch({
+const result = applySchemaCommandBatch({
   schema,
   baseRevision: getFormSchemaRevision(schema),
   operations: [
     {
-      op: "updateField",
-      fieldKey: "building_length_m",
+      command: "update_field",
+      field_key: "building_length_m",
       changes: { data_name: "length_m" },
     },
   ],
@@ -140,12 +154,12 @@ if (result.valid) await save(result.schema)
 else console.error(result.diagnostics)
 ```
 
-Donnez-lui le schéma tel que son auteur l’a écrit, pas le schéma étendu. `fieldKey` est la `key` du champ.
+Donnez-lui le schéma tel que son auteur l’a écrit, pas le schéma étendu. `field_key` est la `key` du champ.
 Si une opération échoue ou si le résultat n’est pas valide, rien n’est appliqué et `diagnostics` dit
 pourquoi. Un champ qui est encore lu n’est pas supprimé : son diagnostic liste dans `references` ce qui le
 lit.
 
-`getFormAuthoringContext({ schema }).mutationOperationCatalog` décrit chaque opération avec un exemple.
+`getFormAuthoringContext({ schema }).commands` décrit chaque opération avec un exemple.
 
 ### Renommer un champ
 
@@ -157,7 +171,7 @@ son nom sont mis à jour. `semanticDiff` les liste, pour que vous puissiez les m
 [
   {
     "index": 0,
-    "op": "updateField",
+    "command": "update_field",
     "summary": "Updated field 'building_length_m'",
     "renamed": { "from": "building_length_m", "to": "length_m" },
     "references": ["CalculatedField:footprint_m2"]
@@ -174,7 +188,7 @@ SETVALUE(target, 12)
 ```
 
 Ce code n’est pas modifié. Le résultat a alors un diagnostic avec le code `old_name_in_events` et la gravité
-`warning`. Corrigez l’événement avec `setFormEventCode`.
+`warning`. Corrigez l’événement avec `set_form_event_code`.
 
 Le code propre à votre application ne fait pas partie du schéma. Mettez à jour les endroits où il utilise
 l’ancien `data_name`.
@@ -182,15 +196,15 @@ l’ancien `data_name`.
 ### Modifier les questions du plan d’un bâtiment
 
 Pour une question dans une [`BuildingPlanSection`](/fr/core/fields/containers#buildingplansection), ajoutez
-`planNode` à l’opération. Il indique la `key` du plan et l’élément sur lequel porte la question :
+`plan_node` à l’opération. Il indique la `key` du plan et l’élément sur lequel porte la question :
 
 ```json
 {
-  "op": "updateField",
-  "fieldKey": "damp",
-  "planNode": { "planKey": "building_plan", "node": "walls" },
+  "command": "update_field",
+  "field_key": "damp",
+  "plan_node": { "plan_key": "building_plan", "node": "walls" },
   "changes": { "label": "Is the wall damp?" }
 }
 ```
 
-`updatePlanNode` modifie les autres réglages d’un élément.
+`update_plan_node` modifie les autres réglages d’un élément.

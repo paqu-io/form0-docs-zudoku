@@ -13,12 +13,12 @@ references, calculations, and existing AI metadata.
 
 The agent cannot replace the root document or write files. It can propose these semantic operations:
 
-- `updateForm`
-- `addField`, `updateField`, `moveField`, and `removeField`
-- `setTitleField` and `setStatusField`
-- `setCalculation`
-- `setFormEventCode`
-- `updatePlanNode`, for the settings of an element of a building plan
+- `update_form`
+- `add_field`, `update_field`, `move_field`, and `remove_field`
+- `set_title_field` and `set_status_field`
+- `set_calculation`
+- `set_form_event_code`
+- `update_plan_node`, for the settings of an element of a building plan
 
 Fields are targeted by stable keys, including the questions you added inside a building plan. A field
 that something still reads isn't removed, and unresolved targets are rejected.

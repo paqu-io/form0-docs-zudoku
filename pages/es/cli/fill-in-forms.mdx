@@ -156,6 +156,18 @@ D doors, one character is 0.1 m wide, one line 0.2 m high
 
 `undo` y `redo` actúan sobre lo dibujado. Nunca cambian una respuesta: para eso usa `set` o `clear`.
 
+### Muros compartidos y valores predeterminados automáticos
+
+`draw` añade un resumen de cada muro físico compartido, con sus habitaciones, grosor e
+identificadores de las caras hacia las habitaciones. Las líneas ASCII trazan esas superficies:
+dos líneas pueden ser las dos caras de un muro, no un hueco entre muros separados. El resumen
+identifica esta relación de forma explícita.
+
+Si un muro pasa a ser interior y su grosor cambia del valor exterior predeterminado de la planta
+al interior, la respuesta explica el cambio. Deshacer puede explicar el cambio inverso. Solo se
+indica cuando la procedencia de la propiedad en core demuestra el origen; que coincidan los
+números no basta. Un grosor fijado explícitamente en el muro no se presenta como este cambio.
+
 ## Guarda el registro
 
 `save` comprueba primero el formulario. Si falta algo o hay algo incorrecto, lista lo que hay que
