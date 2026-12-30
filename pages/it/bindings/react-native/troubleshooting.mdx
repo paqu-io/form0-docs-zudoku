@@ -7,9 +7,20 @@ description: Diagnostica i problemi più comuni di form0-react-native con instal
 
 ## Metro non riesce a risolvere una dipendenza peer
 
-Installa versioni compatibili di `lucide-react-native` e `react-native-svg`. Con Expo, usa
-`npx expo install react-native-svg react-native-safe-area-context expo-font` in modo che i pacchetti
+Installa versioni compatibili di `lucide-react-native`, `react-native-svg` e
+`@shopify/react-native-skia`. Con Expo, usa
+`npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font`
+in modo che i pacchetti
 nativi installati corrispondano all'SDK attivo, poi riavvia Metro.
+
+## La pianta è lenta o non ha il 3D
+
+Se la console dice che la pianta è disegnata come SVG, nell'applicazione compilata manca Skia, o c'è
+una versione precedente alla 2.6. Installa `@shopify/react-native-skia` 2.6 o versione successiva e
+compila di nuovo l'applicazione; ricaricare il JavaScript non basta.
+
+Se nel selettore della pianta manca **3D**, passa `buildingPlanGLView` a `FormRenderer`. Consulta
+[Disegna le piante](/it/bindings/react-native/install-render#disegna-le-piante).
 
 ## Il testo usa un font di ripiego
 

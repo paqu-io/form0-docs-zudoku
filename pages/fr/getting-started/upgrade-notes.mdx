@@ -24,6 +24,7 @@ changement. Un paquet absent de la ligne n’est pas concerné.
 
 | Date         | Changement                                                                                                                                                                            | Versions                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [React Native exige React 19, React Native 0.78 et Skia](#react-native-exige-react-19-react-native-078-et-skia)                                                                       | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [Un champ numérique commence avec sa valeur par défaut 0](#un-champ-numérique-commence-avec-sa-valeur-par-défaut-0)                                                                   | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
 | `YYYY-MM-DD` | [Un champ renommé garde sa clé](#un-champ-renommé-garde-sa-clé)                                                                                                                       | core X.Y.Z, cli X.Y.Z                                      |
 | `2026-10-31` | [Les lignes vides enregistrées restent dans l’enregistrement](#les-lignes-vides-enregistrées-restent-dans-lenregistrement)                                                            | core 0.11.0, react 0.10.0, react-native 0.11.0, cli 0.10.0 |
@@ -71,6 +72,30 @@ n’est supprimé.
 
 **Vérifie :** Essaie l’édition de schéma par commandes, une proposition IA suivie de `/apply`, puis
 un enregistrement avec une pièce sur son plan. Voir [Commandes depuis le code](/core/form-commands).
+
+## React Native exige React 19, React Native 0.78 et Skia
+
+**Publié :** YYYY-MM-DD
+
+**S’applique à partir de :** `form0-react-native` X.Y.Z
+
+**Agissez si** vous utilisez `form0-react-native`. Il exige maintenant React 19, React Native 0.78 ou
+une version ultérieure, et `@shopify/react-native-skia` 2.6 ou une version ultérieure, qui dessine
+les plans de bâtiment.
+
+**Que faire :** Mettez à niveau React et React Native si les vôtres sont plus anciens. Avec Expo,
+utilisez le SDK 56 ou une version ultérieure : les précédents choisissent une version de Skia plus
+ancienne. Installez ensuite Skia et recompilez votre application, car il a une partie native :
+
+```bash
+npx expo install @shopify/react-native-skia
+```
+
+Pour montrer les plans en 3D, passez aussi `buildingPlanGLView` ; voir
+[Afficher les plans de bâtiment](/fr/bindings/react-native/install-render#afficher-les-plans-de-bâtiment).
+
+**Vérifiez :** Ouvrez un formulaire sur un appareil. S’il a un plan de bâtiment, confirmez que la
+console ne dit pas que le plan est dessiné en SVG.
 
 ## Un champ numérique commence avec sa valeur par défaut 0
 

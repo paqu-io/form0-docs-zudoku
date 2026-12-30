@@ -19,13 +19,15 @@ Install the native peer dependencies in versions your application supports. In E
 `npx expo install` picks the versions that match your project's SDK:
 
 ```bash
-npx expo install react-native-svg react-native-safe-area-context expo-font
+npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font
 ```
 
-The package requires Node.js 22 or newer for installation and tooling, React 18 or 19, and React
-Native 0.72 or newer. `react-native-safe-area-context` is optional but lets the built-in header
-respect the device safe area. When it is installed, wrap the application root in its
-`SafeAreaProvider`.
+The package requires Node.js 22 or newer for installation and tooling, React 19, React Native 0.78
+or newer, and `@shopify/react-native-skia` 2.6 or newer. In Expo, SDK 56 is the first that picks a
+new enough Skia. Skia has a native part, so build your application again after installing it.
+
+`react-native-safe-area-context` is optional but lets the built-in header respect the device safe
+area. When it is installed, wrap the application root in its `SafeAreaProvider`.
 
 ## Render a schema
 
@@ -53,3 +55,28 @@ export function ContactForm() {
 
 Load the packaged fonts before displaying the form for the intended typography. See
 [Themes, fonts, and images](/bindings/react-native/themes-assets).
+
+## Draw building plans
+
+If your forms have a [building plan](/core/fields/containers#buildingplansection), Skia draws it on
+Android and iOS. In an application built without Skia, the plan is drawn as SVG, which is much
+slower to zoom and drag, and a warning in the console says so.
+
+The plan’s 3D view needs one more package. The binding does not depend on it, so your application
+passes in the view that draws it. With Expo, install `expo-gl` and build your application again:
+
+```bash
+npx expo install expo-gl
+```
+
+```jsx
+import { GLView } from "expo-gl"
+import { FormRenderer } from "form0-react-native"
+
+export function PlanForm({ schema }) {
+  return <FormRenderer schema={schema} buildingPlanGLView={GLView} />
+}
+```
+
+Without this property, the plan has no **3D**. Another view works too if it accepts `style`, calls
+`onContextCreate(gl)` with a WebGL 2 context, and that context has `endFrameEXP()`.

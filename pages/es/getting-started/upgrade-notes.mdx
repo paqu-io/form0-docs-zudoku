@@ -23,6 +23,7 @@ no se ve afectado.
 
 | Fecha        | Cambio                                                                                                                                                                  | Versiones                                                  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [React Native requiere React 19, React Native 0.78 y Skia](#react-native-requiere-react-19-react-native-078-y-skia)                                                     | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [Un campo numérico empieza con su valor predeterminado 0](#un-campo-numérico-empieza-con-su-valor-predeterminado-0)                                                     | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
 | `YYYY-MM-DD` | [Un campo renombrado conserva su clave](#un-campo-renombrado-conserva-su-clave)                                                                                         | core X.Y.Z, cli X.Y.Z                                      |
 | `2026-10-31` | [Las filas vacías guardadas permanecen en el registro](#las-filas-vacías-guardadas-permanecen-en-el-registro)                                                           | core 0.11.0, react 0.10.0, react-native 0.11.0, cli 0.10.0 |
@@ -70,6 +71,29 @@ registros ni esquemas.
 
 **Compruébalo:** Prueba la edición de esquema por comandos, una propuesta de IA seguida de `/apply`
 y un registro con una habitación en su plano. Consulta [Comandos desde código](/core/form-commands).
+
+## React Native requiere React 19, React Native 0.78 y Skia
+
+**Publicado:** YYYY-MM-DD
+
+**Se aplica desde:** `form0-react-native` X.Y.Z
+
+**Actúa si** usas `form0-react-native`. Ahora requiere React 19, React Native 0.78 o posterior y
+`@shopify/react-native-skia` 2.6 o posterior, que dibuja los planos de edificios.
+
+**Qué hacer:** Actualiza React y React Native si los tuyos son anteriores. En Expo, usa el SDK 56 o
+posterior: los anteriores eligen una versión de Skia más antigua. Después instala Skia y vuelve a
+compilar tu aplicación, porque tiene una parte nativa:
+
+```bash
+npx expo install @shopify/react-native-skia
+```
+
+Para mostrar los planos en 3D, pasa también `buildingPlanGLView`; consulta
+[Dibuja los planos de edificios](/es/bindings/react-native/install-render#dibuja-los-planos-de-edificios).
+
+**Compruébalo:** Abre un formulario en un dispositivo. Si tiene un plano, confirma que la consola no
+dice que se dibuja como SVG.
 
 ## Un campo numérico empieza con su valor predeterminado 0
 

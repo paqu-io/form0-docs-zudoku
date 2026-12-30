@@ -7,9 +7,20 @@ description: Diagnostica problemas habituales de form0-react-native con la insta
 
 ## Metro no puede resolver una dependencia peer
 
-Instala versiones compatibles de `lucide-react-native` y `react-native-svg`. En Expo, usa
-`npx expo install react-native-svg react-native-safe-area-context expo-font` para que los paquetes
+Instala versiones compatibles de `lucide-react-native`, `react-native-svg` y
+`@shopify/react-native-skia`. En Expo, usa
+`npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font`
+para que los paquetes
 nativos instalados coincidan con el SDK activo y, después, reinicia Metro.
+
+## El plano del edificio va lento o no tiene 3D
+
+Si la consola dice que el plano se dibuja como SVG, la aplicación compilada no tiene Skia, o tiene
+una versión anterior a la 2.6. Instala `@shopify/react-native-skia` 2.6 o posterior y vuelve a
+compilar la aplicación; recargar el JavaScript no basta.
+
+Si el selector del plano no tiene **3D**, pasa `buildingPlanGLView` a `FormRenderer`. Consulta
+[Dibuja los planos de edificios](/es/bindings/react-native/install-render#dibuja-los-planos-de-edificios).
 
 ## El texto usa una fuente alternativa
 

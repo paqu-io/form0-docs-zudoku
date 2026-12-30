@@ -7,9 +7,20 @@ description: Diagnose common form0-react-native installation, rendering, font, a
 
 ## Metro cannot resolve a peer dependency
 
-Install compatible `lucide-react-native` and `react-native-svg` versions. In Expo, use
-`npx expo install react-native-svg react-native-safe-area-context expo-font` so the installed native
+Install compatible `lucide-react-native`, `react-native-svg` and `@shopify/react-native-skia`
+versions. In Expo, use
+`npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font`
+so the installed native
 packages match the active SDK, then restart Metro.
+
+## The building plan is slow, or has no 3D
+
+If the console says that the plan is drawn as SVG, the build has no Skia, or one older than 2.6.
+Install `@shopify/react-native-skia` 2.6 or newer and build the application again; reloading the
+JavaScript is not enough.
+
+If the plan’s switch has no **3D**, pass `buildingPlanGLView` to `FormRenderer`. See
+[Draw building plans](/bindings/react-native/install-render#draw-building-plans).
 
 ## Text uses a fallback font
 

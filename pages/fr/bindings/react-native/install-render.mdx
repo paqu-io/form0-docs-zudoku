@@ -20,13 +20,17 @@ Installez les dépendances peer natives dans des versions prises en charge par v
 Avec Expo, `npx expo install` choisit les versions adaptées au SDK de votre projet :
 
 ```bash
-npx expo install react-native-svg react-native-safe-area-context expo-font
+npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font
 ```
 
 Le paquet nécessite Node.js 22 ou une version ultérieure pour l’installation et l’outillage, React
-18 ou 19, et React Native 0.72 ou une version ultérieure. `react-native-safe-area-context` est
-facultatif, mais permet à l’en-tête intégré de respecter la zone de sécurité de l’appareil. S’il est
-installé, enveloppez la racine de l’application dans son `SafeAreaProvider`.
+19, React Native 0.78 ou une version ultérieure, et `@shopify/react-native-skia` 2.6 ou une version
+ultérieure. Avec Expo, le SDK 56 est le premier à choisir une version de Skia assez récente. Skia a
+une partie native : recompilez votre application après l’avoir installé.
+
+`react-native-safe-area-context` est facultatif, mais permet à l’en-tête intégré de respecter la
+zone de sécurité de l’appareil. S’il est installé, enveloppez la racine de l’application dans son
+`SafeAreaProvider`.
 
 ## Afficher un schéma
 
@@ -54,3 +58,29 @@ la page [Objet formulaire](/fr/core/schema/form).
 
 Chargez les polices fournies avec le paquet avant d’afficher le formulaire pour obtenir la
 typographie prévue. Voir [Thèmes, polices et images](/fr/bindings/react-native/themes-assets).
+
+## Afficher les plans de bâtiment
+
+Si vos formulaires ont un [plan de bâtiment](/fr/core/fields/containers#buildingplansection), Skia le
+dessine sur Android et iOS. Dans une application compilée sans Skia, le plan est dessiné en SVG,
+beaucoup plus lent à zoomer et à glisser, et un avertissement dans la console le signale.
+
+La vue 3D du plan a besoin d’un paquet de plus. Le binding n’en dépend pas : c’est votre application
+qui passe la vue qui la dessine. Avec Expo, installez `expo-gl` et recompilez votre application :
+
+```bash
+npx expo install expo-gl
+```
+
+```jsx
+import { GLView } from "expo-gl"
+import { FormRenderer } from "form0-react-native"
+
+export function PlanForm({ schema }) {
+  return <FormRenderer schema={schema} buildingPlanGLView={GLView} />
+}
+```
+
+Sans cette propriété, le plan n’a pas de **3D**. Une autre vue convient aussi si elle accepte
+`style`, appelle `onContextCreate(gl)` avec un contexte WebGL 2, et que ce contexte a
+`endFrameEXP()`.

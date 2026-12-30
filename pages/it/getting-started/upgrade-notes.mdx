@@ -23,6 +23,7 @@ non elencato non è interessato.
 
 | Data         | Modifica                                                                                                                                                                    | Versioni                                                   |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [React Native richiede React 19, React Native 0.78 e Skia](#react-native-richiede-react-19-react-native-078-e-skia)                                                         | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [Un campo numerico inizia con il suo valore predefinito 0](#un-campo-numerico-inizia-con-il-suo-valore-predefinito-0)                                                       | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
 | `YYYY-MM-DD` | [Un campo rinominato mantiene la sua chiave](#un-campo-rinominato-mantiene-la-sua-chiave)                                                                                   | core X.Y.Z, cli X.Y.Z                                      |
 | `2026-10-31` | [Le righe vuote salvate rimangono nel record](#le-righe-vuote-salvate-rimangono-nel-record)                                                                                 | core 0.11.0, react 0.10.0, react-native 0.11.0, cli 0.10.0 |
@@ -70,6 +71,30 @@ eliminato.
 
 **Verifica:** Prova la modifica dello schema tramite comandi, una proposta AI seguita da `/apply`
 e un record con una stanza nella planimetria. Vedi [Comandi da codice](/core/form-commands).
+
+## React Native richiede React 19, React Native 0.78 e Skia
+
+**Pubblicato:** YYYY-MM-DD
+
+**Si applica da:** `form0-react-native` X.Y.Z
+
+**Intervieni se** usi `form0-react-native`. Ora richiede React 19, React Native 0.78 o versione
+successiva e `@shopify/react-native-skia` 2.6 o versione successiva, che disegna le piante degli
+edifici.
+
+**Cosa fare:** Aggiorna React e React Native se i tuoi sono precedenti. Con Expo, usa l'SDK 56 o
+versione successiva: i precedenti scelgono una versione di Skia più vecchia. Poi installa Skia e
+compila di nuovo l'applicazione, perché ha una parte nativa:
+
+```bash
+npx expo install @shopify/react-native-skia
+```
+
+Per mostrare le piante in 3D, passa anche `buildingPlanGLView`; consulta
+[Disegna le piante](/it/bindings/react-native/install-render#disegna-le-piante).
+
+**Verifica:** Apri un modulo su un dispositivo. Se ha una pianta, conferma che la console non dica
+che è disegnata come SVG.
 
 ## Un campo numerico inizia con il suo valore predefinito 0
 

@@ -19,13 +19,17 @@ Installa le dipendenze peer native in versioni supportate dalla tua applicazione
 `npx expo install` sceglie le versioni adatte all'SDK del tuo progetto:
 
 ```bash
-npx expo install react-native-svg react-native-safe-area-context expo-font
+npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font
 ```
 
-Il pacchetto richiede Node.js 22 o versione successiva per l'installazione e gli strumenti, React 18
-o 19 e React Native 0.72 o versione successiva. `react-native-safe-area-context` è facoltativo, ma
-permette all'intestazione integrata di rispettare l'area sicura del dispositivo. Se lo installi,
-avvolgi la radice dell'applicazione nel suo `SafeAreaProvider`.
+Il pacchetto richiede Node.js 22 o versione successiva per l'installazione e gli strumenti, React
+19, React Native 0.78 o versione successiva e `@shopify/react-native-skia` 2.6 o versione successiva.
+Con Expo, l'SDK 56 è il primo che sceglie una versione di Skia abbastanza recente. Skia ha una parte
+nativa: compila di nuovo la tua applicazione dopo averlo installato.
+
+`react-native-safe-area-context` è facoltativo, ma permette all'intestazione integrata di rispettare
+l'area sicura del dispositivo. Se lo installi, avvolgi la radice dell'applicazione nel suo
+`SafeAreaProvider`.
 
 ## Esegui il rendering di uno schema
 
@@ -53,3 +57,29 @@ export function ContactForm() {
 
 Carica i font inclusi nel pacchetto prima di mostrare il modulo, per ottenere la tipografia
 prevista. Vedi [Temi, font e immagini](/it/bindings/react-native/themes-assets).
+
+## Disegna le piante
+
+Se i tuoi moduli hanno la [pianta di un edificio](/it/core/fields/containers#buildingplansection),
+su Android e iOS la disegna Skia. In un'applicazione compilata senza Skia, la pianta è disegnata come
+SVG, molto più lento da ingrandire e trascinare, e un avviso nella console lo segnala.
+
+La vista 3D della pianta ha bisogno di un altro pacchetto. Il binding non dipende da esso: è la tua
+applicazione a passare la vista che la disegna. Con Expo, installa `expo-gl` e compila di nuovo
+l'applicazione:
+
+```bash
+npx expo install expo-gl
+```
+
+```jsx
+import { GLView } from "expo-gl"
+import { FormRenderer } from "form0-react-native"
+
+export function PlanForm({ schema }) {
+  return <FormRenderer schema={schema} buildingPlanGLView={GLView} />
+}
+```
+
+Senza questa proprietà, la pianta non ha **3D**. Va bene anche un'altra vista, se accetta `style`,
+chiama `onContextCreate(gl)` con un contesto WebGL 2 e quel contesto ha `endFrameEXP()`.
