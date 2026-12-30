@@ -60,25 +60,7 @@ prevista. Consulta [Temas, fuentes e imágenes](/es/bindings/react-native/themes
 
 ## Dibuja los planos de edificios
 
-Si tus formularios tienen un [plano de edificio](/es/core/building-plans/overview),
-Skia lo dibuja en Android e iOS. En una aplicación compilada sin Skia, el plano se dibuja como SVG,
-mucho más lento al ampliar y arrastrar, y un aviso en la consola lo indica.
-
-La vista 3D del plano necesita un paquete más. El binding no depende de él: es tu aplicación la que
-pasa la vista que la dibuja. En Expo, instala `expo-gl` y vuelve a compilar tu aplicación:
-
-```bash
-npx expo install expo-gl
-```
-
-```jsx
-import { GLView } from "expo-gl"
-import { FormRenderer } from "form0-react-native"
-
-export function PlanForm({ schema }) {
-  return <FormRenderer schema={schema} buildingPlanGLView={GLView} />
-}
-```
-
-Sin esta propiedad, el plano no tiene **3D**. También sirve otra vista si acepta `style`, llama a
-`onContextCreate(gl)` con un contexto WebGL 2 y ese contexto tiene `endFrameEXP()`.
+Si tus formularios tienen un [plano de edificio](/es/core/building-plans/overview), Skia lo dibuja en Android e
+iOS. Su vista 3D necesita un paquete más, `expo-gl`, y es tu aplicación la que pasa el componente que la dibuja.
+[Planos de edificios en React Native](/es/bindings/react-native/building-plans#mostrar-un-plano) explica cómo, y
+qué se ve y qué se hace en un teléfono.

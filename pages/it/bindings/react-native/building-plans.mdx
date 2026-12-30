@@ -1,0 +1,289 @@
+---
+title: Piante di edifici in React Native
+description: Come appare una pianta su un telefono, come si disegna con le dita e che cosa serve alla tua applicazione per mostrarla.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+Una casa si misura standoci dentro, con il telefono in una mano e un metro o un misuratore laser nell'altra. Per questo, su un
+telefono, una [pianta](/it/core/building-plans/overview) ha una disposizione tutta sua: il disegno occupa tutto lo schermo e gli
+strumenti sono in basso, vicino al pollice. `FormRenderer` la mostra da solo quando il tuo modulo contiene una pianta. Questa pagina
+parla di quello che le persone vedono e fanno lì, e dell'unica cosa che aggiungi tu, la vista 3D.
+
+## Mostrare una pianta
+
+La pianta è disegnata con Skia, che hai già installato [insieme a form0](/it/bindings/react-native/install-render). Per il 3D serve un
+altro pacchetto:
+
+```bash
+npx expo install expo-gl
+```
+
+Ha una parte nativa, quindi dopo compila di nuovo la tua applicazione. Poi passa il suo `GLView` al modulo. Eccolo con un piccolo
+modulo che contiene una pianta, [house-survey.form0.json](https://docs.form0.dev/examples/house-survey.form0.json):
+
+```jsx
+import { GLView } from "expo-gl"
+import { FormRenderer } from "form0-react-native"
+import schema from "./house-survey.form0.json"
+
+export function HouseSurvey() {
+  return (
+    <FormRenderer
+      engineOptions={{ events: { recordKind: "new" } }}
+      schema={schema}
+      buildingPlanGLView={GLView}
+      onSubmit={(record) => console.log(record)}
+    />
+  )
+}
+```
+
+| Pacchetto                    | A che cosa serve    | Se manca                                                                                                              |
+| ---------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `@shopify/react-native-skia` | Disegna la pianta   | La pianta funziona comunque, ma trascinare e ingrandire è molto più lento. Un avviso nella console ti dice che manca. |
+| `expo-gl`                    | Disegna la vista 3D | Non c'è il pulsante **3D**. Tutto il resto è uguale.                                                                  |
+
+<Callout type="tip" title="Provala su una casa già disegnata">
+  Lo [starter React Native ed Expo](/it/starter-apps/react-native-expo/create-run) contiene tutti e
+  due i pacchetti, e il suo modulo per ispezionare un edificio si apre sulla casa delle immagini qui
+  sotto.
+</Callout>
+
+## Che cosa c'è sullo schermo
+
+Nel modulo, la pianta è una riga. **View** apre la sua pagina, con l'immagine di un piano e un pulsante per ognuno degli altri. Tocca
+l'immagine, e quel piano si apre a tutto schermo.
+
+<PhoneScreens>
+
+![La pagina della pianta: un pulsante per ogni piano e un'immagine del piano terra con sopra una matita](/bindings/react-native/assets/building-plans/plan.webp)
+
+![Il piano terra a tutto schermo, con gli strumenti in un pannello in basso](/bindings/react-native/assets/building-plans/floor.webp)
+
+</PhoneScreens>
+
+| Dove                                          | Che cosa fa                                                                                                                                                             |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In cima                                       | **Save** e **Cancel**, per il piano o la stanza che è aperta                                                                                                            |
+| Sopra il disegno                              | Il selettore tra [Plan, Front e 3D](#dai-unocchiata-intorno)                                                                                                            |
+| <UiIcon name="show" /> **Show**               | [Che cosa si disegna](/it/core/building-plans/views#plan): lunghezze, intonaco, travi e così via                                                                        |
+| Sul disegno, in basso                         | <UiIcon name="undo" /> e <UiIcon name="redo" /> annullano e ripristinano, e <UiIcon name="fit-plan" /> adatta l'intera pianta allo schermo                              |
+| [Il pannello](#il-pannello), sotto il disegno | Quello che è aperto o selezionato, con le sue misure e i pulsanti che lo riguardano. Finché non è selezionato niente, dice anche che cosa puoi fare, come «tap a room». |
+
+## Apri un piano, poi una stanza
+
+Quando è aperto l'intero piano, non puoi spostare una parete. È voluto. Si entra un passo alla volta, e quello che puoi modificare
+dipende da quanto sei entrato, così nessuno sposta la cucina mentre cerca il bagno.
+
+| Che cosa è aperto                                    | Che cosa puoi fare sul disegno                                       |
+| ---------------------------------------------------- | -------------------------------------------------------------------- |
+| La pagina della pianta                               | Guardare e scegliere un piano                                        |
+| Un piano                                             | Disegnare stanze e spostarle                                         |
+| Una stanza                                           | Tutto quello che contiene: pareti, porte, finestre, pilastri e travi |
+| Una parete, una porta, una finestra o un'altra parte | Guardare. I suoi numeri si cambiano nei suoi campi.                  |
+
+Per aprire una stanza, toccala e poi tocca <UiIcon name="open" /> **Open** nel pannello, oppure toccala due volte. Intorno, il resto
+del piano diventa grigio.
+
+**Save** conserva quello che hai fatto in un piano o in una stanza. **Cancel** lo scarta, e se hai modificato qualcosa prima te lo
+chiede.
+
+<Callout type="info" title="Il pulsante Indietro di Android">
+  Torna indietro un passo alla volta. Lascia la lunghezza che stai digitando, posa uno strumento o
+  lascia andare quello che è selezionato. Esce dalla stanza solo quando non resta niente di tutto
+  questo.
+</Callout>
+
+## Disegna la tua prima stanza
+
+<Stepper toc={false}>
+
+1. Tocca **View**, poi **Add floor**. Il nuovo piano si apre con i suoi campi.
+
+1. Scegli un nome, come **Piano terra**, e compila i campi con la stella rossa. Per una prima prova, usa 0 per la quota, 2,7 per
+   l'altezza, 120 per le pareti interne e 300 per quelle esterne. Le tue stanze partono da queste misure.
+
+1. Abbassa i campi tirando la barretta che hanno in alto. Dietro c'è il piano vuoto.
+
+1. Tocca <UiIcon name="draw-room" /> **Room** e trascina un rettangolo sulla griglia. Se hai già le misure, tocca una volta dove va un
+   angolo, digita la larghezza, tocca **Depth**, digita la profondità e tocca **Draw**.
+
+1. Ora la stanza è selezionata. Tocca <UiIcon name="open" /> **Open**.
+
+1. Tocca la parete dove vuoi una porta, poi <UiIcon name="add-door" /> **Door**.
+
+1. Tocca **×** per lasciare la porta, poi <UiIcon name="details" /> **Details** per i campi della stanza. Scegli la sua **Condition**,
+   una domanda aggiunta da questo modulo, e tocca **Save**.
+
+1. Sei di nuovo nel piano. Tocca **Save** ancora una volta.
+
+</Stepper>
+
+<PhoneScreens>
+
+![Il primo angolo di una stanza, la sua larghezza di 4 metri, e la profondità mentre si digita nel pannello](/bindings/react-native/assets/building-plans/draw-a-room.webp)
+
+</PhoneScreens>
+
+## Il pannello
+
+<PhoneScreens>
+
+![Una stanza aperta, con la parete destra selezionata e i pulsanti della parete nel pannello](/bindings/react-native/assets/building-plans/wall.webp)
+
+![I campi del soggiorno, sollevati sopra il disegno; in alto resta visibile una striscia della pianta](/bindings/react-native/assets/building-plans/details.webp)
+
+</PhoneScreens>
+
+Finché non è selezionato niente, il pannello contiene gli strumenti per disegnare, e <UiIcon name="details" /> **Details** per i campi
+del piano o della stanza che è aperta. Quando hai disegnato qualcosa, lo strumento si mette via da solo e quello che hai disegnato resta
+selezionato.
+
+|                              | Strumento  | Che cosa fa                                         |
+| ---------------------------- | ---------- | --------------------------------------------------- |
+| <UiIcon name="select" />     | **Select** | Mette via lo strumento che stai usando              |
+| <UiIcon name="draw-room" />  | **Room**   | Disegna una stanza, quando è aperto un piano        |
+| <UiIcon name="wall" />       | **Wall**   | Disegna una parete libera, che sta dentro la stanza |
+| <UiIcon name="add-column" /> | **Column** | Aggiunge un pilastro                                |
+| <UiIcon name="beam" />       | **Beam**   | Disegna una trave che attraversa la stanza          |
+
+Tocca qualcosa sul disegno, e il pannello parla di quello. **×** lo lascia andare.
+
+|                               | Pulsante           | C'è per                              | Che cosa fa                                                                                                                                                      |
+| ----------------------------- | ------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <UiIcon name="open" />        | **Open**           | Una stanza                           | La apre                                                                                                                                                          |
+| <UiIcon name="add-door" />    | **Door**           | Una parete                           | Aggiunge una porta nel punto della parete che hai toccato                                                                                                        |
+| <UiIcon name="add-window" />  | **Window**         | Una parete                           | La stessa cosa, per una finestra                                                                                                                                 |
+| <UiIcon name="split" />       | **Split**          | Una parete                           | La divide in due, a una distanza che digiti, così ogni parte può [piegarsi o avere le sue risposte](/it/core/building-plans/walls-and-rooms#dividere-una-parete) |
+| <UiIcon name="rejoin" />      | **Rejoin**         | Il punto tra due parti               | Le riunisce                                                                                                                                                      |
+| <UiIcon name="pin-walls" />   | **Pin**, **Unpin** | Una parete                           | La tiene ferma mentre modifichi le altre. Chiudendo la stanza si liberano tutte.                                                                                 |
+| <UiIcon name="flip-hinges" /> | **Flip hinge**     | Una porta                            | Sposta le cerniere dall'altro lato                                                                                                                               |
+| <UiIcon name="flip-swing" />  | **Flip side**      | Una porta                            | La fa aprire nel verso opposto                                                                                                                                   |
+| <UiIcon name="remove" />      | **Remove**         | Tutto, tranne le pareti della stanza | Lo elimina, dopo avertelo chiesto                                                                                                                                |
+| <UiIcon name="details" />     | **Details**        | Tutto, tranne un punto di divisione  | Mostra i suoi campi                                                                                                                                              |
+
+I campi salgono sopra il disegno, e una striscia della pianta resta visibile. Quando hai finito, abbassali tirando la barretta che hanno
+in alto, o tocca la pianta. Sollevare il pannello fa la stessa cosa di **Details**.
+
+## Che cosa fanno le dita
+
+| Per                             | Fai così                                                         |
+| ------------------------------- | ---------------------------------------------------------------- |
+| Selezionare qualcosa            | Tocco                                                            |
+| Aprirla                         | Doppio tocco                                                     |
+| Spostarla o cambiarne la forma  | Prima toccala, poi trascinala                                    |
+| Spostare un angolo della stanza | Trascinalo, quando la stanza è aperta. Non serve toccarlo prima. |
+| Muoverti nella pianta           | Trascina in qualsiasi altro punto, o usa due dita                |
+| Ingrandire o ridurre            | Pizzica                                                          |
+
+Prima si seleziona e poi si trascina, perché è facile toccare un telefono senza volerlo. Se trascini il dito sopra una parete che non è
+selezionata, sposti solo la vista.
+
+Mentre le trascini, le cose si agganciano tra loro, e su un telefono non si può disattivare. Quando ti serve un punto esatto, digita la
+lunghezza.
+
+## Digita una lunghezza
+
+<PhoneScreens>
+
+![La lunghezza in basso del soggiorno con 5.2 digitato nel pannello; sul disegno, un quadrato all'estremità che resta e una freccia a quella che si sposta](/bindings/react-native/assets/building-plans/type-a-length.webp)
+
+</PhoneScreens>
+
+Trascinando ti avvicini, ma hai misurato la stanza e sono 5,2 m. Tocca la lunghezza, digita `5.2` e tocca **Apply**. **Next length** fa
+la stessa cosa e passa alla successiva, così puoi fare il giro della stanza senza lasciare la tastiera.
+
+Un'estremità della linea ha un quadrato e l'altra una freccia. A spostarsi è la parete dalla parte della freccia. Se non è quella giusta,
+tocca **Move the other end**.
+
+| Il tuo modulo è in | La tastiera ha | Puoi digitare                                                                |
+| ------------------ | -------------- | ---------------------------------------------------------------------------- |
+| Metri              | Solo numeri    | `4.2` o `4,2`                                                                |
+| Piedi e pollici    | Tutto          | `12' 6 1/2"`, `12 6`, `150"`, `12.5` per i piedi, o `3.8 m` con la sua unità |
+
+Per una parete inclinata, una parete libera o una trave puoi digitare anche di quanto avanza in orizzontale, di quanto in verticale, e il
+suo angolo.
+
+<Callout type="info" title="Le lunghezze senza riquadro non si possono digitare">
+  Dipendono dal resto della pianta. Per cambiarne una, modifica la parete o la lunghezza da cui
+  dipende.
+</Callout>
+
+## Quando form0 dice di no, o chiede
+
+Se una modifica non si può fare, la pianta resta com'era e un messaggio rosso dice perché. Nella prima immagine, qualcuno ha trascinato la
+parete destra oltre il pilastro. **1 of 2** significa che c'è un altro motivo: tocca il messaggio per leggerlo.
+
+A volte la modifica è possibile, ma perderesti qualcosa. Nella seconda immagine, la parete è diventata così corta che per la sua finestra
+non c'è più posto:
+
+<PhoneScreens>
+
+![Un messaggio rosso sulla pianta: il pilastro C#1 uscirebbe dalla sua stanza, 1 di 2](/bindings/react-native/assets/building-plans/refused.webp)
+
+![Una domanda sotto la pianta: Window 1 non è più nella pianta, con un pulsante per toglierla e uno per mantenere la disposizione precedente](/bindings/react-native/assets/building-plans/question.webp)
+
+</PhoneScreens>
+
+Il disegno mostra come verrebbe, e niente cambia finché non scegli una risposta. Intanto puoi ingrandire per controllare. C'è sempre un
+pulsante che lascia la pianta com'era, e il pulsante Indietro di Android fa la stessa cosa.
+
+Quando qualcuno tocca **Submit** e a un campo della pianta manca ancora la risposta, form0 apre la stanza o il piano in cui si trova.
+Quello che resta da correggere è contato in rosso sul disegno e nella pagina della pianta, ad esempio **2 issues**. Tocca il numero per
+vedere l'elenco, poi una riga per vedere dov'è, o la freccia accanto per aprire i suoi campi.
+
+## Dai un'occhiata intorno
+
+<PhoneScreens>
+
+![Una parete del soggiorno in Front, con la sua finestra, le altezze a sinistra e una piccola mappa della stanza sotto](/bindings/react-native/assets/building-plans/front.webp)
+
+![La casa in 3D: il piano superiore, appoggiato sul piano terra](/bindings/react-native/assets/building-plans/3d.webp)
+
+</PhoneScreens>
+
+**Front** mostra le pareti di una stanza una per una, quindi funziona quando è aperta una stanza, o qualcosa che contiene. **3D** funziona
+ovunque ci sia almeno una stanza. In entrambe si può solo guardare, e [Plan, Front e 3D](/it/core/building-plans/views) dice che cosa mostra
+ognuna.
+
+| Per                              | In Front                                                                              | In 3D                |
+| -------------------------------- | ------------------------------------------------------------------------------------- | -------------------- |
+| Vedere la parete successiva      | Scorri con il dito, tocca una freccia in alto, o tocca una parete nella piccola mappa |                      |
+| Girare la casa                   |                                                                                       | Trascina con un dito |
+| Muoverti e regolare lo zoom      | Prima pizzica, poi trascina                                                           | Usa due dita         |
+| Aprire quello che stai guardando | Toccalo due volte                                                                     |                      |
+
+## Record che nessuno può modificare
+
+Con `mode="readonly"` si possono aprire tutti i piani e tutte le stanze e usare tutte e tre le viste. Si può anche toccare una parete per
+vedere le sue misure e aprire i suoi campi, ma i pulsanti che modificano qualcosa sono grigi.
+
+Anche una pianta salvata con una versione di form0 più recente della tua si apre in sola lettura, con un messaggio al posto del disegno.
+Aggiorna `form0-react-native` e `form0-core` per lavorarci.
+
+## Opzioni
+
+Sono proprietà di [`FormRenderer`](/it/bindings/react-native/form-renderer), e puoi ometterle:
+
+| Proprietà            | A che cosa serve                                                                                                                                                                 | Se la ometti      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `buildingPlanGLView` | Il componente che disegna la vista 3D                                                                                                                                            | Non c'è il **3D** |
+| `locale`             | La lingua dei campi e delle scelte propri di form0, e dei suoi messaggi quando dice di no o chiede: `en`, `es`, `fr` o `it`. Le lunghezze hanno la virgola decimale dove si usa. | `"en"`            |
+
+`buildingPlanGLView` non deve essere per forza quello di `expo-gl`. Va bene qualsiasi componente che accetti `style` e chiami
+`onContextCreate(gl)` con un contesto WebGL 2, se quel contesto ha `endFrameEXP()`.
+
+Alcune cose che forse stai cercando non sono qui:
+
+- **Piedi e pollici** riguardano il modulo, perché chi lo compila deve essere d'accordo su quali usare. Imposta
+  [`measurement_system`](/it/core/schema/form-attributes#measurement_system) nel tuo schema.
+- **I colori** vengono dal tuo [tema](/it/bindings/react-native/themes-assets), e anche la versione scura.
+- **Come si apre una finestra** non è disegnato su un telefono. Il suo tipo e il lato delle cerniere si scelgono comunque nei suoi campi.
+
+<Callout type="caution" title="I pulsanti sono in inglese">
+  `locale` non traduce i pulsanti, il menu **Show** e i suggerimenti nel pannello.
+</Callout>

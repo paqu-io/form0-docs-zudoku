@@ -61,26 +61,7 @@ typographie prévue. Voir [Thèmes, polices et images](/fr/bindings/react-native
 
 ## Afficher les plans de bâtiment
 
-Si vos formulaires ont un [plan de bâtiment](/fr/core/building-plans/overview), Skia le
-dessine sur Android et iOS. Dans une application compilée sans Skia, le plan est dessiné en SVG,
-beaucoup plus lent à zoomer et à glisser, et un avertissement dans la console le signale.
-
-La vue 3D du plan a besoin d’un paquet de plus. Le binding n’en dépend pas : c’est votre application
-qui passe la vue qui la dessine. Avec Expo, installez `expo-gl` et recompilez votre application :
-
-```bash
-npx expo install expo-gl
-```
-
-```jsx
-import { GLView } from "expo-gl"
-import { FormRenderer } from "form0-react-native"
-
-export function PlanForm({ schema }) {
-  return <FormRenderer schema={schema} buildingPlanGLView={GLView} />
-}
-```
-
-Sans cette propriété, le plan n’a pas de **3D**. Une autre vue convient aussi si elle accepte
-`style`, appelle `onContextCreate(gl)` avec un contexte WebGL 2, et que ce contexte a
-`endFrameEXP()`.
+Si vos formulaires ont un [plan de bâtiment](/fr/core/building-plans/overview), Skia le dessine sur Android et
+iOS. Sa vue 3D a besoin d’un paquet de plus, `expo-gl`, et c’est votre application qui passe le composant qui la
+dessine. [Plans de bâtiments dans React Native](/fr/bindings/react-native/building-plans#afficher-un-plan)
+explique comment faire, et ce que l’on voit et fait sur un téléphone.

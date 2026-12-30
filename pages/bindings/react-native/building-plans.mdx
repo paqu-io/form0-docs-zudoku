@@ -1,0 +1,290 @@
+---
+title: Building plans in React Native
+description: What a building plan looks like on a phone, how people draw it with their fingers, and what your application needs for it.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+People measure a house standing in it, with a phone in one hand and a tape or a laser meter in the other. So
+on a phone a [building plan](/core/building-plans/overview) has a layout of its own: the drawing takes the
+whole screen, and the tools are at the bottom, near your thumb. `FormRenderer` shows it by itself when your
+form has a plan. This page is about what people see and do there, and about the one thing you add yourself,
+the 3D view.
+
+## Show a plan
+
+The plan is drawn with Skia, which you've already installed
+[together with form0](/bindings/react-native/install-render). For 3D you need one more package:
+
+```bash
+npx expo install expo-gl
+```
+
+It has a native part, so build your application again afterwards. Then pass its `GLView` to the form. Here
+it is with a small form that has a plan, [house-survey.form0.json](https://docs.form0.dev/examples/house-survey.form0.json):
+
+```jsx
+import { GLView } from "expo-gl"
+import { FormRenderer } from "form0-react-native"
+import schema from "./house-survey.form0.json"
+
+export function HouseSurvey() {
+  return (
+    <FormRenderer
+      engineOptions={{ events: { recordKind: "new" } }}
+      schema={schema}
+      buildingPlanGLView={GLView}
+      onSubmit={(record) => console.log(record)}
+    />
+  )
+}
+```
+
+| Package                      | What it's for     | Without it                                                                                                       |
+| ---------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `@shopify/react-native-skia` | Draws the plan    | The plan still works, but dragging and zooming are much slower. A warning in the console tells you it's missing. |
+| `expo-gl`                    | Draws the 3D view | There's no **3D** button. Everything else is the same.                                                           |
+
+<Callout type="tip" title="Try it on a house that's already drawn">
+  The [React Native and Expo starter](/starter-apps/react-native-expo/create-run) has both packages,
+  and its building survey opens on the house in the pictures below.
+</Callout>
+
+## What's on the screen
+
+In the form, the plan is one row. **View** opens its page, with a picture of one floor and a button for each
+of the others. Tap the picture, and that floor opens on the whole screen.
+
+<PhoneScreens>
+
+![The plan's page: a button for each floor, and a picture of the ground floor with a pencil on it](/bindings/react-native/assets/building-plans/plan.webp)
+
+![The ground floor on the whole screen, with the tools in a panel at the bottom](/bindings/react-native/assets/building-plans/floor.webp)
+
+</PhoneScreens>
+
+| Where                                      | What it does                                                                                                                                       |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| At the top                                 | **Save** and **Cancel**, for the floor or the room that's open                                                                                     |
+| Above the drawing                          | The switch between [Plan, Front and 3D](#look-around)                                                                                              |
+| <UiIcon name="show" /> **Show**            | [What is drawn](/core/building-plans/views#plan): lengths, plaster, beams and so on                                                                |
+| Over the drawing, at the bottom            | <UiIcon name="undo" /> and <UiIcon name="redo" /> undo and redo, and <UiIcon name="fit-plan" /> fits the whole plan on the screen                  |
+| [The panel](#the-panel), under the drawing | What's open or selected, with its measures, and the buttons for it. While nothing is selected, it also says what you can do, such as "tap a room". |
+
+## Open a floor, then a room
+
+You can't move a wall while the whole floor is open. That's on purpose. You go in step by step, and what you
+can change depends on how far in you are, so nobody moves the kitchen while they're looking for the bathroom.
+
+| What's open                              | What you can do on the drawing                                 |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| The plan's page                          | Look, and choose a floor                                       |
+| A floor                                  | Draw rooms and move them                                       |
+| A room                                   | Everything inside it: walls, doors, windows, columns and beams |
+| A wall, a door, a window or another part | Look. You change its numbers in its fields.                    |
+
+To open a room, tap it and then tap <UiIcon name="open" /> **Open** in the panel, or tap it twice. The rest
+of the floor turns grey around it.
+
+**Save** keeps what you did in a floor or a room. **Cancel** drops it, and asks you first if you've changed
+something.
+
+<Callout type="info" title="Android's back button">
+  It takes one step back at a time. It stops the length you're typing, puts a tool away, or lets go
+  of what's selected. Only when there's nothing left to step back from does it leave the room.
+</Callout>
+
+## Draw your first room
+
+<Stepper toc={false}>
+
+1. Tap **View**, then **Add floor**. The new floor opens with its fields.
+
+1. Choose a name, such as **Ground floor**, and fill in the fields with a red star. For a first try, use 0 for
+   the elevation, 2.7 for the height, 120 for the inside walls and 300 for the outside ones. Your rooms start
+   with these measures.
+
+1. Pull the fields down by the short bar at their top. The empty floor is behind them.
+
+1. Tap <UiIcon name="draw-room" /> **Room**, and drag a rectangle on the grid. If you already have the
+   measures, tap once where a corner goes, type the width, tap **Depth**, type the depth, and tap **Draw**.
+
+1. The room is selected now. Tap <UiIcon name="open" /> **Open**.
+
+1. Tap a wall where you'd like a door, then tap <UiIcon name="add-door" /> **Door**.
+
+1. Tap **×** to let go of the door, then <UiIcon name="details" /> **Details** for the room's fields. Choose
+   its **Condition**, a question that this form adds, and tap **Save**.
+
+1. You're back at the floor. Tap **Save** once more.
+
+</Stepper>
+
+<PhoneScreens>
+
+![The first corner of a room, its width of 4 metres, and the depth being typed in the panel](/bindings/react-native/assets/building-plans/draw-a-room.webp)
+
+</PhoneScreens>
+
+## The panel
+
+<PhoneScreens>
+
+![A room that's open, with its right wall selected and the wall's buttons in the panel](/bindings/react-native/assets/building-plans/wall.webp)
+
+![The fields of the living room, pulled up over the drawing; a strip of the plan stays in sight above them](/bindings/react-native/assets/building-plans/details.webp)
+
+</PhoneScreens>
+
+While nothing is selected, the panel has the drawing tools, and <UiIcon name="details" /> **Details** for the
+fields of the floor or room that's open. Once you've drawn something, the tool puts itself away and what you
+drew is selected.
+
+|                              | Tool       | What it does                                       |
+| ---------------------------- | ---------- | -------------------------------------------------- |
+| <UiIcon name="select" />     | **Select** | Puts the tool you're using away                    |
+| <UiIcon name="draw-room" />  | **Room**   | Draws a room, when a floor is open                 |
+| <UiIcon name="wall" />       | **Wall**   | Draws a free wall, one that stands inside the room |
+| <UiIcon name="add-column" /> | **Column** | Adds a column                                      |
+| <UiIcon name="beam" />       | **Beam**   | Draws a beam across the room                       |
+
+Tap something on the drawing, and the panel is about that. **×** lets go of it.
+
+|                               | Button             | It's there for                       | What it does                                                                                                                                                |
+| ----------------------------- | ------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <UiIcon name="open" />        | **Open**           | A room                               | Opens it                                                                                                                                                    |
+| <UiIcon name="add-door" />    | **Door**           | A wall                               | Adds a door where you tapped the wall                                                                                                                       |
+| <UiIcon name="add-window" />  | **Window**         | A wall                               | The same, for a window                                                                                                                                      |
+| <UiIcon name="split" />       | **Split**          | A wall                               | Divides it in two, at a distance you type, so that each part can [bend or have its own answers](/core/building-plans/walls-and-rooms#split-a-wall-yourself) |
+| <UiIcon name="rejoin" />      | **Rejoin**         | The point between two parts          | Joins them again                                                                                                                                            |
+| <UiIcon name="pin-walls" />   | **Pin**, **Unpin** | A wall                               | Keeps it where it is while you change the others. Closing the room lets go of all of them.                                                                  |
+| <UiIcon name="flip-hinges" /> | **Flip hinge**     | A door                               | Moves the hinges to the other side                                                                                                                          |
+| <UiIcon name="flip-swing" />  | **Flip side**      | A door                               | Makes it open the other way                                                                                                                                 |
+| <UiIcon name="remove" />      | **Remove**         | Everything but the walls of the room | Removes it, after asking you                                                                                                                                |
+| <UiIcon name="details" />     | **Details**        | Everything but a split point         | Shows its fields                                                                                                                                            |
+
+The fields come up over the drawing, and a strip of the plan stays in sight. When you're done, pull them down
+by the short bar at their top, or tap the plan. Pulling the panel up does the same as **Details**.
+
+## What fingers do
+
+| To                           | Do this                                                      |
+| ---------------------------- | ------------------------------------------------------------ |
+| Select something             | Tap it                                                       |
+| Open it                      | Tap it twice                                                 |
+| Move it, or change its shape | Tap it first, then drag it                                   |
+| Move a corner of the room    | Drag it, when the room is open. You don't have to tap first. |
+| Move around the plan         | Drag anywhere else, or use two fingers                       |
+| Zoom                         | Pinch                                                        |
+
+You select first and drag second because a phone is easily touched by accident. If you drag across a wall that
+isn't selected, you only move the view.
+
+Things snap to each other while you drag them, and on a phone you can't turn that off. When you need an exact
+place, type the length.
+
+## Type a length
+
+<PhoneScreens>
+
+![The bottom length of the living room with 5.2 typed in the panel; on the drawing, a square at the end that stays and an arrow at the end that moves](/bindings/react-native/assets/building-plans/type-a-length.webp)
+
+</PhoneScreens>
+
+Dragging gets you close, but you've measured the room and it's 5.2 m. Tap the length, type `5.2`, and tap
+**Apply**. **Next length** does the same and goes on to the next one, so you can go around a room without
+leaving the keyboard.
+
+One end of the line has a square and the other an arrow. The wall at the arrow is the one that moves. If it's
+the wrong one, tap **Move the other end**.
+
+| Your form is in | The keyboard has | You can type                                                            |
+| --------------- | ---------------- | ----------------------------------------------------------------------- |
+| Metres          | Only numbers     | `4.2` or `4,2`                                                          |
+| Feet and inches | Everything       | `12' 6 1/2"`, `12 6`, `150"`, `12.5` for feet, or `3.8 m` with its unit |
+
+A slanted wall, a free wall or a beam also lets you type how far it goes across, how far it goes up, and its
+angle.
+
+<Callout type="info" title="Lengths without a box can't be typed">
+  They follow from the rest of the plan. To change one, change the wall or the length it depends on.
+</Callout>
+
+## When form0 says no, or asks
+
+If a change can't be done, the plan stays as it was, and a red message says why. In the first picture,
+someone dragged the right wall past the column. **1 of 2** means that there's another reason: tap the message
+to read it.
+
+Sometimes the change is possible, but you'd lose something. In the second picture, the wall got so short that
+its window has no place left:
+
+<PhoneScreens>
+
+![A red message over the plan: Column C#1 would leave its room, 1 of 2](/bindings/react-native/assets/building-plans/refused.webp)
+
+![A question under the plan: Window 1 no longer in the plan, with a button to remove it and one to keep the previous layout](/bindings/react-native/assets/building-plans/question.webp)
+
+</PhoneScreens>
+
+The drawing shows how it would look, and nothing changes until you pick an answer. You can still zoom in to
+check. There's always a button that leaves the plan as it was, and Android's back button does the same.
+
+When someone taps **Submit** and a field in the plan still needs an answer, form0 opens the room or the floor
+it's in. What's left to fix is counted in red over the drawing and on the plan's page, such as **2 issues**. Tap
+the count for the list, then tap a line to see where it is, or the arrow beside it to open its fields.
+
+## Look around
+
+<PhoneScreens>
+
+![A wall of the living room in Front, with its window, the heights on the left and a small map of the room below](/bindings/react-native/assets/building-plans/front.webp)
+
+![The house in 3D: the upper floor, standing on the ground floor](/bindings/react-native/assets/building-plans/3d.webp)
+
+</PhoneScreens>
+
+**Front** shows the walls of a room one by one, so it works once a room, or something in it, is open. **3D**
+works everywhere there's at least one room. In both you can only look, and
+[Plan, Front and 3D](/core/building-plans/views) says what each one shows.
+
+| To                          | In Front                                                       | In 3D                |
+| --------------------------- | -------------------------------------------------------------- | -------------------- |
+| See the next wall           | Swipe, tap an arrow at the top, or tap a wall in the small map |                      |
+| Turn the house              |                                                                | Drag with one finger |
+| Move around, and zoom       | Pinch first, then drag                                         | Use two fingers      |
+| Open what you're looking at | Tap it twice                                                   |                      |
+
+## Records nobody can change
+
+With `mode="readonly"`, people can open every floor and room and use all three views. They can still tap a
+wall to see its measures and open its fields, but the buttons that change something are grey.
+
+A plan that was saved with a newer version of form0 than yours also opens read-only, with a message in place
+of the drawing. Update `form0-react-native` and `form0-core` to work on it.
+
+## Options
+
+They're properties of [`FormRenderer`](/bindings/react-native/form-renderer), and you can leave them out:
+
+| Property             | What it's for                                                                                                                                                       | If you leave it out |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `buildingPlanGLView` | The component that draws the 3D view                                                                                                                                | There's no **3D**   |
+| `locale`             | The language of form0's own fields and choices, and of its messages when it says no or asks: `en`, `es`, `fr` or `it`. Lengths get a decimal comma where it's used. | `"en"`              |
+
+`buildingPlanGLView` doesn't have to be the one from `expo-gl`. Any component works if it takes `style`, calls
+`onContextCreate(gl)` with a WebGL 2 context, and that context has `endFrameEXP()`.
+
+Some things you may be looking for aren't here:
+
+- **Feet and inches** belong to the form, because the people who fill it in have to agree on them. Set
+  [`measurement_system`](/core/schema/form-attributes#measurement_system) in your schema.
+- **Colours** come from your [theme](/bindings/react-native/themes-assets), and so does the dark version.
+- **How a window opens** isn't drawn on a phone. People still choose its type and its hinge side in its fields.
+
+<Callout type="caution" title="The buttons are in English">
+  `locale` doesn't translate the buttons, the **Show** menu or the hints in the panel.
+</Callout>

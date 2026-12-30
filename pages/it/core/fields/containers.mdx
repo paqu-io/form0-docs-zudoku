@@ -122,28 +122,6 @@ Le pagine [Piante di edifici](/it/core/building-plans/overview) spiegano il rest
 [Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form). Per le righe e i campi salvati, vedi
 [Cosa salva una pianta](/it/core/building-plans/saved-record).
 
-### Lavorare sul canvas
-
-Quello che puoi modificare dipende da che cosa è aperto. Nella pagina del modulo, l’edificio si guarda soltanto. Con un piano aperto, disegni e sposti le sue stanze. Con una stanza aperta, modifichi tutto quello che contiene, e il resto è attenuato. Questa sezione riguarda i renderer React e React Native; l’anteprima della CLI ha [il proprio canvas](/it/cli/local-development/live-preview#disegnare-in-un-buildingplan). Per React, [Piante di edifici in React](/it/bindings/react/building-plans) lo mostra passo per passo, con immagini e tutte le scorciatoie.
-
-| Per                           | Con il mouse                                   | Con le dita                              |
-| ----------------------------- | ---------------------------------------------- | ---------------------------------------- |
-| Selezionare                   | Clic                                           | Tocco                                    |
-| Aprire i campi di un elemento | Doppio clic                                    | Doppio tocco                             |
-| Spostare o cambiare forma     | Trascina un elemento, un angolo o una maniglia | Prima seleziona l’elemento, poi trascina |
-| Spostare la vista             | Trascina con Shift, o con il pulsante centrale | Trascina altrove, o usa due dita         |
-| Ingrandire o ridurre          | Gira la rotella                                | Pizzica                                  |
-| Girare la vista 3D            | Trascina, o premi Alt+Shift e una freccia      | Trascina con un dito                     |
-
-- **Porte e finestre** si spostano lungo la loro parete quando le trascini. Trascina un’estremità per ridimensionarle. Un clic le seleziona soltanto.
-- **Mentre trascini** un pilastro, una trave, una parete libera o una stanza, tieni premuto Shift per restare su una sola direzione. Tieni premuto Alt per disattivare l’aggancio.
-- **Room**, **Wall** (una parete libera) e **Beam** disegnano trascinando. Puoi anche fare clic sul primo angolo o sulla prima estremità e poi digitare le lunghezze. Per aggiungere una porta o una finestra, seleziona prima la sua parete.
-- **Una porta o una finestra** selezionata ha due pulsanti accanto in React: <UiIcon name="flip-hinges" /> sposta le cerniere dall’altro lato
-  (Alt+Shift+H), e <UiIcon name="flip-swing" /> la fa aprire nel verso opposto (Alt+Shift+F). In React Native sono **Flip hinge** e **Flip
-  side**, sotto la pianta. Le finestre li hanno solo quando la tua applicazione disegna
-  [da che parte si aprono](/it/core/building-plans/doors-and-windows#finestre).
-- **In Front**, passa da una parete all’altra con le frecce, con Alt+Shift+← e Alt+Shift+→, o scorrendo con il dito su
-  un telefono.
-- **Split** divide una parete dove fai clic, a una distanza che puoi digitare. **Rejoin** la riunisce nel punto di divisione. **Pin** tiene ferma una parete mentre ne modifichi altre.
-
-Per digitare una lunghezza, fai clic sul suo valore o toccalo. In metri funzionano anche `cm` e `mm`; in piedi e pollici, digita un valore come `12' 6 1/2"`, o uno metrico con la sua unità. Invio la applica, Tab passa alla lunghezza successiva ed Esc annulla. Sul telefono, i pulsanti sopra la tastiera la applicano, passano alla lunghezza successiva o spostano l’altra estremità. Su una parete, una parete libera o una trave inclinati puoi digitare anche le proiezioni in x e in y e l’angolo. Alcune lunghezze derivano dal resto della pianta e non si possono digitare.
+Come si disegna è spiegato in [Piante di edifici in React](/it/bindings/react/building-plans) e in
+[Piante di edifici in React Native](/it/bindings/react-native/building-plans). L'anteprima della CLI ha
+[il proprio canvas](/it/cli/local-development/live-preview#disegnare-in-un-buildingplan).

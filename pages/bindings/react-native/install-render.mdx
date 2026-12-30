@@ -58,25 +58,7 @@ Load the packaged fonts before displaying the form for the intended typography. 
 
 ## Draw building plans
 
-If your forms have a [building plan](/core/building-plans/overview), Skia draws it on
-Android and iOS. In an application built without Skia, the plan is drawn as SVG, which is much
-slower to zoom and drag, and a warning in the console says so.
-
-The plan’s 3D view needs one more package. The binding does not depend on it, so your application
-passes in the view that draws it. With Expo, install `expo-gl` and build your application again:
-
-```bash
-npx expo install expo-gl
-```
-
-```jsx
-import { GLView } from "expo-gl"
-import { FormRenderer } from "form0-react-native"
-
-export function PlanForm({ schema }) {
-  return <FormRenderer schema={schema} buildingPlanGLView={GLView} />
-}
-```
-
-Without this property, the plan has no **3D**. Another view works too if it accepts `style`, calls
-`onContextCreate(gl)` with a WebGL 2 context, and that context has `endFrameEXP()`.
+If your forms have a [building plan](/core/building-plans/overview), Skia draws it on Android and iOS. Its 3D
+view needs one more package, `expo-gl`, and your application passes in the component that draws it.
+[Building plans in React Native](/bindings/react-native/building-plans#show-a-plan) shows how, and what people
+see and do on a phone.

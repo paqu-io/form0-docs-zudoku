@@ -1,0 +1,287 @@
+---
+title: Planos de edificios en React Native
+description: Cómo se ve un plano en un teléfono, cómo se dibuja con los dedos y qué necesita tu aplicación para mostrarlo.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+Una casa se mide estando dentro de ella, con el teléfono en una mano y una cinta o un medidor láser en la otra. Por eso, en un
+teléfono, un [plano](/es/core/building-plans/overview) tiene una disposición propia: el dibujo ocupa toda la pantalla y las
+herramientas están abajo, cerca del pulgar. `FormRenderer` lo muestra por sí solo cuando tu formulario tiene un plano. Esta
+página trata de lo que la gente ve y hace ahí, y de lo único que añades tú, la vista 3D.
+
+## Mostrar un plano
+
+El plano se dibuja con Skia, que ya has instalado [junto con form0](/es/bindings/react-native/install-render). Para 3D necesitas un
+paquete más:
+
+```bash
+npx expo install expo-gl
+```
+
+Tiene una parte nativa, así que después vuelve a compilar tu aplicación. Luego pasa su `GLView` al formulario. Aquí está con un
+formulario pequeño que tiene un plano, [house-survey.form0.json](https://docs.form0.dev/examples/house-survey.form0.json):
+
+```jsx
+import { GLView } from "expo-gl"
+import { FormRenderer } from "form0-react-native"
+import schema from "./house-survey.form0.json"
+
+export function HouseSurvey() {
+  return (
+    <FormRenderer
+      engineOptions={{ events: { recordKind: "new" } }}
+      schema={schema}
+      buildingPlanGLView={GLView}
+      onSubmit={(record) => console.log(record)}
+    />
+  )
+}
+```
+
+| Paquete                      | Para qué sirve     | Sin él                                                                                                             |
+| ---------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `@shopify/react-native-skia` | Dibuja el plano    | El plano sigue funcionando, pero arrastrar y ampliar va mucho más lento. Un aviso en la consola te dice que falta. |
+| `expo-gl`                    | Dibuja la vista 3D | No hay botón **3D**. Todo lo demás es igual.                                                                       |
+
+<Callout type="tip" title="Pruébalo con una casa ya dibujada">
+  El [starter de React Native y Expo](/es/starter-apps/react-native-expo/create-run) incluye los dos
+  paquetes, y su formulario de inspección de edificios se abre con la casa de las imágenes de abajo.
+</Callout>
+
+## Qué hay en la pantalla
+
+En el formulario, el plano es una fila. **View** abre su página, con la imagen de una planta y un botón para cada una de las
+demás. Toca la imagen, y esa planta se abre en toda la pantalla.
+
+<PhoneScreens>
+
+![La página del plano: un botón para cada planta y una imagen de la planta baja con un lápiz encima](/bindings/react-native/assets/building-plans/plan.webp)
+
+![La planta baja en toda la pantalla, con las herramientas en un panel abajo](/bindings/react-native/assets/building-plans/floor.webp)
+
+</PhoneScreens>
+
+| Dónde                                    | Qué hace                                                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Arriba del todo                          | **Save** y **Cancel**, para la planta o la habitación que está abierta                                                                                             |
+| Encima del dibujo                        | El selector entre [Plan, Front y 3D](#echa-un-vistazo)                                                                                                             |
+| <UiIcon name="show" /> **Show**          | [Lo que se dibuja](/es/core/building-plans/views#plan): longitudes, enlucido, vigas, etc.                                                                          |
+| Sobre el dibujo, abajo                   | <UiIcon name="undo" /> y <UiIcon name="redo" /> deshacen y rehacen, y <UiIcon name="fit-plan" /> ajusta el plano entero a la pantalla                              |
+| [El panel](#el-panel), debajo del dibujo | Lo que está abierto o seleccionado, con sus medidas, y los botones para ello. Mientras no hay nada seleccionado, también dice qué puedes hacer, como «tap a room». |
+
+## Abre una planta, y luego una habitación
+
+Con toda la planta abierta no puedes mover un muro. Es a propósito. Se entra paso a paso, y lo que puedes cambiar depende de
+hasta dónde has entrado, para que nadie mueva la cocina mientras busca el baño.
+
+| Qué está abierto                              | Qué puedes hacer en el dibujo                                     |
+| --------------------------------------------- | ----------------------------------------------------------------- |
+| La página del plano                           | Mirar y elegir una planta                                         |
+| Una planta                                    | Dibujar habitaciones y moverlas                                   |
+| Una habitación                                | Todo lo que hay dentro: muros, puertas, ventanas, pilares y vigas |
+| Un muro, una puerta, una ventana u otra parte | Mirar. Sus números se cambian en sus campos.                      |
+
+Para abrir una habitación, tócala y luego toca <UiIcon name="open" /> **Open** en el panel, o tócala dos veces. A su alrededor,
+el resto de la planta se pone gris.
+
+**Save** guarda lo que has hecho en una planta o en una habitación. **Cancel** lo descarta, y antes te pregunta si has cambiado
+algo.
+
+<Callout type="info" title="El botón Atrás de Android">
+  Retrocede paso a paso. Deja la longitud que estás escribiendo, guarda una herramienta o suelta lo
+  que está seleccionado. Solo cuando ya no queda nada de eso sale de la habitación.
+</Callout>
+
+## Dibuja tu primera habitación
+
+<Stepper toc={false}>
+
+1. Toca **View** y luego **Add floor**. La planta nueva se abre con sus campos.
+
+1. Elige un nombre, como **Planta baja**, y rellena los campos que tienen una estrella roja. Para una primera prueba, usa 0 para
+   la cota, 2,7 para la altura, 120 para los muros interiores y 300 para los exteriores. Tus habitaciones empiezan con estas
+   medidas.
+
+1. Baja los campos tirando de la barra corta que tienen arriba. Detrás está la planta vacía.
+
+1. Toca <UiIcon name="draw-room" /> **Room** y arrastra un rectángulo sobre la cuadrícula. Si ya tienes las medidas, toca una vez
+   donde va una esquina, escribe el ancho, toca **Depth**, escribe el fondo y toca **Draw**.
+
+1. Ahora la habitación está seleccionada. Toca <UiIcon name="open" /> **Open**.
+
+1. Toca el muro donde quieras una puerta, y luego <UiIcon name="add-door" /> **Door**.
+
+1. Toca **×** para soltar la puerta, y luego <UiIcon name="details" /> **Details** para ver los campos de la habitación. Elige su
+   **Condition**, una pregunta que añade este formulario, y toca **Save**.
+
+1. Vuelves a la planta. Toca **Save** una vez más.
+
+</Stepper>
+
+<PhoneScreens>
+
+![La primera esquina de una habitación, su ancho de 4 metros, y el fondo mientras se escribe en el panel](/bindings/react-native/assets/building-plans/draw-a-room.webp)
+
+</PhoneScreens>
+
+## El panel
+
+<PhoneScreens>
+
+![Una habitación abierta, con su muro derecho seleccionado y los botones del muro en el panel](/bindings/react-native/assets/building-plans/wall.webp)
+
+![Los campos de la sala de estar, subidos por encima del dibujo; arriba sigue a la vista una franja del plano](/bindings/react-native/assets/building-plans/details.webp)
+
+</PhoneScreens>
+
+Mientras no hay nada seleccionado, el panel tiene las herramientas de dibujo, y <UiIcon name="details" /> **Details** para los
+campos de la planta o la habitación que está abierta. Cuando has dibujado algo, la herramienta se guarda sola y lo que has
+dibujado queda seleccionado.
+
+|                              | Herramienta | Qué hace                                                   |
+| ---------------------------- | ----------- | ---------------------------------------------------------- |
+| <UiIcon name="select" />     | **Select**  | Guarda la herramienta que estás usando                     |
+| <UiIcon name="draw-room" />  | **Room**    | Dibuja una habitación, con una planta abierta              |
+| <UiIcon name="wall" />       | **Wall**    | Dibuja un muro libre, uno que está dentro de la habitación |
+| <UiIcon name="add-column" /> | **Column**  | Añade un pilar                                             |
+| <UiIcon name="beam" />       | **Beam**    | Dibuja una viga que cruza la habitación                    |
+
+Toca algo en el dibujo, y el panel trata de eso. **×** lo suelta.
+
+|                               | Botón              | Aparece con                            | Qué hace                                                                                                                                                                       |
+| ----------------------------- | ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <UiIcon name="open" />        | **Open**           | Una habitación                         | La abre                                                                                                                                                                        |
+| <UiIcon name="add-door" />    | **Door**           | Un muro                                | Añade una puerta en el punto del muro que has tocado                                                                                                                           |
+| <UiIcon name="add-window" />  | **Window**         | Un muro                                | Lo mismo, con una ventana                                                                                                                                                      |
+| <UiIcon name="split" />       | **Split**          | Un muro                                | Lo divide en dos, a una distancia que escribes, para que cada parte pueda [doblarse o tener sus propias respuestas](/es/core/building-plans/walls-and-rooms#divide-tú-un-muro) |
+| <UiIcon name="rejoin" />      | **Rejoin**         | El punto entre dos partes              | Las vuelve a unir                                                                                                                                                              |
+| <UiIcon name="pin-walls" />   | **Pin**, **Unpin** | Un muro                                | Lo deja donde está mientras cambias los demás. Al cerrar la habitación se sueltan todos.                                                                                       |
+| <UiIcon name="flip-hinges" /> | **Flip hinge**     | Una puerta                             | Pasa las bisagras al otro lado                                                                                                                                                 |
+| <UiIcon name="flip-swing" />  | **Flip side**      | Una puerta                             | Hace que abra hacia el lado contrario                                                                                                                                          |
+| <UiIcon name="remove" />      | **Remove**         | Todo, menos los muros de la habitación | Lo elimina, después de preguntarte                                                                                                                                             |
+| <UiIcon name="details" />     | **Details**        | Todo, menos un punto de división       | Muestra sus campos                                                                                                                                                             |
+
+Los campos suben por encima del dibujo, y una franja del plano sigue a la vista. Cuando termines, bájalos tirando de la barra
+corta que tienen arriba, o toca el plano. Subir el panel hace lo mismo que **Details**.
+
+## Qué hacen los dedos
+
+| Para                               | Haz esto                                                            |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| Seleccionar algo                   | Tócalo                                                              |
+| Abrirlo                            | Tócalo dos veces                                                    |
+| Moverlo o cambiar su forma         | Tócalo primero, y luego arrástralo                                  |
+| Mover una esquina de la habitación | Arrástrala, con la habitación abierta. No hace falta tocarla antes. |
+| Moverte por el plano               | Arrastra en cualquier otra parte, o usa dos dedos                   |
+| Acercar o alejar                   | Pellizca                                                            |
+
+Primero se selecciona y luego se arrastra, porque es fácil tocar un teléfono sin querer. Si arrastras por encima de un muro que no
+está seleccionado, solo mueves la vista.
+
+Las cosas se ajustan unas a otras mientras las arrastras, y en un teléfono eso no se puede desactivar. Cuando necesites un sitio
+exacto, escribe la longitud.
+
+## Escribe una longitud
+
+<PhoneScreens>
+
+![La longitud inferior de la sala de estar con 5.2 escrito en el panel; en el dibujo, un cuadrado en el extremo que se queda y una flecha en el que se mueve](/bindings/react-native/assets/building-plans/type-a-length.webp)
+
+</PhoneScreens>
+
+Arrastrando te acercas, pero has medido la habitación y son 5,2 m. Toca la longitud, escribe `5.2` y toca **Apply**. **Next
+length** hace lo mismo y pasa a la siguiente, así que puedes dar la vuelta a la habitación sin dejar el teclado.
+
+Un extremo de la línea tiene un cuadrado y el otro una flecha. El muro de la flecha es el que se mueve. Si no es el que quieres,
+toca **Move the other end**.
+
+| Tu formulario está en | El teclado tiene | Puedes escribir                                                         |
+| --------------------- | ---------------- | ----------------------------------------------------------------------- |
+| Metros                | Solo números     | `4.2` o `4,2`                                                           |
+| Pies y pulgadas       | Todo             | `12' 6 1/2"`, `12 6`, `150"`, `12.5` para pies, o `3.8 m` con su unidad |
+
+En un muro inclinado, un muro libre o una viga también puedes escribir cuánto avanza en horizontal, cuánto en vertical y su
+ángulo.
+
+<Callout type="info" title="Las longitudes sin recuadro no se pueden escribir">
+  Dependen del resto del plano. Para cambiar una, cambia el muro o la longitud de la que depende.
+</Callout>
+
+## Cuando form0 dice que no, o pregunta
+
+Si un cambio no se puede hacer, el plano se queda como estaba y un mensaje rojo dice por qué. En la primera imagen, alguien ha
+arrastrado el muro derecho más allá del pilar. **1 of 2** significa que hay otro motivo: toca el mensaje para leerlo.
+
+A veces el cambio es posible, pero perderías algo. En la segunda imagen, el muro ha quedado tan corto que a su ventana no le queda
+sitio:
+
+<PhoneScreens>
+
+![Un mensaje rojo sobre el plano: el pilar C#1 saldría de su habitación, 1 de 2](/bindings/react-native/assets/building-plans/refused.webp)
+
+![Una pregunta debajo del plano: Window 1 ya no está en el plano, con un botón para quitarla y otro para mantener la disposición anterior](/bindings/react-native/assets/building-plans/question.webp)
+
+</PhoneScreens>
+
+El dibujo muestra cómo quedaría, y nada cambia hasta que eliges una respuesta. Mientras tanto puedes ampliar para comprobarlo.
+Siempre hay un botón que deja el plano como estaba, y el botón Atrás de Android hace lo mismo.
+
+Cuando alguien toca **Submit** y a un campo del plano todavía le falta la respuesta, form0 abre la habitación o la planta donde
+está. Lo que queda por corregir se cuenta en rojo sobre el dibujo y en la página del plano, por ejemplo **2 issues**. Toca el
+número para ver la lista, y luego una línea para ver dónde está, o la flecha de al lado para abrir sus campos.
+
+## Echa un vistazo
+
+<PhoneScreens>
+
+![Un muro de la sala de estar en Front, con su ventana, las alturas a la izquierda y un mapa pequeño de la habitación debajo](/bindings/react-native/assets/building-plans/front.webp)
+
+![La casa en 3D: la planta superior, apoyada en la planta baja](/bindings/react-native/assets/building-plans/3d.webp)
+
+</PhoneScreens>
+
+**Front** muestra los muros de una habitación uno a uno, así que funciona cuando está abierta una habitación, o algo que hay en
+ella. **3D** funciona en todas partes, siempre que haya al menos una habitación. En las dos solo se mira, y
+[Plan, Front y 3D](/es/core/building-plans/views) explica qué muestra cada una.
+
+| Para                        | En Front                                                                   | En 3D                |
+| --------------------------- | -------------------------------------------------------------------------- | -------------------- |
+| Ver el muro siguiente       | Desliza el dedo, toca una flecha arriba, o toca un muro en el mapa pequeño |                      |
+| Girar la casa               |                                                                            | Arrastra con un dedo |
+| Moverte, y acercar o alejar | Pellizca primero, y luego arrastra                                         | Usa dos dedos        |
+| Abrir lo que estás mirando  | Tócalo dos veces                                                           |                      |
+
+## Registros que nadie puede cambiar
+
+Con `mode="readonly"` se pueden abrir todas las plantas y habitaciones y usar las tres vistas. También se puede tocar un muro para
+ver sus medidas y abrir sus campos, pero los botones que cambian algo están en gris.
+
+Un plano guardado con una versión de form0 más reciente que la tuya también se abre en solo lectura, con un mensaje en lugar del
+dibujo. Actualiza `form0-react-native` y `form0-core` para trabajar en él.
+
+## Opciones
+
+Son propiedades de [`FormRenderer`](/es/bindings/react-native/form-renderer), y puedes omitirlas:
+
+| Propiedad            | Para qué sirve                                                                                                                                                                      | Si la omites  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `buildingPlanGLView` | El componente que dibuja la vista 3D                                                                                                                                                | No hay **3D** |
+| `locale`             | El idioma de los campos y las opciones propios de form0, y de sus mensajes cuando dice que no o pregunta: `en`, `es`, `fr` o `it`. Las longitudes llevan coma decimal donde se usa. | `"en"`        |
+
+`buildingPlanGLView` no tiene por qué ser el de `expo-gl`. Sirve cualquier componente que acepte `style` y llame a
+`onContextCreate(gl)` con un contexto WebGL 2, si ese contexto tiene `endFrameEXP()`.
+
+Hay cosas que quizá busques y que no están aquí:
+
+- **Los pies y las pulgadas** son cosa del formulario, porque quienes lo rellenan tienen que ponerse de acuerdo en ellos. Define
+  [`measurement_system`](/es/core/schema/form-attributes#measurement_system) en tu esquema.
+- **Los colores** vienen de tu [tema](/es/bindings/react-native/themes-assets), y la versión oscura también.
+- **Cómo abre una ventana** no se dibuja en un teléfono. Su tipo y el lado de sus bisagras se siguen eligiendo en sus campos.
+
+<Callout type="caution" title="Los botones están en inglés">
+  `locale` no traduce los botones, el menú **Show** ni las indicaciones del panel.
+</Callout>

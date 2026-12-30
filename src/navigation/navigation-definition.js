@@ -261,6 +261,7 @@ const documentationItems = [
             doc("bindings/react-native/modes-navigation", "Modes and navigation"),
             doc("bindings/react-native/themes-assets", "Themes, fonts, and images"),
           ]),
+          doc("bindings/react-native/building-plans", "Building plans"),
           doc("bindings/react-native/mobile-integration", "Mobile integration"),
           doc("bindings/react-native/api-reference", "React Native API reference"),
           doc("bindings/react-native/troubleshooting", "React Native troubleshooting"),

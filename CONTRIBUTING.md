@@ -174,6 +174,21 @@ The [Building plans in React](pages/bindings/react/building-plans.mdx) page show
 drawing too, since that is its subject. Its pictures follow the other rules and live under
 `public/bindings/react/assets/building-plans/`.
 
+[Building plans in React Native](pages/bindings/react-native/building-plans.mdx) shows a phone's whole screen, 390
+points wide, without the status bar. Those pictures live under `public/bindings/react-native/assets/building-plans/`.
+Wrap them in `<PhoneScreens>`, one or two at a time. It puts them side by side on a wide page and one under the
+other on a phone:
+
+```mdx
+<PhoneScreens>
+
+![A floor](/bindings/react-native/assets/building-plans/floor.webp)
+
+![A wall](/bindings/react-native/assets/building-plans/wall.webp)
+
+</PhoneScreens>
+```
+
 ## Icons
 
 When a page names a button that people know by its icon, show the icon before the name, so they find

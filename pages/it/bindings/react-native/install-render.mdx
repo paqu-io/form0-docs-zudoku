@@ -60,26 +60,7 @@ prevista. Vedi [Temi, font e immagini](/it/bindings/react-native/themes-assets).
 
 ## Disegna le piante
 
-Se i tuoi moduli hanno la [pianta di un edificio](/it/core/building-plans/overview),
-su Android e iOS la disegna Skia. In un'applicazione compilata senza Skia, la pianta è disegnata come
-SVG, molto più lento da ingrandire e trascinare, e un avviso nella console lo segnala.
-
-La vista 3D della pianta ha bisogno di un altro pacchetto. Il binding non dipende da esso: è la tua
-applicazione a passare la vista che la disegna. Con Expo, installa `expo-gl` e compila di nuovo
-l'applicazione:
-
-```bash
-npx expo install expo-gl
-```
-
-```jsx
-import { GLView } from "expo-gl"
-import { FormRenderer } from "form0-react-native"
-
-export function PlanForm({ schema }) {
-  return <FormRenderer schema={schema} buildingPlanGLView={GLView} />
-}
-```
-
-Senza questa proprietà, la pianta non ha **3D**. Va bene anche un'altra vista, se accetta `style`,
-chiama `onContextCreate(gl)` con un contesto WebGL 2 e quel contesto ha `endFrameEXP()`.
+Se i tuoi moduli hanno la [pianta di un edificio](/it/core/building-plans/overview), su Android e iOS la disegna
+Skia. La sua vista 3D ha bisogno di un altro pacchetto, `expo-gl`, ed è la tua applicazione a passare il
+componente che la disegna. [Piante di edifici in React Native](/it/bindings/react-native/building-plans#mostrare-una-pianta)
+spiega come fare, e che cosa si vede e si fa su un telefono.

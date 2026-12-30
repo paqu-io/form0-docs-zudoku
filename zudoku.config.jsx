@@ -8,6 +8,7 @@ import { EngineDiagram } from "./src/components/engine-diagram.jsx"
 import { StackCell, StackCoverage, StackRow } from "./src/components/stack-coverage.jsx"
 import { Context7Widget } from "./src/components/context7-widget.jsx"
 import { DesktopSectionTabs, TopNavHeightFix } from "./src/components/site-section-nav.jsx"
+import { PhoneScreens } from "./src/components/phone-screens.jsx"
 import { UiIcon } from "./src/components/ui-icon.jsx"
 import { createI18nPlugin } from "./src/plugins/i18n-plugin.jsx"
 import { createDefaultDarkThemePlugin } from "./src/plugins/default-dark-theme-plugin.jsx"
@@ -97,6 +98,7 @@ const config = {
       StackCoverage,
       StackRow,
       StackCell,
+      PhoneScreens,
       UiIcon,
     },
   },

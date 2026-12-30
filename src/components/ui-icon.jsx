@@ -3,12 +3,15 @@ import {
   ArrowUpDown,
   Grid2x2,
   Layers,
+  LogIn,
   Maximize2,
   MousePointer2,
   Pin,
   Redo2,
   Scissors,
+  SlidersHorizontal,
   Square,
+  Trash2,
   Undo2,
   X,
   ZoomIn,
@@ -71,6 +74,10 @@ const ICONS = {
   "fit-plan": Maximize2,
   "flip-hinges": ArrowLeftRight,
   "flip-swing": ArrowUpDown,
+  // Only on a phone
+  open: LogIn,
+  remove: Trash2,
+  details: SlidersHorizontal,
 }
 
 /**
