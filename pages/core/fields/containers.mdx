@@ -219,7 +219,7 @@ Two system fields on every door say how it opens, seen from the room whose row s
 
 A door on a wall two rooms share shows in each room's row, each from its own side: a door hinged on the right that opens into one room reads hinged on the left and opening away in the other. A value chosen in either room changes the door for both. Both fields are required, and a new door gets **Right** and **Into this room**, seen from the room it was placed from.
 
-The React renderer's canvas draws the leaf open square to the wall from its hinge, a quarter arc from its tip to the other jamb, and the dashed threshold. A selected door in a plan you can edit shows two buttons beside it: ⇄ flips the hinge side (Alt+Shift+H), ⇅ the side it opens to (Alt+Shift+F). A flip changes the door for both rooms, and Undo takes it back. **Front** marks a door with two thin lines from the handle side's corners meeting at the middle of the hinge side, solid when the door opens toward you and dashed when it opens away. The CLI preview draws the leaf and the arc on its doors and flips the selected door with **Flip hinge** and **Flip side** in its toolbar, without shortcuts and without **Front**. The React Native renderer shows the two fields; its canvas still draws a door as a line.
+The React renderer's canvas draws the leaf open square to the wall from its hinge, a quarter arc from its tip to the other jamb, and the dashed threshold. A selected door in a plan you can edit shows two buttons beside it: ⇄ flips the hinge side (Alt+Shift+H), ⇅ the side it opens to (Alt+Shift+F). A flip changes the door for both rooms, and Undo takes it back. **Front** marks a door with two thin lines from the handle side's corners meeting at the middle of the hinge side, solid when the door opens toward you and dashed when it opens away. The CLI preview draws the leaf and the arc on its doors and flips the selected door with **Flip hinge** and **Flip side** in its toolbar, without shortcuts and without **Front**. The React Native renderer draws the leaf, the arc and the **Front** marks too, and flips the selected door with **Flip hinge** and **Flip side** under the plan.
 
 A saved record keeps a door's two values once, as seen from its wall's side 1, the side on your right walking from the wall's start to its end (`wall_start_x`, `wall_start_y` to `wall_end_x`, `wall_end_y`, with y pointing down, as on the canvas). `buildingPlanDoorSwing(door)`, from form0-core, reads a door of the full plan export in the wall's terms: `hinge` is `start` or `end`, the wall end its hinge jamb is nearer; `side` is `1` or `-1`, the side its leaf opens to. The [IFC exporter](/exporters/ifc#doors) writes a door's hand from them.
 
@@ -235,9 +235,43 @@ A window on a shared wall reads from each room's own side, as a [door](#doors-hi
 
 The React renderer's canvas draws how windows open only when the `buildingPlanWindowSwing` prop of `FormRenderer` is on; it is off by default. With it on, each sash is drawn open square to the wall from its hinge, with a quarter arc from its tip to the other jamb, or to the middle of a double casement, where its two sashes meet. A selected window shows the doors' buttons: ⇄ flips the hinge side (Alt+Shift+H), except on a double casement, and ⇅ the side it opens to (Alt+Shift+F). **Front** marks a single casement as it marks a door, and a double casement with one mark per sash, from the middle out to each jamb. With the prop off, a double casement still shows a line across the window at its middle, on the canvas and in **Front**, so it reads apart from a single casement.
 
-The CLI preview has the same switch in **Form Settings** > **Building Plan Display** > **Window swings (sashes and arcs)**, off by default and kept in the browser. With it on, the preview draws the sashes and arcs on its window band and flips the selected window with **Flip hinge** and **Flip side**; a double casement's middle line shows either way. The React Native renderer shows the three fields; its canvas draws windows as before.
+The CLI preview has the same switch in **Form Settings** > **Building Plan Display** > **Window swings (sashes and arcs)**, off by default and kept in the browser. With it on, the preview draws the sashes and arcs on its window band and flips the selected window with **Flip hinge** and **Flip side**; a double casement's middle line shows either way. The React Native renderer shows the three fields and draws windows without their sashes and arcs.
 
 A saved record keeps a window's values once, as seen from its wall's side 1, as it does a door's. `buildingPlanWindowSwing(window)`, from form0-core, reads a window of the full plan export in the wall's terms: `type` is `single_casement` or `double_casement`; `hinge` is `start`, `end`, or `null` on a double casement; `side` is `1` or `-1`, the side its sashes open to. The [IFC exporter](/exporters/ifc#windows) writes a window's type and panels from them.
+
+### Plan, Front and 3D
+
+In the React and React Native renderers, a switch on the canvas shows the same plan in three ways. **Front** and **3D** are for looking: switch back to **Plan** to edit.
+
+- **Plan**: the drawing from above.
+- **Front**: one wall as seen from inside its room, with its doors, windows, bands and beams at their heights from the floor. It works in the entry of a room, a wall, a door, a window, a wall beam or a band. In a room’s entry, go from wall to wall with the arrows, with Alt+Shift+← and Alt+Shift+→, or with a swipe on a phone.
+- **3D**: walls, openings, bands, beams and columns at their heights, wherever the canvas shows a room. A wall that stands between you and the rooms fades. **Show** > **Floors below** puts the floors below under the one shown, at their story elevations: on the form’s page in React, on a floor’s screen in React Native.
+
+A door, window or beam whose height is unknown is not drawn in 3D, nor is a floor below without a story elevation. A line on the canvas names what is missing.
+
+3D needs WebGL in the browser. In React Native, your application passes the view that draws it; see [Draw building plans](/bindings/react-native/install-render#draw-building-plans). The CLI preview has the plan only.
+
+### Work on the canvas
+
+What you can edit depends on what is open. On the form’s page, you only look at the building. With a floor open, you draw and move its rooms. With a room open, you edit everything in it, and the rest is dimmed. This section is about the React and React Native renderers; the CLI preview has [its own canvas](/cli/local-development/live-preview#draw-in-a-buildingplan).
+
+| To                       | With a mouse                          | With fingers                           |
+| ------------------------ | ------------------------------------- | -------------------------------------- |
+| Select                   | Click                                 | Tap                                    |
+| Open an element’s fields | Double-click                          | Double-tap                             |
+| Move or reshape          | Drag an element, a corner or a handle | Select the element first, then drag    |
+| Move the view            | Shift-drag, or drag the middle button | Drag anywhere else, or use two fingers |
+| Zoom                     | Turn the wheel                        | Pinch                                  |
+| Turn the 3D view         | Drag, or press Alt+Shift and an arrow | Drag with one finger                   |
+
+- **Doors and windows** move along their wall when you drag them. Drag an end to resize one. A click only selects it.
+- **While you drag** a column, a beam, a free wall or a room, hold Shift to keep to one direction. Hold Alt to turn off snapping.
+- **Room**, **Wall** (a free wall) and **Beam** draw with a drag. You can also click the first corner or end, then type the lengths. To add a door or a window, select its wall first.
+- **Split** divides a wall where you click, at a distance you can type. **Rejoin** joins it again at the split point. **Pin** keeps a wall in place while you edit others.
+
+To type a length, click or tap its value. In metres, `cm` and `mm` work too; in feet and inches, type a value such as `12' 6 1/2"`, or a metric one with its unit. Enter applies it, Tab goes to the next length, and Esc cancels. On a phone, the buttons over the keyboard apply it, go to the next length or move the other end. On a slanted wall, free wall or beam, you can also type its run, rise and angle. Some lengths follow from the rest of the plan and cannot be typed.
+
+In React, each tool has a shortcut, Alt+Shift and a letter: S selects, R draws a room, W a free wall, E a beam; O adds a column, D a door, I a window; P splits, J rejoins, N pins; X clears the selection; Z undoes and Y redoes.
 
 ### What a saved record holds
 

@@ -219,7 +219,7 @@ Due campi di sistema di ogni porta dicono come si apre, visto dalla stanza la cu
 
 Una porta su un muro che due stanze condividono compare nella riga di ciascuna stanza, ognuna dal proprio lato: una porta con le cerniere a destra che si apre verso una stanza si legge, nell’altra, con le cerniere a sinistra e aperta verso l’esterno. Un valore scelto in una delle due stanze cambia la porta per entrambe. I due campi sono obbligatori, e una porta nuova riceve **Destra** e **Verso questo locale**, visto dalla stanza in cui è stata posata.
 
-Il canvas del renderer React disegna l’anta aperta a squadra con il muro dalle sue cerniere, un quarto d’arco dalla sua punta fino all’altro stipite, e la soglia tratteggiata. Una porta selezionata, in una pianta che puoi modificare, mostra due pulsanti accanto a sé: ⇄ inverte il lato cerniere (Alt+Shift+H), ⇅ il lato verso cui si apre (Alt+Shift+F). Un’inversione cambia la porta per entrambe le stanze, e Undo la annulla. **Front** segna una porta con due linee sottili che partono dagli angoli del lato della maniglia e si incontrano al centro del lato cerniere, continue quando la porta si apre verso di te e tratteggiate quando si apre dall’altra parte. L’anteprima della CLI disegna l’anta e l’arco sulle sue porte e inverte la porta selezionata con **Flip hinge** e **Flip side** nella sua barra degli strumenti, senza scorciatoie e senza **Front**. Il renderer React Native mostra i due campi; il suo canvas disegna ancora una porta come una linea.
+Il canvas del renderer React disegna l’anta aperta a squadra con il muro dalle sue cerniere, un quarto d’arco dalla sua punta fino all’altro stipite, e la soglia tratteggiata. Una porta selezionata, in una pianta che puoi modificare, mostra due pulsanti accanto a sé: ⇄ inverte il lato cerniere (Alt+Shift+H), ⇅ il lato verso cui si apre (Alt+Shift+F). Un’inversione cambia la porta per entrambe le stanze, e Undo la annulla. **Front** segna una porta con due linee sottili che partono dagli angoli del lato della maniglia e si incontrano al centro del lato cerniere, continue quando la porta si apre verso di te e tratteggiate quando si apre dall’altra parte. L’anteprima della CLI disegna l’anta e l’arco sulle sue porte e inverte la porta selezionata con **Flip hinge** e **Flip side** nella sua barra degli strumenti, senza scorciatoie e senza **Front**. Anche il renderer React Native disegna l’anta, l’arco e i segni in **Front**, e inverte la porta selezionata con **Flip hinge** e **Flip side** sotto la pianta.
 
 Un record salvato conserva i due valori di una porta una volta sola, visti dal lato 1 del suo muro, quello alla tua destra andando dall’inizio del muro alla sua fine (`wall_start_x`, `wall_start_y` verso `wall_end_x`, `wall_end_y`, con l’asse y verso il basso, come sul canvas). `buildingPlanDoorSwing(door)`, di form0-core, legge una porta dell’esportazione completa della pianta nei termini del muro: `hinge` è `start` o `end`, l’estremità del muro più vicina al suo stipite con le cerniere; `side` è `1` o `-1`, il lato verso cui si apre la sua anta. L’[esportatore IFC](/it/exporters/ifc#porte) scrive la mano della porta a partire da questi valori.
 
@@ -235,9 +235,43 @@ Una finestra su un muro condiviso si legge dal lato di ciascuna stanza, come una
 
 Il canvas del renderer React disegna come si aprono le finestre solo con la proprietà `buildingPlanWindowSwing` di `FormRenderer` attiva; è disattivata per impostazione predefinita. Quando è attiva, ogni anta è disegnata aperta a squadra con il muro dalle sue cerniere, con un quarto d’arco dalla sua punta fino all’altro stipite, o fino al centro di una finestra a due ante, dove le sue due ante si incontrano. Una finestra selezionata mostra i pulsanti delle porte: ⇄ inverte il lato cerniere (Alt+Shift+H), tranne su una finestra a due ante, e ⇅ il lato verso cui si apre (Alt+Shift+F). **Front** segna una finestra a un’anta come una porta, e una finestra a due ante con un segno per anta, dal centro verso ciascuno stipite. Con la proprietà disattivata, una finestra a due ante mostra comunque una linea attraverso la finestra al suo centro, sul canvas e in **Front**, per distinguerla da una finestra a un’anta.
 
-L’anteprima della CLI ha lo stesso interruttore in **Form Settings** > **Visualizzazione della pianta** > **Apertura delle finestre (ante e archi)**, disattivato per impostazione predefinita e conservato nel browser. Quando è attivo, l’anteprima disegna le ante e gli archi sulla fascia delle sue finestre e inverte la finestra selezionata con **Flip hinge** e **Flip side**; la linea centrale di una finestra a due ante si vede in entrambi i casi. Il renderer React Native mostra i tre campi; il suo canvas disegna le finestre come prima.
+L’anteprima della CLI ha lo stesso interruttore in **Form Settings** > **Visualizzazione della pianta** > **Apertura delle finestre (ante e archi)**, disattivato per impostazione predefinita e conservato nel browser. Quando è attivo, l’anteprima disegna le ante e gli archi sulla fascia delle sue finestre e inverte la finestra selezionata con **Flip hinge** e **Flip side**; la linea centrale di una finestra a due ante si vede in entrambi i casi. Il renderer React Native mostra i tre campi e disegna le finestre senza le ante e gli archi.
 
 Un record salvato conserva i valori di una finestra una volta sola, visti dal lato 1 del suo muro, come quelli di una porta. `buildingPlanWindowSwing(window)`, di form0-core, legge una finestra dell’esportazione completa della pianta nei termini del muro: `type` è `single_casement` o `double_casement`; `hinge` è `start`, `end`, o `null` in una finestra a due ante; `side` è `1` o `-1`, il lato verso cui si aprono le sue ante. L’[esportatore IFC](/it/exporters/ifc#finestre) scrive il tipo e i pannelli della finestra a partire da questi valori.
+
+### Plan, Front e 3D
+
+Nei renderer React e React Native, un selettore sul canvas mostra la stessa pianta in tre modi. **Front** e **3D** servono a guardare: torna a **Plan** per modificare.
+
+- **Plan**: il disegno visto dall’alto.
+- **Front**: un muro visto dall’interno della sua stanza, con le porte, le finestre, le fasce e le travi alla loro altezza dal pavimento. Funziona nella voce di una stanza, di un muro, di una porta, di una finestra, di una trave su un muro o di una fascia. Nella voce di una stanza, passa da un muro all’altro con le frecce, con Alt+Shift+← e Alt+Shift+→, o scorrendo con un dito sul telefono.
+- **3D**: muri, aperture, fasce, travi e pilastri alle loro altezze, ovunque il canvas mostri una stanza. Un muro che sta tra te e le stanze sfuma. **Show** > **Floors below** mette i piani inferiori sotto quello mostrato, alle loro quote: nella pagina del modulo con React, nella schermata di un piano con React Native.
+
+Una porta, una finestra o una trave di altezza sconosciuta non è disegnata in 3D, e nemmeno un piano inferiore senza quota. Una riga sul canvas dice che cosa manca.
+
+Il 3D ha bisogno di WebGL nel browser. Con React Native, la tua applicazione fornisce la vista che lo disegna; consulta [Disegna le piante](/it/bindings/react-native/install-render#disegna-le-piante). L’anteprima della CLI ha solo la pianta.
+
+### Lavorare sul canvas
+
+Quello che puoi modificare dipende da che cosa è aperto. Nella pagina del modulo, l’edificio si guarda soltanto. Con un piano aperto, disegni e sposti le sue stanze. Con una stanza aperta, modifichi tutto quello che contiene, e il resto è attenuato. Questa sezione riguarda i renderer React e React Native; l’anteprima della CLI ha [il proprio canvas](/it/cli/local-development/live-preview#disegnare-in-un-buildingplan).
+
+| Per                           | Con il mouse                                   | Con le dita                              |
+| ----------------------------- | ---------------------------------------------- | ---------------------------------------- |
+| Selezionare                   | Clic                                           | Tocco                                    |
+| Aprire i campi di un elemento | Doppio clic                                    | Doppio tocco                             |
+| Spostare o cambiare forma     | Trascina un elemento, un angolo o una maniglia | Prima seleziona l’elemento, poi trascina |
+| Spostare la vista             | Trascina con Shift, o con il pulsante centrale | Trascina altrove, o usa due dita         |
+| Ingrandire o ridurre          | Gira la rotella                                | Pizzica                                  |
+| Girare la vista 3D            | Trascina, o premi Alt+Shift e una freccia      | Trascina con un dito                     |
+
+- **Porte e finestre** si spostano lungo il loro muro quando le trascini. Trascina un’estremità per ridimensionarle. Un clic le seleziona soltanto.
+- **Mentre trascini** un pilastro, una trave, un muro libero o una stanza, tieni premuto Shift per restare su una sola direzione. Tieni premuto Alt per disattivare l’aggancio.
+- **Room**, **Wall** (un muro libero) e **Beam** disegnano trascinando. Puoi anche fare clic sul primo angolo o sulla prima estremità e poi digitare le lunghezze. Per aggiungere una porta o una finestra, seleziona prima il suo muro.
+- **Split** divide un muro dove fai clic, a una distanza che puoi digitare. **Rejoin** lo riunisce nel punto di divisione. **Pin** tiene fermo un muro mentre ne modifichi altri.
+
+Per digitare una lunghezza, fai clic sul suo valore o toccalo. In metri funzionano anche `cm` e `mm`; in piedi e pollici, digita un valore come `12' 6 1/2"`, o uno metrico con la sua unità. Invio la applica, Tab passa alla lunghezza successiva ed Esc annulla. Sul telefono, i pulsanti sopra la tastiera la applicano, passano alla lunghezza successiva o spostano l’altra estremità. Su un muro, un muro libero o una trave inclinati puoi digitare anche le proiezioni in x e in y e l’angolo. Alcune lunghezze derivano dal resto della pianta e non si possono digitare.
+
+Con React, ogni strumento ha una scorciatoia, Alt+Shift e una lettera: S seleziona, R disegna una stanza, W un muro libero, E una trave; O aggiunge un pilastro, D una porta, I una finestra; P divide, J riunisce, N blocca; X toglie la selezione; Z annulla e Y ripete.
 
 ### Cosa contiene un record salvato
 

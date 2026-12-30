@@ -219,7 +219,7 @@ Dos campos de sistema de cada puerta dicen cómo abre, visto desde la habitació
 
 Una puerta en un muro que comparten dos habitaciones aparece en la fila de cada habitación, cada una desde su lado: una puerta con las bisagras a la derecha que abre hacia una habitación se lee, en la otra, con las bisagras a la izquierda y abriendo hacia fuera. Un valor elegido en cualquiera de las dos habitaciones cambia la puerta para ambas. Los dos campos son obligatorios, y una puerta nueva recibe **Derecha** y **Hacia esta habitación**, visto desde la habitación donde se colocó.
 
-El lienzo del renderizador de React dibuja la hoja abierta en escuadra con el muro desde sus bisagras, un cuarto de arco desde su extremo hasta la otra jamba, y el umbral discontinuo. Una puerta seleccionada, en un plano que puedes editar, muestra dos botones a su lado: ⇄ invierte el lado de las bisagras (Alt+Shift+H), ⇅ el lado hacia el que abre (Alt+Shift+F). Una inversión cambia la puerta para las dos habitaciones, y Undo la deshace. **Front** marca una puerta con dos líneas finas que salen de las esquinas del lado de la manilla y se unen en el centro del lado de las bisagras, continuas cuando la puerta abre hacia ti y discontinuas cuando abre hacia el otro lado. La vista previa de la CLI dibuja la hoja y el arco en sus puertas e invierte la puerta seleccionada con **Flip hinge** y **Flip side** en su barra de herramientas, sin atajos y sin **Front**. El renderizador de React Native muestra los dos campos; su lienzo todavía dibuja una puerta como una línea.
+El lienzo del renderizador de React dibuja la hoja abierta en escuadra con el muro desde sus bisagras, un cuarto de arco desde su extremo hasta la otra jamba, y el umbral discontinuo. Una puerta seleccionada, en un plano que puedes editar, muestra dos botones a su lado: ⇄ invierte el lado de las bisagras (Alt+Shift+H), ⇅ el lado hacia el que abre (Alt+Shift+F). Una inversión cambia la puerta para las dos habitaciones, y Undo la deshace. **Front** marca una puerta con dos líneas finas que salen de las esquinas del lado de la manilla y se unen en el centro del lado de las bisagras, continuas cuando la puerta abre hacia ti y discontinuas cuando abre hacia el otro lado. La vista previa de la CLI dibuja la hoja y el arco en sus puertas e invierte la puerta seleccionada con **Flip hinge** y **Flip side** en su barra de herramientas, sin atajos y sin **Front**. El renderizador de React Native también dibuja la hoja, el arco y las marcas de **Front**, e invierte la puerta seleccionada con **Flip hinge** y **Flip side** debajo del plano.
 
 Un registro guardado conserva los dos valores de una puerta una sola vez, vistos desde el lado 1 de su muro, el que queda a tu derecha al ir del inicio del muro a su final (`wall_start_x`, `wall_start_y` hacia `wall_end_x`, `wall_end_y`, con el eje y hacia abajo, como en el lienzo). `buildingPlanDoorSwing(door)`, de form0-core, lee una puerta de la exportación completa del plano en los términos del muro: `hinge` es `start` o `end`, el extremo del muro más cercano a su jamba de bisagras; `side` es `1` o `-1`, el lado hacia el que abre su hoja. El [exportador IFC](/es/exporters/ifc#puertas) escribe la mano de la puerta a partir de esos valores.
 
@@ -235,9 +235,43 @@ Una ventana en un muro compartido se lee desde el lado de cada habitación, como
 
 El lienzo del renderizador de React dibuja cómo abren las ventanas solo con la propiedad `buildingPlanWindowSwing` de `FormRenderer` activada; está desactivada de forma predeterminada. Con ella activada, cada hoja se dibuja abierta en escuadra con el muro desde sus bisagras, con un cuarto de arco desde su extremo hasta la otra jamba, o hasta el centro de una ventana de dos hojas, donde se encuentran sus dos hojas. Una ventana seleccionada muestra los botones de las puertas: ⇄ invierte el lado de las bisagras (Alt+Shift+H), salvo en una ventana de dos hojas, y ⇅ el lado hacia el que abre (Alt+Shift+F). **Front** marca una ventana de una hoja como marca una puerta, y una de dos hojas con una marca por hoja, del centro hacia cada jamba. Con la propiedad desactivada, una ventana de dos hojas sigue mostrando una línea a través de la ventana en su centro, en el lienzo y en **Front**, para distinguirla de una de una hoja.
 
-La vista previa de la CLI tiene el mismo interruptor en **Form Settings** > **Visualización del plano** > **Apertura de las ventanas (hojas y arcos)**, desactivado de forma predeterminada y guardado en el navegador. Con él activado, la vista previa dibuja las hojas y los arcos en la banda de sus ventanas e invierte la ventana seleccionada con **Flip hinge** y **Flip side**; la línea central de una ventana de dos hojas se ve en ambos casos. El renderizador de React Native muestra los tres campos; su lienzo dibuja las ventanas como antes.
+La vista previa de la CLI tiene el mismo interruptor en **Form Settings** > **Visualización del plano** > **Apertura de las ventanas (hojas y arcos)**, desactivado de forma predeterminada y guardado en el navegador. Con él activado, la vista previa dibuja las hojas y los arcos en la banda de sus ventanas e invierte la ventana seleccionada con **Flip hinge** y **Flip side**; la línea central de una ventana de dos hojas se ve en ambos casos. El renderizador de React Native muestra los tres campos y dibuja las ventanas sin sus hojas ni sus arcos.
 
 Un registro guardado conserva los valores de una ventana una sola vez, vistos desde el lado 1 de su muro, como los de una puerta. `buildingPlanWindowSwing(window)`, de form0-core, lee una ventana de la exportación completa del plano en los términos del muro: `type` es `single_casement` o `double_casement`; `hinge` es `start`, `end`, o `null` en una ventana de dos hojas; `side` es `1` o `-1`, el lado hacia el que abren sus hojas. El [exportador IFC](/es/exporters/ifc#ventanas) escribe el tipo y los paneles de la ventana a partir de esos valores.
+
+### Plan, Front y 3D
+
+En los renderizadores de React y React Native, un selector sobre el lienzo muestra el mismo plano de tres maneras. **Front** y **3D** son para mirar: vuelve a **Plan** para editar.
+
+- **Plan**: el dibujo visto desde arriba.
+- **Front**: un muro visto desde el interior de su habitación, con sus puertas, ventanas, bandas y vigas a su altura desde el suelo. Funciona en la entrada de una habitación, un muro, una puerta, una ventana, una viga de muro o una banda. En la entrada de una habitación, pasa de un muro a otro con las flechas, con Alt+Shift+← y Alt+Shift+→, o deslizando el dedo en un teléfono.
+- **3D**: muros, aberturas, bandas, vigas y columnas a sus alturas, siempre que el lienzo muestre una habitación. Un muro que queda entre tú y las habitaciones se atenúa. **Show** > **Floors below** coloca las plantas inferiores debajo de la que se muestra, a sus cotas: en la página del formulario con React, en la pantalla de una planta con React Native.
+
+Una puerta, una ventana o una viga de altura desconocida no se dibuja en 3D, ni tampoco una planta inferior sin cota. Una línea sobre el lienzo dice qué falta.
+
+El 3D necesita WebGL en el navegador. En React Native, tu aplicación aporta la vista que lo dibuja; consulta [Dibuja los planos de edificios](/es/bindings/react-native/install-render#dibuja-los-planos-de-edificios). La vista previa de la CLI solo tiene el plano.
+
+### Trabajar en el lienzo
+
+Lo que puedes editar depende de lo que esté abierto. En la página del formulario, el edificio solo se mira. Con una planta abierta, dibujas y mueves sus habitaciones. Con una habitación abierta, editas todo lo que contiene, y el resto se atenúa. Esta sección trata de los renderizadores de React y React Native; la vista previa de la CLI tiene [su propio lienzo](/es/cli/local-development/live-preview#dibujar-en-un-buildingplan).
+
+| Para                            | Con el ratón                                   | Con los dedos                               |
+| ------------------------------- | ---------------------------------------------- | ------------------------------------------- |
+| Seleccionar                     | Clic                                           | Toque                                       |
+| Abrir los campos de un elemento | Doble clic                                     | Doble toque                                 |
+| Mover o cambiar la forma        | Arrastra un elemento, una esquina o un tirador | Selecciona primero el elemento y arrástralo |
+| Mover la vista                  | Arrastra con Shift, o con el botón central     | Arrastra en otra parte, o usa dos dedos     |
+| Ampliar o reducir               | Gira la rueda                                  | Pellizca                                    |
+| Girar la vista 3D               | Arrastra, o pulsa Alt+Shift y una flecha       | Arrastra con un dedo                        |
+
+- **Las puertas y las ventanas** se mueven a lo largo de su muro cuando las arrastras. Arrastra un extremo para cambiar su tamaño. Un clic solo las selecciona.
+- **Mientras arrastras** una columna, una viga, un muro libre o una habitación, mantén pulsado Shift para seguir una sola dirección. Mantén pulsado Alt para desactivar el ajuste.
+- **Room**, **Wall** (un muro libre) y **Beam** dibujan arrastrando. También puedes hacer clic en la primera esquina o el primer extremo y escribir las longitudes. Para añadir una puerta o una ventana, selecciona antes su muro.
+- **Split** divide un muro donde haces clic, a una distancia que puedes escribir. **Rejoin** lo vuelve a unir en el punto de división. **Pin** mantiene un muro en su sitio mientras editas otros.
+
+Para escribir una longitud, haz clic en su valor o tócalo. En metros también funcionan `cm` y `mm`; en pies y pulgadas, escribe un valor como `12' 6 1/2"`, o uno métrico con su unidad. Intro la aplica, Tab pasa a la longitud siguiente y Esc cancela. En un teléfono, los botones sobre el teclado la aplican, pasan a la longitud siguiente o mueven el otro extremo. En un muro, un muro libre o una viga inclinados también puedes escribir las proyecciones en x y en y y el ángulo. Algunas longitudes dependen del resto del plano y no se pueden escribir.
+
+En React, cada herramienta tiene un atajo, Alt+Shift y una letra: S selecciona, R dibuja una habitación, W un muro libre, E una viga; O añade una columna, D una puerta, I una ventana; P divide, J vuelve a unir, N fija; X quita la selección; Z deshace e Y rehace.
 
 ### Qué contiene un registro guardado
 
