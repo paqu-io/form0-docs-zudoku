@@ -23,24 +23,29 @@ sections, and produces structured records on submission.
 
 ## Essential properties
 
-| Property                      | Purpose                                                                                                                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schema`                      | A form0 schema containing `form.elements`.                                                                                                                                          |
-| `initialValues`               | Initial non-repeatable field values.                                                                                                                                                |
-| `initialSnapshot`             | Restore raw values, repeatable state, and timestamps together.                                                                                                                      |
-| `overrideValues`              | Apply authoritative values over initial values.                                                                                                                                     |
-| `onSubmit`                    | Receive the structured record and submission metadata.                                                                                                                              |
-| `submissionDiagnostics`       | Control save-failure reports (on) and routine validation-block messages (off).                                                                                                      |
-| `submissionOptions`           | Set review options, messages, and `validateHiddenValues`.                                                                                                                           |
-| `onResolveHiddenValue`        | Let your application [fix a hidden value](/bindings/react/values-snapshots-submission#resolve-a-hidden-value-that-fails-validation) that fails validation.                          |
-| `initialFreshness`            | Restore a record's saved `freshness`.                                                                                                                                               |
-| `eventDiagnostics`            | Control failed-event reports (on).                                                                                                                                                  |
-| `onSnapshotChange`            | Observe seed and user-change snapshots.                                                                                                                                             |
-| `mode`                        | Start in `edit` or `readonly` mode.                                                                                                                                                 |
-| `repeatableEntryMode`         | Opening mode for existing [repeatable section rows](/core/fields/containers#repeatablesection): `readonly` or `edit`; by default the record's current mode; new rows start editing. |
-| `formWidth`                   | Maximum form width, such as `100%`. Defaults to `30vw`.                                                                                                                             |
-| `buildingPlanWindowSwing`     | Draw how [windows](/core/building-plans/doors-and-windows#windows) open on building plan canvases, with their flip buttons and **Front** marks. Defaults to `false`.                |
-| `buildingPlanLockedSelection` | On a building plan canvas that cannot be edited, let a click select an element. Defaults to `false`.                                                                                |
+| Property                         | Purpose                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                         | A form0 schema containing `form.elements`.                                                                                                                                          |
+| `initialValues`                  | Initial non-repeatable field values.                                                                                                                                                |
+| `initialSnapshot`                | Restore raw values, repeatable state, and timestamps together.                                                                                                                      |
+| `overrideValues`                 | Apply authoritative values over initial values.                                                                                                                                     |
+| `onSubmit`                       | Receive the structured record and submission metadata.                                                                                                                              |
+| `submissionDiagnostics`          | Control save-failure reports (on) and routine validation-block messages (off).                                                                                                      |
+| `submissionOptions`              | Set review options, messages, and `validateHiddenValues`.                                                                                                                           |
+| `onResolveHiddenValue`           | Let your application [fix a hidden value](/bindings/react/values-snapshots-submission#resolve-a-hidden-value-that-fails-validation) that fails validation.                          |
+| `initialFreshness`               | Restore a record's saved `freshness`.                                                                                                                                               |
+| `eventDiagnostics`               | Control failed-event reports (on).                                                                                                                                                  |
+| `onSnapshotChange`               | Observe seed and user-change snapshots.                                                                                                                                             |
+| `mode`                           | Start in `edit` or `readonly` mode.                                                                                                                                                 |
+| `repeatableEntryMode`            | Opening mode for existing [repeatable section rows](/core/fields/containers#repeatablesection): `readonly` or `edit`; by default the record's current mode; new rows start editing. |
+| `formWidth`                      | Maximum form width, such as `100%`. Defaults to `30vw`.                                                                                                                             |
+| `buildingPlanWindowSwing`        | Draw how [windows](/core/building-plans/doors-and-windows#windows) open on building plan canvases, with their flip buttons and **Front** marks. Defaults to `false`.                |
+| `buildingPlanLockedSelection`    | On a building plan canvas that cannot be edited, let a click select an element. Defaults to `false`.                                                                                |
+| `buildingPlanPageWidthOverride`  | Width of the page that shows a building plan. Defaults to `min(96vw, 2460px)`.                                                                                                      |
+| `buildingPlanModalWidthOverride` | Width of a floor, a room or an element of a plan when it's open. Defaults to `min(96vw, 2460px)`.                                                                                   |
+
+[Building plans in React](/bindings/react/building-plans) shows what people see and do on a plan, and what these
+four options change.
 
 ## Consumer-owned UI and state
 

@@ -237,6 +237,7 @@ const documentationItems = [
             doc("bindings/react/modes-placement-navigation", "Modes, placement, and navigation"),
             doc("bindings/react/themes-styling", "Themes and styling"),
           ]),
+          doc("bindings/react/building-plans", "Building plans"),
           doc("bindings/react/workers-performance", "Workers and performance"),
           doc("bindings/react/api-reference", "API reference"),
           doc("bindings/react/troubleshooting", "Troubleshooting"),

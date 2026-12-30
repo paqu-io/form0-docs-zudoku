@@ -1,0 +1,246 @@
+---
+title: Building plans in React
+description: What a building plan looks like in your React application, how people draw it with a mouse and a keyboard, and the options you can set.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+If your form has a [building plan](/core/building-plans/overview), `FormRenderer` already shows it, with
+the tools to draw it. There's nothing else to install and nothing to turn on. This page is about what people
+see and do there, so you can try it yourself, explain it to them, and decide on the few options there are.
+
+## Show a plan
+
+Here's a form with a plan in it. Download
+[house-survey.form0.json](https://docs.form0.dev/examples/house-survey.form0.json), or use your own form:
+
+```jsx
+import { FormRenderer } from "form0-react"
+import "form0-react/index.css"
+import schema from "./house-survey.form0.json"
+
+export function HouseSurvey() {
+  return (
+    <FormRenderer
+      engineOptions={{ events: { recordKind: "new" } }}
+      schema={schema}
+      onSubmit={(record) => console.log(record)}
+    />
+  )
+}
+```
+
+In the form, the plan is one row that says how many floors it has. **View** opens it.
+
+<Callout type="info" title="Made for computers and tablets">
+  A phone's screen is too small for this layout. For phones, use [React
+  Native](/bindings/react-native/install-render#draw-building-plans), which has a layout of its own.
+</Callout>
+
+## What's on the screen
+
+![The plan of a house, with the tools on the left, the floors and the views above it, and the list of floors on the right](/bindings/react/assets/building-plans/page.webp)
+
+| Where                           | What it does                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| On the left                     | The [tools](#the-tools). The ones you can't use right now are grey.                                                            |
+| Above the drawing               | The floors, with **+** to add one, and the switch between [Plan, Front and 3D](#look-around).                                  |
+| <UiIcon name="show" /> **Show** | [What is drawn](/core/building-plans/views#plan): lengths, plaster, beams and so on.                                           |
+| Below, on the left              | A line that says what you can do at that moment. Problems show up here too.                                                    |
+| Below, on the right             | <UiIcon name="zoom-out" /> and <UiIcon name="zoom-in" /> zoom, and <UiIcon name="fit-plan" /> fits the whole plan in the space |
+| **Floors**, on the right        | The same floors as a list, to open or delete them. On a narrow page, the list goes under the drawing.                          |
+
+## Open a floor, then a room
+
+If you try to move a wall on this page, nothing happens. That's on purpose. You go in step by step, and what
+you can change depends on how far in you are, so nobody moves the kitchen while they're looking for the
+bathroom.
+
+| What's open                              | What you can do on the drawing                                  |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| The plan's page                          | Look, and select things                                         |
+| A floor                                  | Draw rooms and move them                                        |
+| A room                                   | Everything inside it: walls, doors, windows, columns and beams  |
+| A wall, a door, a window or another part | Look. You change its numbers in its fields, beside the drawing. |
+
+A double-click opens what's under the pointer. Around a room that's open, the rest of the floor is dimmed.
+
+**Save** keeps what you did in a floor or a room, and **Cancel** drops it. When a floor is open there are two
+more buttons, **Undo** and **Redo**, for the changes you've made since you opened it. A room has its own.
+
+## Draw your first room
+
+<Stepper toc={false}>
+
+1. Click **+** above the drawing. The new floor opens.
+
+1. Beside the drawing, choose a name, such as **Ground floor**, and fill in the fields with a red star. For a
+   first try, use 0 for the elevation, 2.7 for the height, 120 for the inside walls and 300 for the outside
+   ones. Your rooms start with these measures.
+
+1. Press Alt+Shift+R, or click <UiIcon name="draw-room" /> **Draw room** in the tools.
+
+1. Drag a rectangle on the grid. If you already have the measures, click once where a corner goes, type the
+   width, press Tab, type the depth, and press Enter.
+
+1. Press Esc to put the tool away, then double-click the room to open it.
+
+1. Click a wall where you'd like a door, and press Alt+Shift+D.
+
+1. Beside the drawing, choose the room's **Condition**, a question that this form adds, and click **Save**.
+
+1. You're back at the floor, with its list of rooms. Click **Back** to see the floor's fields, then **Save**.
+
+</Stepper>
+
+![A room of 4 by 3 metres while its depth is being typed](/bindings/react/assets/building-plans/draw-a-room.webp)
+
+## The tools
+
+Every tool has a shortcut: Alt, Shift and a letter. On a Mac, Alt is the Option key.
+
+|                                   | Tool                | Alt+Shift+ | What it does                                                                                                                                            |
+| --------------------------------- | ------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <UiIcon name="select" />          | **Select**          | S          | Selects, moves and reshapes. This is the one you start with.                                                                                            |
+| <UiIcon name="clear-selection" /> | **Clear selection** | X          | Selects nothing                                                                                                                                         |
+| <UiIcon name="draw-room" />       | **Draw room**       | R          | Draws a room, when a floor is open                                                                                                                      |
+| <UiIcon name="wall" />            | **Wall**            | W          | Draws a free wall, one that stands inside the room                                                                                                      |
+| <UiIcon name="add-column" />      | **Add column**      | O          | Adds a column                                                                                                                                           |
+| <UiIcon name="beam" />            | **Beam**            | E          | Draws a beam across the room                                                                                                                            |
+| <UiIcon name="add-door" />        | **Add door**        | D          | Adds a door where you clicked the wall. Select the wall first.                                                                                          |
+| <UiIcon name="add-window" />      | **Add window**      | I          | The same, for a window                                                                                                                                  |
+| <UiIcon name="split" />           | **Split**           | P          | Divides a wall in two where you click, so that each part can [bend or have its own answers](/core/building-plans/walls-and-rooms#split-a-wall-yourself) |
+| <UiIcon name="rejoin" />          | **Rejoin**          | J          | Joins the two parts again. Click the point between them.                                                                                                |
+| <UiIcon name="pin-walls" />       | **Pin walls**       | N          | Keeps a wall where it is while you change the others. Click the wall again to let it go. Closing the room lets go of all of them.                       |
+| <UiIcon name="undo" />            | **Undo**            | Z          | Takes back the last change                                                                                                                              |
+| <UiIcon name="redo" />            | **Redo**            | Y          | Brings it back                                                                                                                                          |
+
+A door you've selected has two small buttons beside it: <UiIcon name="flip-hinges" /> moves the hinges to the other side
+(Alt+Shift+H), and <UiIcon name="flip-swing" /> makes it open the other way (Alt+Shift+F).
+
+![A room that's open, with its bottom wall selected and its fields beside the drawing](/bindings/react/assets/building-plans/room.webp)
+
+## Mouse, fingers and keys
+
+| To                           | With a mouse                          | On a touch screen                      |
+| ---------------------------- | ------------------------------------- | -------------------------------------- |
+| Select something             | Click                                 | Tap                                    |
+| Open it                      | Double-click                          | Double-tap                             |
+| Move it, or change its shape | Drag it, or drag a corner or a handle | Select it first, then drag             |
+| Move around the plan         | Shift-drag, or drag the middle button | Drag anywhere else, or use two fingers |
+| Zoom                         | Turn the wheel                        | Pinch                                  |
+
+Things snap to each other while you drag them, which is nearly always what you want. When it isn't, hold
+**Alt**, and they go exactly where you put them. Hold **Shift** to move a room, a column, a beam or a free
+wall in one direction only.
+
+**Esc** gets you out of things: a length you're typing, a drag you've started, a question, or the tool
+you're using.
+
+## Type a length
+
+![The bottom length of the living room with 5.2 typed in it, a square at the end that stays and an arrow at the end that moves](/bindings/react/assets/building-plans/type-a-length.webp)
+
+Dragging gets you close, but you've measured the room and it's 5.2 m. Click the length, type `5.2` and press
+Enter. Tab does the same and goes on to the next length, so you can go around a room without the mouse.
+
+One end of the line has a square and the other an arrow. The wall at the arrow is the one that moves. If it's
+the wrong one, click the arrow, and the other end moves instead.
+
+| Your form is in | You can type                                                            |
+| --------------- | ----------------------------------------------------------------------- |
+| Metres          | `4.2`, `4,2`, `420 cm`, `4200 mm`                                       |
+| Feet and inches | `12' 6 1/2"`, `12 6`, `150"`, `12.5` for feet, or `3.8 m` with its unit |
+
+A slanted wall, a free wall or a beam also lets you type how far it goes across, how far it goes up, and its
+angle.
+
+<Callout type="info" title="Some lengths can't be typed">
+  They follow from the rest of the plan. Hold the pointer over one, and it tells you why, for
+  example because the walls at both its ends are pinned.
+</Callout>
+
+## When form0 says no, or asks
+
+If a change can't be done, like a window longer than its wall, the plan stays as it was. A red message in the
+line below the drawing says what's wrong: "Window 1 does not fit. Move it or reduce its width."
+
+Sometimes the change is possible, but you'd lose something. In this room, the wall got so short that its
+window has no place left:
+
+![A question over the plan: Window 1 is no longer in the plan, with a button to remove it and one to keep the previous layout](/bindings/react/assets/building-plans/question.webp)
+
+The drawing shows how it would look, and nothing changes until you pick an answer. There's always a button
+that leaves the plan as it was, and Esc does the same.
+
+After someone tries to submit the form, fields that are still wrong are counted above the drawing, such as
+**3 issues**, and marked in red on it. Click the count for the list, then double-click a line to open what it's
+about.
+
+## Look around
+
+**Front** shows the walls of a room one by one, so it works once a room, or something on its walls, is open.
+**3D** works everywhere there's at least one room. In both you can only look, and
+[Plan, Front and 3D](/core/building-plans/views) says what each one shows.
+
+| To                          | In Front                                                                 | In 3D                                 |
+| --------------------------- | ------------------------------------------------------------------------ | ------------------------------------- |
+| See the next wall           | Click an arrow, press Alt+Shift+← or →, or click a wall in the small map |                                       |
+| Turn the house              |                                                                          | Drag, or press Alt+Shift and an arrow |
+| Move around, and zoom       | Shift-drag, and the wheel                                                | Shift-drag, and the wheel             |
+| Open what you're looking at | Double-click it                                                          |                                       |
+
+<Callout type="info" title="3D needs WebGL 2">
+  Nearly every browser has it. Where it's missing, form0 says so in place of the house, and the
+  other two views still work. The code for 3D is loaded only when someone opens it, so it doesn't
+  slow down your form.
+</Callout>
+
+## Records nobody can change
+
+With `mode="readonly"`, people can open every floor and room and use all three views, and **Read only** is
+written below the drawing. A click does nothing there, only a double-click does. If you'd like people to click a
+wall and see which one it is, add `buildingPlanLockedSelection`.
+
+A plan that was saved with a newer version of form0 than yours also opens read-only, with a message in place
+of the drawing. Update `form0-react` and `form0-core` to work on it.
+
+## Options
+
+They're all properties of [`FormRenderer`](/bindings/react/form-renderer), and you can leave them all out:
+
+```jsx
+<FormRenderer
+  engineOptions={{ events: { recordKind: "new" } }}
+  schema={schema}
+  locale="it"
+  buildingPlanWindowSwing
+  buildingPlanPageWidthOverride="1400px"
+/>
+```
+
+| Property                         | What it's for                                                                                                                                                       | If you leave it out   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `buildingPlanWindowSwing`        | Draws [how windows open](/core/building-plans/doors-and-windows#windows), and gives them the two small buttons that [doors have](#the-tools)                        | `false`               |
+| `buildingPlanLockedSelection`    | Lets a click select something where nothing can be changed                                                                                                          | `false`               |
+| `buildingPlanPageWidthOverride`  | How wide the plan's page is. A plan needs more space than a form, so it doesn't use `formWidth`.                                                                    | `"min(96vw, 2460px)"` |
+| `buildingPlanModalWidthOverride` | How wide a floor, a room or a wall is when it's open                                                                                                                | `"min(96vw, 2460px)"` |
+| `locale`                         | The language of form0's own fields and choices, and of its messages when it says no or asks: `en`, `es`, `fr` or `it`. Lengths get a decimal comma where it's used. | `"en"`                |
+
+Two things you may be looking for aren't here:
+
+- **Feet and inches** belong to the form, because the people who fill it in have to agree on them. Set
+  [`measurement_system`](/core/schema/form-attributes#measurement_system) in your schema.
+- **Colours** come from your [theme](/bindings/react/themes-styling), and so does the dark version.
+
+<Callout type="caution" title="The tools are in English">
+  `locale` doesn't translate the names of the tools, the **Show** menu or the hints below the
+  drawing.
+</Callout>
+
+If you show the form in your own dialog or drawer, a floor or a room may open inside it instead of over the
+whole screen. [Modes, placement, and navigation](/bindings/react/modes-placement-navigation) says which styles
+cause that.

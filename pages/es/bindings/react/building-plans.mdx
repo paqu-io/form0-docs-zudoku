@@ -1,0 +1,250 @@
+---
+title: Planos de edificios en React
+description: Cómo se ve un plano en tu aplicación React, cómo se dibuja con ratón y teclado, y qué opciones puedes ajustar.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+Si tu formulario tiene un [plano](/es/core/building-plans/overview), `FormRenderer` ya lo muestra, con las
+herramientas para dibujarlo. No hay nada más que instalar ni que activar. Esta página trata de lo que la gente ve
+y hace ahí, para que puedas probarlo, explicárselo a otras personas y decidir sobre las pocas opciones que hay.
+
+## Mostrar un plano
+
+Este es un formulario con un plano. Descarga
+[house-survey.form0.json](https://docs.form0.dev/examples/house-survey.form0.json), o usa tu propio formulario:
+
+```jsx
+import { FormRenderer } from "form0-react"
+import "form0-react/index.css"
+import schema from "./house-survey.form0.json"
+
+export function HouseSurvey() {
+  return (
+    <FormRenderer
+      engineOptions={{ events: { recordKind: "new" } }}
+      schema={schema}
+      onSubmit={(record) => console.log(record)}
+    />
+  )
+}
+```
+
+En el formulario, el plano es una fila que dice cuántas plantas tiene. **View** lo abre.
+
+<Callout type="info" title="Pensado para ordenadores y tabletas">
+  La pantalla de un teléfono es demasiado pequeña para esta disposición. Para teléfonos, usa [React
+  Native](/es/bindings/react-native/install-render#dibuja-los-planos-de-edificios), que tiene una
+  disposición propia.
+</Callout>
+
+## Qué hay en la pantalla
+
+![El plano de una casa, con las herramientas a la izquierda, las plantas y las vistas arriba, y la lista de plantas a la derecha](/bindings/react/assets/building-plans/page.webp)
+
+| Dónde                           | Qué hace                                                                                                                                |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| A la izquierda                  | Las [herramientas](#las-herramientas). Las que no puedes usar en ese momento están en gris.                                             |
+| Encima del dibujo               | Las plantas, con **+** para añadir una, y el selector entre [Plan, Front y 3D](#echa-un-vistazo).                                       |
+| <UiIcon name="show" /> **Show** | [Lo que se dibuja](/es/core/building-plans/views#plan): longitudes, enlucido, vigas, etc.                                               |
+| Abajo, a la izquierda           | Una línea que dice qué puedes hacer en ese momento. Los problemas también aparecen ahí.                                                 |
+| Abajo, a la derecha             | <UiIcon name="zoom-out" /> y <UiIcon name="zoom-in" /> alejan y acercan, y <UiIcon name="fit-plan" /> ajusta el plano entero al espacio |
+| **Floors**, a la derecha        | Las mismas plantas en una lista, para abrirlas o eliminarlas. En una página estrecha, la lista va debajo del dibujo.                    |
+
+## Abre una planta, y luego una habitación
+
+Si intentas mover un muro en esta página, no pasa nada. Es a propósito. Se entra paso a paso, y lo que puedes
+cambiar depende de hasta dónde has entrado, para que nadie mueva la cocina mientras busca el baño.
+
+| Qué está abierto                              | Qué puedes hacer en el dibujo                                     |
+| --------------------------------------------- | ----------------------------------------------------------------- |
+| La página del plano                           | Mirar y seleccionar cosas                                         |
+| Una planta                                    | Dibujar habitaciones y moverlas                                   |
+| Una habitación                                | Todo lo que hay dentro: muros, puertas, ventanas, pilares y vigas |
+| Un muro, una puerta, una ventana u otra parte | Mirar. Sus números se cambian en sus campos, al lado del dibujo.  |
+
+Un doble clic abre lo que está debajo del puntero. Alrededor de una habitación abierta, el resto de la planta se ve
+atenuado.
+
+**Save** guarda lo que has hecho en una planta o en una habitación, y **Cancel** lo descarta. Cuando hay una planta
+abierta aparecen dos botones más, **Undo** y **Redo**, para los cambios que has hecho desde que la abriste. Una
+habitación tiene los suyos.
+
+## Dibuja tu primera habitación
+
+<Stepper toc={false}>
+
+1. Haz clic en **+**, encima del dibujo. Se abre la planta nueva.
+
+1. Al lado del dibujo, elige un nombre, como **Planta baja**, y rellena los campos que tienen una estrella roja.
+   Para una primera prueba, usa 0 para la cota, 2,7 para la altura, 120 para los muros interiores y 300 para los
+   exteriores. Tus habitaciones empiezan con estas medidas.
+
+1. Pulsa Alt+Shift+R, o haz clic en <UiIcon name="draw-room" /> **Draw room** en las herramientas.
+
+1. Arrastra un rectángulo sobre la cuadrícula. Si ya tienes las medidas, haz un clic donde va una esquina, escribe
+   el ancho, pulsa Tab, escribe el fondo y pulsa Intro.
+
+1. Pulsa Esc para dejar la herramienta, y haz doble clic en la habitación para abrirla.
+
+1. Haz clic en el muro donde quieras una puerta, y pulsa Alt+Shift+D.
+
+1. Al lado del dibujo, responde a **Condition**, una pregunta sobre la habitación que añade este formulario, y haz
+   clic en **Save**.
+
+1. Vuelves a la planta, con su lista de habitaciones. Haz clic en **Back** para ver los campos de la planta, y
+   luego en **Save**.
+
+</Stepper>
+
+![Una habitación de 4 por 3 metros mientras se escribe su fondo](/bindings/react/assets/building-plans/draw-a-room.webp)
+
+## Las herramientas
+
+Cada herramienta tiene un atajo: Alt, Shift y una letra. En un Mac, Alt es la tecla Opción.
+
+|                                   | Herramienta         | Alt+Shift+ | Qué hace                                                                                                                                                               |
+| --------------------------------- | ------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <UiIcon name="select" />          | **Select**          | S          | Selecciona, mueve y cambia la forma. Es la herramienta con la que empiezas.                                                                                            |
+| <UiIcon name="clear-selection" /> | **Clear selection** | X          | Quita la selección                                                                                                                                                     |
+| <UiIcon name="draw-room" />       | **Draw room**       | R          | Dibuja una habitación, con una planta abierta                                                                                                                          |
+| <UiIcon name="wall" />            | **Wall**            | W          | Dibuja un muro libre, uno que está dentro de la habitación                                                                                                             |
+| <UiIcon name="add-column" />      | **Add column**      | O          | Añade un pilar                                                                                                                                                         |
+| <UiIcon name="beam" />            | **Beam**            | E          | Dibuja una viga que cruza la habitación                                                                                                                                |
+| <UiIcon name="add-door" />        | **Add door**        | D          | Añade una puerta en el punto del muro donde has hecho clic. Selecciona antes el muro.                                                                                  |
+| <UiIcon name="add-window" />      | **Add window**      | I          | Lo mismo, con una ventana                                                                                                                                              |
+| <UiIcon name="split" />           | **Split**           | P          | Divide un muro en dos donde haces clic, para que cada parte pueda [doblarse o tener sus propias respuestas](/es/core/building-plans/walls-and-rooms#divide-tú-un-muro) |
+| <UiIcon name="rejoin" />          | **Rejoin**          | J          | Vuelve a unir las dos partes. Haz clic en el punto que las separa.                                                                                                     |
+| <UiIcon name="pin-walls" />       | **Pin walls**       | N          | Deja un muro donde está mientras cambias los demás. Haz clic otra vez en el muro para soltarlo. Al cerrar la habitación se sueltan todos.                              |
+| <UiIcon name="undo" />            | **Undo**            | Z          | Deshace el último cambio                                                                                                                                               |
+| <UiIcon name="redo" />            | **Redo**            | Y          | Lo recupera                                                                                                                                                            |
+
+Una puerta seleccionada tiene dos botones pequeños al lado: <UiIcon name="flip-hinges" /> pasa las bisagras al otro lado
+(Alt+Shift+H), y <UiIcon name="flip-swing" /> hace que abra hacia el lado contrario (Alt+Shift+F).
+
+![Una habitación abierta, con su muro inferior seleccionado y sus campos al lado del dibujo](/bindings/react/assets/building-plans/room.webp)
+
+## Ratón, dedos y teclas
+
+| Para                       | Con el ratón                                    | En una pantalla táctil                            |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------- |
+| Seleccionar algo           | Clic                                            | Toque                                             |
+| Abrirlo                    | Doble clic                                      | Doble toque                                       |
+| Moverlo o cambiar su forma | Arrástralo, o arrastra una esquina o un tirador | Selecciónalo primero, y luego arrastra            |
+| Moverte por el plano       | Arrastra con Shift, o con el botón central      | Arrastra en cualquier otra parte, o usa dos dedos |
+| Acercar o alejar           | Gira la rueda                                   | Pellizca                                          |
+
+Las cosas se ajustan unas a otras mientras las arrastras, y casi siempre es lo que quieres. Cuando no lo es, mantén
+pulsado **Alt**, y se quedan exactamente donde las pones. Mantén pulsado **Shift** para mover una habitación, un pilar,
+una viga o un muro libre en una sola dirección.
+
+**Esc** te saca de lo que tengas a medias: una longitud que estás escribiendo, un arrastre, una pregunta o la herramienta
+que estás usando.
+
+## Escribe una longitud
+
+![La longitud inferior de la sala de estar con 5.2 escrito en ella, un cuadrado en el extremo que se queda y una flecha en el que se mueve](/bindings/react/assets/building-plans/type-a-length.webp)
+
+Arrastrando te acercas, pero has medido la habitación y son 5,2 m. Haz clic en la longitud, escribe `5.2` y pulsa
+Intro. Tab hace lo mismo y pasa a la longitud siguiente, así que puedes dar la vuelta a la habitación sin el ratón.
+
+Un extremo de la línea tiene un cuadrado y el otro una flecha. El muro de la flecha es el que se mueve. Si no es el que
+quieres, haz clic en la flecha, y se mueve el otro extremo.
+
+| Tu formulario está en | Puedes escribir                                                         |
+| --------------------- | ----------------------------------------------------------------------- |
+| Metros                | `4.2`, `4,2`, `420 cm`, `4200 mm`                                       |
+| Pies y pulgadas       | `12' 6 1/2"`, `12 6`, `150"`, `12.5` para pies, o `3.8 m` con su unidad |
+
+En un muro inclinado, un muro libre o una viga también puedes escribir cuánto avanza en horizontal, cuánto en vertical y su
+ángulo.
+
+<Callout type="info" title="Algunas longitudes no se pueden escribir">
+  Dependen del resto del plano. Deja el puntero encima de una y te dice por qué, por ejemplo porque
+  los muros de sus dos extremos están fijados.
+</Callout>
+
+## Cuando form0 dice que no, o pregunta
+
+Si un cambio no se puede hacer, como una ventana más larga que su muro, el plano se queda como estaba. Un mensaje rojo en
+la línea de debajo del dibujo dice qué pasa: «Ventana 1 no cabe. Muévela o reduce su anchura.»
+
+A veces el cambio es posible, pero perderías algo. En esta habitación, el muro ha quedado tan corto que a su ventana no le
+queda sitio:
+
+![Una pregunta sobre el plano: Window 1 ya no está en el plano, con un botón para quitarla y otro para mantener la disposición anterior](/bindings/react/assets/building-plans/question.webp)
+
+El dibujo muestra cómo quedaría, y nada cambia hasta que eliges una respuesta. Siempre hay un botón que deja el plano como
+estaba, y Esc hace lo mismo.
+
+Cuando alguien intenta enviar el formulario, los campos que siguen mal se cuentan encima del dibujo, por ejemplo **3
+issues**, y se marcan en rojo sobre él. Haz clic en el número para ver la lista, y doble clic en una línea para abrir aquello
+de lo que habla.
+
+## Echa un vistazo
+
+**Front** muestra los muros de una habitación uno a uno, así que funciona cuando está abierta una habitación, o algo que está
+en sus muros. **3D** funciona en todas partes, siempre que haya al menos una habitación. En las dos solo se mira, y
+[Plan, Front y 3D](/es/core/building-plans/views) explica qué muestra cada una.
+
+| Para                        | En Front                                                                              | En 3D                                    |
+| --------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Ver el muro siguiente       | Haz clic en una flecha, pulsa Alt+Shift+← o →, o haz clic en un muro del mapa pequeño |                                          |
+| Girar la casa               |                                                                                       | Arrastra, o pulsa Alt+Shift y una flecha |
+| Moverte, y acercar o alejar | Arrastra con Shift, y la rueda                                                        | Arrastra con Shift, y la rueda           |
+| Abrir lo que estás mirando  | Haz doble clic en ello                                                                |                                          |
+
+<Callout type="info" title="3D necesita WebGL 2">
+  Casi todos los navegadores lo tienen. Donde falta, form0 lo dice en el lugar de la casa, y las
+  otras dos vistas siguen funcionando. El código de 3D solo se carga cuando alguien lo abre, así que
+  no hace más lento tu formulario.
+</Callout>
+
+## Registros que nadie puede cambiar
+
+Con `mode="readonly"` se pueden abrir todas las plantas y habitaciones y usar las tres vistas, y debajo del dibujo pone
+**Read only**. Ahí un clic no hace nada; solo el doble clic. Si quieres que se pueda hacer clic en un muro y ver cuál es,
+añade `buildingPlanLockedSelection`.
+
+Un plano guardado con una versión de form0 más reciente que la tuya también se abre en solo lectura, con un mensaje en
+lugar del dibujo. Actualiza `form0-react` y `form0-core` para trabajar en él.
+
+## Opciones
+
+Son todas propiedades de [`FormRenderer`](/es/bindings/react/form-renderer), y puedes omitirlas todas:
+
+```jsx
+<FormRenderer
+  engineOptions={{ events: { recordKind: "new" } }}
+  schema={schema}
+  locale="it"
+  buildingPlanWindowSwing
+  buildingPlanPageWidthOverride="1400px"
+/>
+```
+
+| Propiedad                        | Para qué sirve                                                                                                                                                                      | Si la omites          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `buildingPlanWindowSwing`        | Dibuja [cómo abren las ventanas](/es/core/building-plans/doors-and-windows#ventanas), y les da los dos botones pequeños que [tienen las puertas](#las-herramientas)                 | `false`               |
+| `buildingPlanLockedSelection`    | Permite que un clic seleccione algo donde no se puede cambiar nada                                                                                                                  | `false`               |
+| `buildingPlanPageWidthOverride`  | El ancho de la página del plano. Un plano necesita más espacio que un formulario, así que no usa `formWidth`.                                                                       | `"min(96vw, 2460px)"` |
+| `buildingPlanModalWidthOverride` | El ancho de una planta, una habitación o un muro cuando está abierto                                                                                                                | `"min(96vw, 2460px)"` |
+| `locale`                         | El idioma de los campos y las opciones propios de form0, y de sus mensajes cuando dice que no o pregunta: `en`, `es`, `fr` o `it`. Las longitudes llevan coma decimal donde se usa. | `"en"`                |
+
+Hay dos cosas que quizá busques y que no están aquí:
+
+- **Los pies y las pulgadas** son cosa del formulario, porque quienes lo rellenan tienen que ponerse de acuerdo en ellos.
+  Define [`measurement_system`](/es/core/schema/form-attributes#measurement_system) en tu esquema.
+- **Los colores** vienen de tu [tema](/es/bindings/react/themes-styling), y la versión oscura también.
+
+<Callout type="caution" title="Las herramientas están en inglés">
+  `locale` no traduce los nombres de las herramientas, el menú **Show** ni las indicaciones de
+  debajo del dibujo.
+</Callout>
+
+Si muestras el formulario en un diálogo o un panel lateral tuyo, una planta o una habitación puede abrirse dentro de él y
+no sobre toda la pantalla. [Modos, ubicación y navegación](/es/bindings/react/modes-placement-navigation) dice qué estilos lo
+provocan.

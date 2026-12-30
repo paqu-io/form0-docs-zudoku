@@ -170,6 +170,26 @@ they have more pictures than a guide:
 - Save them as WebP under `public/core/assets/building-plans/`. All locales share them. Translate
   only the alt text, which says what the picture shows.
 
+The [Building plans in React](pages/bindings/react/building-plans.mdx) page shows the screen around the
+drawing too, since that is its subject. Its pictures follow the other rules and live under
+`public/bindings/react/assets/building-plans/`.
+
+## Icons
+
+When a page names a button that people know by its icon, show the icon before the name, so they find
+it on their screen:
+
+```mdx
+Click <UiIcon name="split" /> **Split**, then the wall.
+```
+
+- The names are in `src/components/ui-icon.jsx`. They say what the button does (`split`), not what the
+  icon shows (scissors). An unknown name stops the build.
+- Screen readers skip the icon. Always write the button's name, or what it does, right after it.
+- To add an icon, take the one form0 uses. When it comes from Lucide, import it from `zudoku/icons`.
+  When form0 draws it, copy its paths.
+- Icons are for buttons in form0. Don't use them as decoration.
+
 ## Writing style
 
 - Lead with the task or outcome the reader is trying to achieve.

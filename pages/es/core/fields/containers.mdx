@@ -125,7 +125,7 @@ consulta [Qué guarda un plano](/es/core/building-plans/saved-record).
 
 ### Trabajar en el lienzo
 
-Lo que puedes editar depende de lo que esté abierto. En la página del formulario, el edificio solo se mira. Con una planta abierta, dibujas y mueves sus habitaciones. Con una habitación abierta, editas todo lo que contiene, y el resto se atenúa. Esta sección trata de los renderizadores de React y React Native; la vista previa de la CLI tiene [su propio lienzo](/es/cli/local-development/live-preview#dibujar-en-un-buildingplan).
+Lo que puedes editar depende de lo que esté abierto. En la página del formulario, el edificio solo se mira. Con una planta abierta, dibujas y mueves sus habitaciones. Con una habitación abierta, editas todo lo que contiene, y el resto se atenúa. Esta sección trata de los renderizadores de React y React Native; la vista previa de la CLI tiene [su propio lienzo](/es/cli/local-development/live-preview#dibujar-en-un-buildingplan). Para React, [Planos de edificios en React](/es/bindings/react/building-plans) lo muestra paso a paso, con imágenes y todos los atajos.
 
 | Para                            | Con el ratón                                   | Con los dedos                               |
 | ------------------------------- | ---------------------------------------------- | ------------------------------------------- |
@@ -139,8 +139,8 @@ Lo que puedes editar depende de lo que esté abierto. En la página del formular
 - **Las puertas y las ventanas** se mueven a lo largo de su muro cuando las arrastras. Arrastra un extremo para cambiar su tamaño. Un clic solo las selecciona.
 - **Mientras arrastras** un pilar, una viga, un muro libre o una habitación, mantén pulsado Shift para seguir una sola dirección. Mantén pulsado Alt para desactivar el ajuste.
 - **Room**, **Wall** (un muro libre) y **Beam** dibujan arrastrando. También puedes hacer clic en la primera esquina o el primer extremo y escribir las longitudes. Para añadir una puerta o una ventana, selecciona antes su muro.
-- **Una puerta o una ventana** seleccionada tiene dos botones al lado en React: ⇄ pasa sus bisagras al otro lado
-  (Alt+Shift+H), y ⇅ hace que abra hacia el lado contrario (Alt+Shift+F). En React Native son **Flip hinge** y
+- **Una puerta o una ventana** seleccionada tiene dos botones al lado en React: <UiIcon name="flip-hinges" /> pasa sus bisagras al otro lado
+  (Alt+Shift+H), y <UiIcon name="flip-swing" /> hace que abra hacia el lado contrario (Alt+Shift+F). En React Native son **Flip hinge** y
   **Flip side**, debajo del plano. Las ventanas solo los tienen cuando tu aplicación dibuja
   [hacia dónde abren](/es/core/building-plans/doors-and-windows#ventanas).
 - **En Front**, pasa de un muro a otro con las flechas, con Alt+Shift+← y Alt+Shift+→, o deslizando el dedo en un
@@ -148,5 +148,3 @@ Lo que puedes editar depende de lo que esté abierto. En la página del formular
 - **Split** divide un muro donde haces clic, a una distancia que puedes escribir. **Rejoin** lo vuelve a unir en el punto de división. **Pin** mantiene un muro en su sitio mientras editas otros.
 
 Para escribir una longitud, haz clic en su valor o tócalo. En metros también funcionan `cm` y `mm`; en pies y pulgadas, escribe un valor como `12' 6 1/2"`, o uno métrico con su unidad. Intro la aplica, Tab pasa a la longitud siguiente y Esc cancela. En un teléfono, los botones sobre el teclado la aplican, pasan a la longitud siguiente o mueven el otro extremo. En un muro, un muro libre o una viga inclinados también puedes escribir las proyecciones en x y en y y el ángulo. Algunas longitudes dependen del resto del plano y no se pueden escribir.
-
-En React, cada herramienta tiene un atajo, Alt+Shift y una letra: S selecciona, R dibuja una habitación, W un muro libre, E una viga; O añade un pilar, D una puerta, I una ventana; P divide, J vuelve a unir, N fija; X quita la selección; Z deshace e Y rehace.

@@ -125,7 +125,7 @@ consultez [Ce qu’un plan enregistre](/fr/core/building-plans/saved-record).
 
 ### Travailler sur le canevas
 
-Ce que vous pouvez modifier dépend de ce qui est ouvert. Sur la page du formulaire, le bâtiment se regarde seulement. Un niveau ouvert, vous dessinez et déplacez ses pièces. Une pièce ouverte, vous modifiez tout ce qu’elle contient, et le reste est atténué. Cette section concerne les moteurs de rendu React et React Native ; l’aperçu de la CLI a [son propre canevas](/fr/cli/local-development/live-preview#dessiner-dans-un-buildingplan).
+Ce que vous pouvez modifier dépend de ce qui est ouvert. Sur la page du formulaire, le bâtiment se regarde seulement. Un niveau ouvert, vous dessinez et déplacez ses pièces. Une pièce ouverte, vous modifiez tout ce qu’elle contient, et le reste est atténué. Cette section concerne les moteurs de rendu React et React Native ; l’aperçu de la CLI a [son propre canevas](/fr/cli/local-development/live-preview#dessiner-dans-un-buildingplan). Pour React, [Plans de bâtiments dans React](/fr/bindings/react/building-plans) le montre étape par étape, avec des images et tous les raccourcis.
 
 | Pour                           | À la souris                                     | Aux doigts                                      |
 | ------------------------------ | ----------------------------------------------- | ----------------------------------------------- |
@@ -139,8 +139,8 @@ Ce que vous pouvez modifier dépend de ce qui est ouvert. Sur la page du formula
 - **Les portes et les fenêtres** se déplacent le long de leur mur quand vous les glissez. Glissez une extrémité pour les redimensionner. Un clic les sélectionne seulement.
 - **Pendant que vous glissez** un poteau, une poutre, un mur libre ou une pièce, maintenez Shift pour rester dans une seule direction. Maintenez Alt pour désactiver l’accrochage.
 - **Room**, **Wall** (un mur libre) et **Beam** dessinent en glissant. Vous pouvez aussi cliquer sur le premier angle ou la première extrémité, puis saisir les longueurs. Pour ajouter une porte ou une fenêtre, sélectionnez d’abord son mur.
-- **Une porte ou une fenêtre** sélectionnée a deux boutons à côté d’elle dans React : ⇄ passe ses charnières de l’autre
-  côté (Alt+Shift+H), et ⇅ la fait s’ouvrir dans l’autre sens (Alt+Shift+F). Dans React Native, ce sont **Flip hinge**
+- **Une porte ou une fenêtre** sélectionnée a deux boutons à côté d’elle dans React : <UiIcon name="flip-hinges" /> passe ses charnières de l’autre
+  côté (Alt+Shift+H), et <UiIcon name="flip-swing" /> la fait s’ouvrir dans l’autre sens (Alt+Shift+F). Dans React Native, ce sont **Flip hinge**
   et **Flip side**, sous le plan. Les fenêtres ne les ont que si votre application dessine
   [leur sens d’ouverture](/fr/core/building-plans/doors-and-windows#fenêtres).
 - **Dans Front**, passez d’un mur à l’autre avec les flèches, avec Alt+Shift+← et Alt+Shift+→, ou en balayant l’écran
@@ -148,5 +148,3 @@ Ce que vous pouvez modifier dépend de ce qui est ouvert. Sur la page du formula
 - **Split** divise un mur là où vous cliquez, à une distance que vous pouvez saisir. **Rejoin** le réunit au point de division. **Pin** garde un mur en place pendant que vous en modifiez d’autres.
 
 Pour saisir une longueur, cliquez sur sa valeur ou touchez-la. En mètres, `cm` et `mm` fonctionnent aussi ; en pieds et pouces, saisissez une valeur comme `12' 6 1/2"`, ou une valeur métrique avec son unité. Entrée l’applique, Tab passe à la longueur suivante et Échap annule. Sur un téléphone, les boutons au-dessus du clavier l’appliquent, passent à la longueur suivante ou déplacent l’autre extrémité. Sur un mur, un mur libre ou une poutre en biais, vous pouvez aussi saisir les projections en x et en y et l’angle. Certaines longueurs découlent du reste du plan et ne peuvent pas être saisies.
-
-Avec React, chaque outil a un raccourci, Alt+Shift et une lettre : S sélectionne, R dessine une pièce, W un mur libre, E une poutre ; O ajoute un poteau, D une porte, I une fenêtre ; P divise, J réunit, N fixe ; X retire la sélection ; Z annule et Y rétablit.

@@ -125,7 +125,7 @@ The [Building plans](/core/building-plans/overview) pages explain the rest. To b
 
 ### Work on the canvas
 
-What you can edit depends on what is open. On the form’s page, you only look at the building. With a floor open, you draw and move its rooms. With a room open, you edit everything in it, and the rest is dimmed. This section is about the React and React Native renderers; the CLI preview has [its own canvas](/cli/local-development/live-preview#draw-in-a-buildingplan).
+What you can edit depends on what is open. On the form’s page, you only look at the building. With a floor open, you draw and move its rooms. With a room open, you edit everything in it, and the rest is dimmed. This section is about the React and React Native renderers; the CLI preview has [its own canvas](/cli/local-development/live-preview#draw-in-a-buildingplan). For React, [Building plans in React](/bindings/react/building-plans) shows it step by step, with pictures and every shortcut.
 
 | To                       | With a mouse                          | With fingers                           |
 | ------------------------ | ------------------------------------- | -------------------------------------- |
@@ -139,8 +139,8 @@ What you can edit depends on what is open. On the form’s page, you only look a
 - **Doors and windows** move along their wall when you drag them. Drag an end to resize one. A click only selects it.
 - **While you drag** a column, a beam, a free wall or a room, hold Shift to keep to one direction. Hold Alt to turn off snapping.
 - **Room**, **Wall** (a free wall) and **Beam** draw with a drag. You can also click the first corner or end, then type the lengths. To add a door or a window, select its wall first.
-- **A door or a window** you've selected has two buttons beside it in React: ⇄ moves its hinges to the other
-  side (Alt+Shift+H), and ⇅ makes it open the other way (Alt+Shift+F). In React Native, they're **Flip
+- **A door or a window** you've selected has two buttons beside it in React: <UiIcon name="flip-hinges" /> moves its hinges to the other
+  side (Alt+Shift+H), and <UiIcon name="flip-swing" /> makes it open the other way (Alt+Shift+F). In React Native, they're **Flip
   hinge** and **Flip side**, under the plan. Windows have them only when your application draws
   [which way they open](/core/building-plans/doors-and-windows#windows).
 - **In Front**, go from wall to wall with the arrows, with Alt+Shift+← and Alt+Shift+→, or with a swipe on
@@ -148,5 +148,3 @@ What you can edit depends on what is open. On the form’s page, you only look a
 - **Split** divides a wall where you click, at a distance you can type. **Rejoin** joins it again at the split point. **Pin** keeps a wall in place while you edit others.
 
 To type a length, click or tap its value. In metres, `cm` and `mm` work too; in feet and inches, type a value such as `12' 6 1/2"`, or a metric one with its unit. Enter applies it, Tab goes to the next length, and Esc cancels. On a phone, the buttons over the keyboard apply it, go to the next length or move the other end. On a slanted wall, free wall or beam, you can also type its run, rise and angle. Some lengths follow from the rest of the plan and cannot be typed.
-
-In React, each tool has a shortcut, Alt+Shift and a letter: S selects, R draws a room, W a free wall, E a beam; O adds a column, D a door, I a window; P splits, J rejoins, N pins; X clears the selection; Z undoes and Y redoes.
