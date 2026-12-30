@@ -1,0 +1,128 @@
+---
+title: Pareti e stanze
+description: Come si combinano piani, stanze e pareti in una pianta, e che cosa succede a una parete condivisa da due stanze.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Una casa si disegna stanza per stanza: prima il soggiorno, poi la cucina accanto. Le pareti non le disegni, perché ogni
+stanza porta le sue. Questa pagina spiega che cosa fa form0 con quelle pareti, e ti aiuta a decidere
+[che cosa chiedere su di esse](/it/core/building-plans/add-to-a-form#fare-domande-sulle-pareti).
+
+## Cominciare da un piano
+
+Ogni stanza appartiene a un piano, quindi per prima cosa si aggiunge un piano. form0 chiede il suo nome, come **Piano terra**
+o **Piano interrato**, e alcune misure che di solito sono uguali in tutto il piano:
+
+| Campo                                        | Che cosa scrivere                                                                                                                  | Per esempio                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Quota del piano**                          | A che altezza si trova il piano. La [vista 3D](/it/core/building-plans/views#3d) ne ha bisogno per mettere un piano sopra l'altro. | 0 per il piano terra, 3 m per quello sopra, -2,5 m per un interrato |
+| **Altezza libera strutturale**               | Dal pavimento finito fino alla struttura soprastante, senza contare un controsoffitto.                                             | 2,7 m                                                               |
+| **Spessore prevalente delle pareti interne** | Quanto è spessa la maggior parte delle pareti interne.                                                                             | 120 mm                                                              |
+| **Spessore prevalente delle pareti esterne** | Quanto è spessa la maggior parte delle pareti esterne.                                                                             | 300 mm                                                              |
+
+<Callout type="tip" title="Sono solo punti di partenza">
+  Se una stanza è più bassa delle altre, cambia la sua altezza, e le pareti intorno la seguono. Se
+  una parete è più spessa, cambia quella parete. Un pulsante **Ripristina** riporta il valore del
+  piano.
+</Callout>
+
+## Disegnare una stanza
+
+![Il soggiorno, selezionato, con la lunghezza di ogni parete scritta all'interno](/core/assets/building-plans/room.webp)
+
+Trascina un rettangolo, e hai una stanza. Le lunghezze che vedi sono interne, da parete a parete, quelle che leggeresti su un
+metro a nastro. Anche la superficie è quella compresa tra le pareti. Un pilastro o una parete corta dentro la stanza non
+viene sottratto.
+
+Le stanze non devono essere per forza rettangolari. Il soggiorno qui sopra ha un angolo tagliato. Per ottenere quella forma,
+dividi la parete in alto nel punto in cui comincia il taglio, poi trascina l'angolo in basso lungo l'altra parete: la parete
+si piega dove l'hai divisa.
+
+Due stanze non possono sovrapporsi. Tra loro c'è una parete che condividono, oppure abbastanza spazio perché ognuna abbia la
+sua. Se non c'è, form0 rifiuta la modifica e dice perché.
+
+## Due stanze, una sola parete
+
+![La parete tra il soggiorno e la cucina, selezionata dal soggiorno](/core/assets/building-plans/shared-wall.webp)
+
+Quando disegni una stanza contro un'altra, le loro due pareti diventano una. Quella dell'immagine si chiama **W2**, ed è
+nell'elenco delle pareti sia del soggiorno sia della cucina. È sempre una sola parete, quindi se qualcuno la rende più spessa
+in cucina, è più spessa anche in soggiorno.
+
+form0 dà un nome alle pareti nell'ordine in cui vengono disegnate: W1, W2, W3. Si può sostituire un nome con uno migliore,
+come "Parete nord".
+
+Una parete esterna ha lo spessore esterno del piano. Appena c'è una stanza dall'altra parte, è una parete interna, e prende lo
+spessore interno.
+
+Quello che succede quando modifichi una parete condivisa dipende da che cosa fai. Qui sei in cucina, e l'ingresso è la stanza
+dietro la parete:
+
+<EngineDiagram name="shared-wall">
+
+```mermaid
+flowchart LR
+  A["At first<br/>Kitchen | wall | Hall"]
+  A -->|make it thicker| B["The kitchen keeps its size,<br/>the hall gets smaller"]
+  A -->|push it into the hall| C["The kitchen gets larger,<br/>the hall gets smaller"]
+  A -->|pull it away from the hall| D["The hall keeps its size,<br/>the wall gets thicker"]
+```
+
+</EngineDiagram>
+
+| Che cosa fai             | La tua stanza | L'altra stanza | La parete                                                                      |
+| ------------------------ | ------------- | -------------- | ------------------------------------------------------------------------------ |
+| Farla più spessa         | Resta uguale  | Si restringe   | Cresce verso l'altra stanza                                                    |
+| Spingerla                | Si allarga    | Si restringe   | Mantiene il suo spessore                                                       |
+| Tirarla                  | Si restringe  | Resta uguale   | Diventa più spessa, fino a 70 cm. Se tiri ancora, ogni stanza ha la sua parete |
+| Eliminare l'altra stanza | Resta uguale  | Scompare       | Resta, con le sue porte e finestre, ed è di nuovo una parete esterna           |
+
+<Callout type="note" title="Due stanze con altezze diverse">
+  Se la cucina è alta 2,4 m e la camera 2,7 m, form0 chiede qual è l'altezza giusta per la parete
+  che le separa.
+</Callout>
+
+### Quando è condivisa solo una parte
+
+Immagina un corridoio lungo 6 m, e un bagno largo 2 m disegnato contro il centro della sua parete lunga. La parte centrale
+della parete ora è dentro la casa, e le due estremità danno ancora sul giardino. Per questo form0 la divide in tre pareti,
+**W3**, **W3.1** e **W3.2**, ognuna con il suo spessore e le sue risposte. Se chiedi dell'isolamento solo per le pareti
+esterne, la domanda appare per le due estremità e non per il centro.
+
+Se allontani di nuovo il bagno, le tre tornano a essere una sola parete, purché nel frattempo nessuno abbia dato loro risposte
+diverse.
+
+## Dividere una parete
+
+Una parete può cambiare a metà strada: mattoni fino a un certo punto, e legno da lì in poi. **Split** taglia la parete in due
+in quel punto, e ogni parte ha le sue risposte. **Rejoin** la riunisce. Per farlo, le due parti devono avere le stesse
+risposte. Se non le hanno, form0 ti dice in che cosa sono diverse.
+
+<Callout type="info" title="Porte e finestre restano intere">
+  Non puoi dividere una parete nel mezzo di una porta o di una finestra.
+</Callout>
+
+## Una parete dentro una stanza
+
+![La cucina, con una parete corta che parte dalla parete esterna e si ferma nella stanza](/core/assets/building-plans/free-wall.webp)
+
+La cucina ha un tramezzo corto che non arriva dall'altra parte, quindi è ancora una sola stanza. Quella è una parete libera.
+Può stare in qualsiasi punto di una stanza, toccare o no le altre pareti, e avere porte e finestre. Le sue due facce danno
+sulla stessa stanza, quindi il modulo le chiama **Questo lato** e **Altro lato**.
+
+## Intonaco
+
+![L'angolo di una casa con uno strato sottile di intonaco all'interno e all'esterno delle pareti](/core/assets/building-plans/plaster.webp)
+
+Se ti interessa l'intonaco, indica sul piano se le pareti ce l'hanno e quanto è spesso, una volta per l'interno e una per
+l'esterno. Ogni parete può essere diversa. L'intonaco è disegnato come una fascia sottile sulla parete. Lunghezze e superfici
+si misurano sempre fino alla parete grezza, quindi non cambiano quando lo aggiungi.
+
+## Quando qualcosa non ci sta più
+
+A volte una modifica non lascia posto a quello che c'era già. Se accorci una parete tanto che la sua finestra non ci sta più,
+form0 chiede prima di fare qualsiasi cosa: togliere la finestra, o lasciare la pianta com'era. Chiede anche quando sta per
+sparire una parete che ha risposte proprie.

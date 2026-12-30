@@ -1,11 +1,9 @@
 ---
 title: Conteneurs
-description: Sections, sections répétables et plans de construction.
+description: Sections, sections répétables et plans de bâtiments.
 ---
 
 <PageBadges />
-
-import { Callout } from "zudoku/ui/Callout"
 
 ## Section
 
@@ -97,7 +95,8 @@ recommandées, mais les références par `data_name` sont acceptées dans les sc
 
 ## BuildingPlanSection
 
-BuildingPlan version 2 conserve le canevas et les éditeurs imbriqués Add/Edit/Save/Cancel. Chaque mur physique possède un seul segment droit, diagonales comprises. Un changement de direction, une division volontaire ou un changement de pièces adjacentes crée un propriétaire distinct, même si les valeurs sont identiques. Un mur de 6 m partagé sur ses 2 m centraux devient trois pièces physiques de 2 m.
+Une `BuildingPlanSection` permet de dessiner un bâtiment dans le formulaire et de répondre à des questions sur ses
+niveaux, ses pièces, ses murs, ses portes et ses fenêtres.
 
 ```json
 {
@@ -115,141 +114,14 @@ BuildingPlan version 2 conserve le canevas et les éditeurs imbriqués Add/Edit/
 }
 ```
 
-Chaque mur possède deux côtés canoniques. Les lignes présentées dans une pièce référencent un côté. Un espace de pièce de chaque côté signifie intérieur, y compris une cloison dans une même pièce ; un côté couvert et un côté découvert signifie extérieur dans le plan actuel. Un contact ponctuel ne crée pas de couverture partagée. Les réponses extérieures conservent leur identité lorsqu’une pièce est attachée. Un côté qui donnait sur une pièce repart de ses valeurs par défaut lorsqu’une modification le place face à une autre pièce ou à l’extérieur, par exemple une pièce élargie sur le mur d’une voisine, déplacée ou supprimée : ses propres réponses et enregistrements appartiennent à la pièce sur laquelle il donnait, pas au tronçon de mur. Les réponses du mur entier sont conservées. Un mur de pièce allongé le long du mur existant d’une autre pièce s’arrête là où ce mur commençait lorsque les deux ont des réponses différentes : chacun garde ses réponses sur le tronçon qu’il couvrait ; des murs aux mêmes réponses se joignent comme avant.
+Attributs supplémentaires :
 
-L’éditeur du mur présente aussi l’autre côté lorsqu’il est découvert ou donne sur la même pièce, avec l’étiquette **Côté extérieur**, ou **Autre côté** sur un mur libre, dont le côté propre porte **Ce côté**. Une cloison dans une même pièce possède ainsi deux surfaces modifiables indépendamment. L’applicabilité utilise toujours le contexte de pièce de chaque côté canonique.
+- `node_overrides` : Vos propres questions sur les niveaux, les pièces, les murs et le reste. Utilisez `null` quand
+  les champs de form0 suffisent.
 
-Définissez les questions et références personnalisées dans `node_overrides`. Le compilateur ajoute les nœuds prédéfinis et une section intégrée protégée de champs système. Les `elements` générés et les métadonnées `building_plan` ne font pas partie du schéma rédigé. Le compilateur définit si chaque champ système est obligatoire, conditionnel ou facultatif ; le moteur écrit lui-même coordonnées, identifiants, références de mur et mesures (voir [Ce que contient un enregistrement sauvegardé](#ce-que-contient-un-enregistrement-sauvegardé)). Types constructifs et matériaux sont des champs personnalisés modifiables.
-
-Les calculs, les conditions et les événements du formulaire utilisent les noms écrits dans le schéma : les noms d’éléments de `node_overrides`, vos champs et les champs système. Un nom utilisé dans les événements doit appartenir à un seul champ du formulaire ; voir [Événements dans un plan de construction](/fr/core/builtins/events-overview#événements-dans-un-plan-de-construction).
-
-Les champs, sections intégrées et sections répétables ordinaires peuvent être ajoutés dans les nœuds prédéfinis, hors de la section protégée. Les objets restent disponibles. Il n’existe plus de collection Observations prédéfinie ni de contexte privilégié d’observation ; une collection d’inspection suit les règles ordinaires.
-
-Configurez un champ avec `building_plan` : `property` identifie sa propriété sémantique ; `scope` choisit `physical_wall` ou `wall_face` ; `inherit_to` choisit un type descendant prédéfini. `applies_to` accepte `exposure`, `surface` et des conditions de source contextualisées. `on_split` vaut `copy` ou `confirm`, avec confirmation par défaut pour les réponses et collections explicites associées au mur. Une division ne pose de question que sur les réponses qu’un nouveau tronçon conserve : un côté qui donne désormais sur une autre pièce ou sur l’extérieur repart de ses valeurs par défaut.
-
-Les fournisseurs compatibles alimentent un seul contrôle de destination. La résolution suit la réponse explicite de destination, le fournisseur ancêtre explicite applicable le plus proche, un fournisseur plus éloigné puis la valeur du schéma. L’héritage reste actif jusqu’à une modification explicite ; **Réinitialiser** le restaure. Les valeurs explicitement vides ou inconnues conservent leur intention. Les valeurs de pièces partageant un mur doivent être égales ou recevoir une résolution physique commune. La visibilité règle la présentation ; l’applicabilité règle la transmission. Les sections intégrées gardent leur contexte ; les collections répétées ne sont pas héritées et ne fournissent pas de valeurs ambiguës.
-
-Une modification physique depuis une pièce concerne toute sa pièce physique. Une réponse de surface appartient au côté canonique ; les calculs extérieurs utilisent le contexte propre de ce côté. Une division conserve l’identité originale à son extrémité de référence, enregistre la provenance et recalcule les hôtes des ouvertures sans changer identité, position mondiale ou dimensions. Une division traversant une ouverture nécessite une résolution. Rejoin exige colinéarité, adjacence identique, intention explicite et réponses de surface compatibles. Les divisions volontaires survivent au nettoyage automatique.
-
-Les étiquettes automatiques identifient les murs physiques de manière cohérente dans le canevas et le champ système, y compris dans les deux vues d’un mur partagé. Les propriétaires conservés gardent leur étiquette ; les nouvelles pièces issues d’une division ou d’un décrochement reçoivent des suffixes disponibles comme `W4.1`. Les autres murs ne sont pas renumérotés. Les étiquettes explicites de l’utilisateur restent modifiables et sont conservées.
-
-À une jonction automatique d’adjacence, le retour d’un décrochement d’une pièce extérieure peut s’ajuster à la bande du mur voisin existant, en gardant fixe le contour de cette pièce et en créant une couverture partagée si nécessaire. L’épaisseur est prise en compte ; les contrôles de chevauchement, de blocage, d’ouverture et de réponses restent actifs. Le canevas présente les questions gérées nécessaires avant d’accepter la géométrie. Leur annulation conserve la géométrie acceptée. Une question du plan indique aussi ce qu’elle concerne, dans son `focus` : le niveau, et chaque élément qu’elle nomme avec son contour en mètres et le fait que la modification le garde ou le supprime. Les moteurs de rendu React, React Native et CLI l’ancrent en bas du canevas qui montre ce niveau (une feuille inférieure sur mobile) et marquent ces éléments sur le plan, en bleu ce que la modification garde et en rouge pointillé ce qu’elle supprime, pendant que le reste du formulaire attend ; le canevas permet toujours de déplacer et de zoomer, les dégage en douceur de la question, puis revient là où il était une fois la question répondue. Sans un tel canevas à l’écran, la question s’ouvre dans une boîte de dialogue centrée, comme le font toujours les MESSAGEBOX de l’auteur. Alt désactive l’alignement magnétique tout en conservant la validation et les questions nécessaires.
-
-Les contrôles texte et numérique gardent change et blur, sans action Done/Enter supplémentaire. Une décision interne suit une modification terminée, valide et effective ; un blur sans changement ou invalide n’ouvre aucune question. Une sélection discrète se termine au choix. Save termine la modification active et résout les décisions en attente. Cancel ferme le brouillon sans forcer de nouvelle question blur.
-
-Les décisions internes utilisent directement le service de questions et ne sont pas modifiables par les événements ou fonctions auxiliaires de l’auteur. `editingPolicy.inheritedChangePolicy` vaut `apply` par défaut partout : les opérations topologiques utilisent les nouvelles valeurs héritées. CLI Settings expose `ask` ou `apply` ; les autres hôtes définissent `ask` dans le code. Avec `ask`, une opération topologique pose une question si des valeurs physiques héritées changent : nouvelles valeurs, conservation explicite des précédentes ou annulation. Un changement de source seul ne pose aucune question. Le mode automatique conserve les réponses explicites et les contrôles géométriques. Changer la préférence ne modifie ni données ni historique.
-
-`editingPolicy.thicknessAnchor` conserve `room_face` et `midline`. Alignement, déplacement automatique, épingles et gestes gardent leurs commandes. Aperçu, questions, remappage et géométrie acceptée forment une transaction réversible. L’annulation imbriquée et les protections contre les éditeurs périmés restent actives.
-
-La persistance conserve les enregistrements imbriqués ordinaires et les chaînes JSON de modèle/géométrie en version 2. `segments` contient exactement un segment géométrique sans propriétés physiques propres. Les propriétaires canoniques ne sont enregistrés qu’une fois ; les projections sont exclues. Les schémas et enregistrements de développement en version 1 sont rejetés sans migration. Coûts, fonctions de quantité, intégration reform et exportateurs restent hors du contrat.
-
-L’édition CLI affiche des nœuds virtuels prédéfinis, des références protégées de champs système et des entrées de placement pour les contrôles personnalisés hérités. La présentation utilise `property_overrides` ; les références système utilisent `system_bindings`. Seuls les champs système des niveaux, des pièces et des murs peuvent être routés, car eux seuls contiennent des éléments auxquels transmettre une valeur ; la CLI affiche les autres comme protégés. Modifier ces entrées conserve les définitions rédigées sans inscrire les contrôles générés dans le schéma brut.
-
-Un retrait d’épaisseur ou un capuchon de jonction déjà fourni par le matériau des murs incidents est une géométrie de profil dérivée, sans autre mur physique ni réponses indépendantes. Lorsqu’une modification laisse à l’intérieur d’autres murs un tronçon de mur qui donnait sur une autre pièce, et que ce tronçon a des réponses ou des enregistrements propres que son voisin n’a pas, la modification demande d’abord : supprimer le tronçon avec eux, ou garder la disposition précédente. La même question se pose lorsqu’une modification retire complètement un mur du plan, par exemple quand une pièce se rétrécit et le laisse en dehors, et que ce mur a des réponses ou des enregistrements propres. Un véritable retour de décrochement reste un tronçon physique même plus court que l’épaisseur du mur. Les références de profil conservent la continuité géométrique après rechargement et lors des modifications suivantes.
-
-À la jonction de trois pièces, la bande au-dessus de la cloison commune peut également être du matériau de jonction, sans ligne de mur supplémentaire. Les changements d’épaisseur complètent automatiquement l’angle extérieur entre les bandes des murs adjacents et mettent à jour le contour de l’espace libre de la pièce voisine. Réduire l’épaisseur libère à nouveau cet espace. Les divisions volontaires et les réponses indépendantes restent protégées.
-
-Les limites automatiques d’adjacence devenues inutiles disparaissent lorsque la couverture restante et l’intention des réponses concordent. Les coupes délibérées et les réponses physiques ou de surface différentes sont conservées. Les limites automatiques droites conservées sont sélectionnables avec Rejoin ; les adjacences ou réponses incompatibles reçoivent une explication au lieu d’une fusion silencieuse.
-
-Les points automatiques d’adjacence ne fixent pas les angles des pièces. Lorsqu’une modification les franchit, la couverture automatique disparue et les profils d’épaisseur dérivés se rétractent avec le nouveau contour. Les dérogations géométriques d’un tronçon automatique qui disparaît ne sont pas transférées à un autre tronçon ; si le tronçon a des réponses ou des enregistrements personnalisés propres, la modification demande d’abord, comme ci-dessus. Une ouverture qui ne tient plus sur son mur, ou dont le mur disparaît, demande aussi d’abord, la modification montrée faite : la supprimer, ou garder la disposition précédente.
-
-CLI Settings propose aussi **Copier automatiquement les réponses personnalisées**, via `editingPolicy.copyCustomAnswersAutomatically`. Ce réglage est activé initialement dans CLI, React et React Native, et désactivé dans les sessions du noyau. L’activer autorise explicitement la copie des réponses scalaires personnalisées et des enregistrements imbriqués lors des divisions futures, y compris pour les champs dont `on_split` vaut `confirm`. Le désactiver rétablit ces questions. Ce réglage reste indépendant des révisions des valeurs héritées : conflits, protection en lecture seule, récupération des ouvertures et MESSAGEBOX de l’auteur restent actifs. Changer ces préférences ne modifie ni données ni historique. Annuler une opération du canevas efface aussi l’aperçu rejeté et ses poignées, même si le pointeur bouge pendant l’attente d’une réponse.
-
-### Vos champs sur les murs : côté pièce, mur entier et valeurs par défaut venues d’en haut
-
-Un champ que vous ajoutez à `walls` contient une réponse pour chaque côté du mur, ou une seule pour le mur entier. Son `building_plan.scope` indique laquelle :
-
-- `wall_face`, la valeur par défaut : une réponse pour chaque côté. Le mur d’une pièce montre le côté tourné vers cette pièce, avec l’étiquette **Côté pièce**. Sur un mur extérieur, il montre aussi l’extérieur, avec l’étiquette **Côté extérieur**, au moyen d’une copie du champ nommée `<data_name>_outside` ; les conditions de la copie lisent les réponses de l’extérieur. Un mur libre dans une pièce montre ses côtés comme **Ce côté** et **Autre côté**.
-- `physical_wall` : une réponse pour le mur entier, avec l’étiquette **Mur entier**, ou **Mur partagé** lorsque des pièces le partagent ; **Mur partagé** ouvre une note qui les nomme. L’épaisseur et la hauteur du mur valent toujours pour le mur entier.
-
-Une Section ajoutée à `walls` peut définir `scope` une seule fois pour les champs qu’elle contient.
-
-Un champ d’un niveau, d’une pièce ou d’un mur peut donner sa valeur par défaut aux éléments situés en dessous. Indiquez le type d’élément dans `inherit_to` (sous un niveau : `rooms`, `walls`, `columns`, `beams`, `objects`, `doors`, `windows` ou `wall_beams`) et donnez aux deux champs la même `property`, qui est le `data_name` du champ si vous l’omettez. Le matériau de mur habituel du niveau, avec lequel chaque mur commence et que chaque mur peut changer :
-
-```json
-"node_overrides": {
-  "floors": {
-    "extra_elements": [
-      {
-        "type": "SingleChoiceField",
-        "key": "wall_material_default",
-        "data_name": "wall_material_default",
-        "label": "Typical wall material",
-        "choices": [
-          { "value": "brick", "label": "Brick" },
-          { "value": "timber_frame", "label": "Timber frame" }
-        ],
-        "building_plan": { "property": "wall_material", "scope": "physical_wall", "inherit_to": "walls" }
-      }
-    ]
-  },
-  "walls": {
-    "extra_elements": [
-      {
-        "type": "SingleChoiceField",
-        "key": "construction_material",
-        "data_name": "construction_material",
-        "label": "Construction material",
-        "choices": [
-          { "value": "brick", "label": "Brick" },
-          { "value": "timber_frame", "label": "Timber frame" }
-        ],
-        "building_plan": { "property": "wall_material", "scope": "physical_wall", "on_split": "copy" }
-      }
-    ]
-  }
-}
-```
-
-Les autres attributs requis par chaque champ sont omis ici.
-
-- Sans champ de cette `property` sur les murs, core en ajoute un, défini comme celui du niveau.
-- Un champ des murs que vous écrivez vous-même doit avoir le type, les choix et le `scope` du champ du niveau ; sinon le schéma est refusé.
-- Seuls les champs de valeur donnent une valeur par défaut : texte, nombre, oui/non, choix, date et heure, et pas depuis les lignes d’une liste.
-- Un mur affiche la valeur du niveau avec la source **Valeur du niveau** dans le champ jusqu’à ce que quelqu’un lui donne la sienne ; **Réinitialiser**, à sa place, le ramène à celle du niveau. Le champ du niveau lui-même n’affiche aucune source.
-- Les autres sources s’affichent **Valeur de la pièce**, **Valeur du mur** (une valeur qui suit son mur, comme la largeur d’un bandeau) et **Valeur du formulaire** (celle du schéma, affichée même quand le champ est vide). Une réponse sans valeur héritée à retrouver n’affiche aucune source. Étiquettes et sources suivent la langue du plan.
-- `on_split` indique ce qu’un mur divisé fait de la réponse : `copy` la donne aux deux parties ; `confirm`, la valeur par défaut des champs de mur que vous ajoutez, pose la question.
-
-### Portes : côté des charnières et côté vers lequel elles s’ouvrent
-
-Deux champs système de chaque porte disent comment elle s’ouvre, vu depuis la pièce dont la ligne les affiche, face au mur :
-
-- `door_hinge_side`, **Côté des charnières** : `left` (**Gauche**) ou `right` (**Droite**).
-- `door_swing`, **S’ouvre** : `inward` (**Vers cette pièce**) ou `outward` (**Hors de cette pièce**).
-
-Une porte sur un mur que deux pièces partagent apparaît dans la ligne de chaque pièce, chacune de son côté : une porte aux charnières à droite qui s’ouvre vers une pièce se lit, dans l’autre, charnières à gauche et ouverture hors de la pièce. Une valeur choisie dans l’une ou l’autre pièce change la porte pour les deux. Les deux champs sont obligatoires, et une nouvelle porte reçoit **Droite** et **Vers cette pièce**, vu depuis la pièce où elle a été placée.
-
-Le canevas du moteur de rendu React dessine le battant ouvert d’équerre au mur depuis ses charnières, un quart d’arc de son extrémité jusqu’à l’autre montant, et le seuil en pointillés. Une porte sélectionnée, dans un plan que vous pouvez modifier, affiche deux boutons à côté d’elle : ⇄ inverse le côté des charnières (Alt+Shift+H), ⇅ le côté vers lequel elle s’ouvre (Alt+Shift+F). Une inversion change la porte pour les deux pièces, et Undo l’annule. **Front** marque une porte de deux traits fins partant des coins du côté de la poignée et se rejoignant au milieu du côté des charnières, pleins quand la porte s’ouvre vers vous et en pointillés quand elle s’ouvre de l’autre côté. L’aperçu de la CLI dessine le battant et l’arc sur ses portes et inverse la porte sélectionnée avec **Flip hinge** et **Flip side** dans sa barre d’outils, sans raccourcis et sans **Front**. Le moteur de rendu React Native dessine aussi le battant, l’arc et les marques de **Front**, et inverse la porte sélectionnée avec **Flip hinge** et **Flip side** sous le plan.
-
-Un enregistrement sauvegardé garde les deux valeurs d’une porte une seule fois, vues depuis le côté 1 de son mur, celui à votre droite quand vous allez du début du mur à sa fin (`wall_start_x`, `wall_start_y` vers `wall_end_x`, `wall_end_y`, l’axe y vers le bas, comme sur le canevas). `buildingPlanDoorSwing(door)`, de form0-core, lit une porte de l’export complet du plan dans les termes du mur : `hinge` vaut `start` ou `end`, l’extrémité du mur la plus proche de son montant à charnières ; `side` vaut `1` ou `-1`, le côté vers lequel s’ouvre son battant. L’[exporteur IFC](/fr/exporters/ifc#portes) écrit la main de la porte à partir de ces valeurs.
-
-### Fenêtres : type, côté des charnières et côté vers lequel elles s’ouvrent
-
-Trois champs système de chaque fenêtre disent comment elle s’ouvre, vu depuis la pièce dont la ligne les affiche, face au mur :
-
-- `window_type`, **Type** : `single_casement` (**Un vantail**) ou `double_casement` (**Deux vantaux**).
-- `window_hinge_side`, **Côté des charnières** : `left` (**Gauche**) ou `right` (**Droite**).
-- `window_swing`, **S’ouvre** : `inward` (**Vers cette pièce**) ou `outward` (**Hors de cette pièce**).
-
-Une fenêtre sur un mur partagé se lit depuis le côté de chaque pièce, comme une [porte](#portes--côté-des-charnières-et-côté-vers-lequel-elles-souvrent), et une valeur choisie dans l’une ou l’autre pièce la change pour les deux. Une fenêtre à deux vantaux a des charnières sur ses deux montants, elle n’a donc pas de **Côté des charnières** : le champ est masqué et n’est plus obligatoire tant que **Type** vaut **Deux vantaux**, et il garde sa valeur pour un retour à un vantail. Une nouvelle fenêtre reçoit **Un vantail**, **Droite** et **Vers cette pièce**, vu depuis la pièce où elle a été placée.
-
-Le canevas du moteur de rendu React ne dessine l’ouverture des fenêtres que si la propriété `buildingPlanWindowSwing` de `FormRenderer` est activée ; elle est désactivée par défaut. Quand elle l’est, chaque vantail est dessiné ouvert d’équerre au mur depuis ses charnières, avec un quart d’arc de son extrémité jusqu’à l’autre montant, ou jusqu’au milieu d’une fenêtre à deux vantaux, où ses deux vantaux se rejoignent. Une fenêtre sélectionnée affiche les boutons des portes : ⇄ inverse le côté des charnières (Alt+Shift+H), sauf sur une fenêtre à deux vantaux, et ⇅ le côté vers lequel elle s’ouvre (Alt+Shift+F). **Front** marque une fenêtre à un vantail comme une porte, et une fenêtre à deux vantaux d’une marque par vantail, du milieu vers chaque montant. Propriété désactivée, une fenêtre à deux vantaux montre tout de même un trait en travers de la fenêtre en son milieu, sur le canevas et dans **Front**, pour la distinguer d’une fenêtre à un vantail.
-
-L’aperçu de la CLI a le même interrupteur dans **Form Settings** > **Affichage du plan** > **Ouverture des fenêtres (vantaux et arcs)**, désactivé par défaut et gardé dans le navigateur. Activé, l’aperçu dessine les vantaux et les arcs sur la bande de ses fenêtres et inverse la fenêtre sélectionnée avec **Flip hinge** et **Flip side** ; le trait du milieu d’une fenêtre à deux vantaux s’affiche dans les deux cas. Le moteur de rendu React Native affiche les trois champs et dessine les fenêtres sans leurs vantaux ni leurs arcs.
-
-Un enregistrement sauvegardé garde les valeurs d’une fenêtre une seule fois, vues depuis le côté 1 de son mur, comme celles d’une porte. `buildingPlanWindowSwing(window)`, de form0-core, lit une fenêtre de l’export complet du plan dans les termes du mur : `type` vaut `single_casement` ou `double_casement` ; `hinge` vaut `start`, `end`, ou `null` sur une fenêtre à deux vantaux ; `side` vaut `1` ou `-1`, le côté vers lequel s’ouvrent ses vantaux. L’[exporteur IFC](/fr/exporters/ifc#fenêtres) écrit le type et les panneaux de la fenêtre à partir de ces valeurs.
-
-### Plan, Front et 3D
-
-Dans les moteurs de rendu React et React Native, un sélecteur sur le canevas montre le même plan de trois façons. **Front** et **3D** servent à regarder : revenez à **Plan** pour modifier.
-
-- **Plan** : le dessin vu de dessus.
-- **Front** : un mur vu de l’intérieur de sa pièce, avec ses portes, ses fenêtres, ses bandeaux et ses poutres à leur hauteur depuis le sol. Il fonctionne dans l’entrée d’une pièce, d’un mur, d’une porte, d’une fenêtre, d’une poutre de mur ou d’un bandeau. Dans l’entrée d’une pièce, passez d’un mur à l’autre avec les flèches, avec Alt+Shift+← et Alt+Shift+→, ou en balayant du doigt sur un téléphone.
-- **3D** : les murs, ouvertures, bandeaux, poutres et poteaux à leur hauteur, partout où le canevas montre une pièce. Un mur placé entre vous et les pièces s’estompe. **Show** > **Floors below** place les niveaux inférieurs sous celui affiché, à leur altitude : sur la page du formulaire avec React, sur l’écran d’un niveau avec React Native.
-
-Une porte, une fenêtre ou une poutre de hauteur inconnue n’est pas dessinée en 3D, pas plus qu’un niveau inférieur sans altitude. Une ligne sur le canevas dit ce qui manque.
-
-La 3D a besoin de WebGL dans le navigateur. Avec React Native, votre application fournit la vue qui la dessine ; voir [Afficher les plans de bâtiment](/fr/bindings/react-native/install-render#afficher-les-plans-de-bâtiment). L’aperçu de la CLI n’a que le plan.
+Les pages [Plans de bâtiments](/fr/core/building-plans/overview) expliquent le reste. Pour commencer, consultez
+[Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form). Pour les lignes et les champs enregistrés,
+consultez [Ce qu’un plan enregistre](/fr/core/building-plans/saved-record).
 
 ### Travailler sur le canevas
 
@@ -267,61 +139,14 @@ Ce que vous pouvez modifier dépend de ce qui est ouvert. Sur la page du formula
 - **Les portes et les fenêtres** se déplacent le long de leur mur quand vous les glissez. Glissez une extrémité pour les redimensionner. Un clic les sélectionne seulement.
 - **Pendant que vous glissez** un poteau, une poutre, un mur libre ou une pièce, maintenez Shift pour rester dans une seule direction. Maintenez Alt pour désactiver l’accrochage.
 - **Room**, **Wall** (un mur libre) et **Beam** dessinent en glissant. Vous pouvez aussi cliquer sur le premier angle ou la première extrémité, puis saisir les longueurs. Pour ajouter une porte ou une fenêtre, sélectionnez d’abord son mur.
+- **Une porte ou une fenêtre** sélectionnée a deux boutons à côté d’elle dans React : ⇄ passe ses charnières de l’autre
+  côté (Alt+Shift+H), et ⇅ la fait s’ouvrir dans l’autre sens (Alt+Shift+F). Dans React Native, ce sont **Flip hinge**
+  et **Flip side**, sous le plan. Les fenêtres ne les ont que si votre application dessine
+  [leur sens d’ouverture](/fr/core/building-plans/doors-and-windows#fenêtres).
+- **Dans Front**, passez d’un mur à l’autre avec les flèches, avec Alt+Shift+← et Alt+Shift+→, ou en balayant l’écran
+  d’un téléphone.
 - **Split** divise un mur là où vous cliquez, à une distance que vous pouvez saisir. **Rejoin** le réunit au point de division. **Pin** garde un mur en place pendant que vous en modifiez d’autres.
 
 Pour saisir une longueur, cliquez sur sa valeur ou touchez-la. En mètres, `cm` et `mm` fonctionnent aussi ; en pieds et pouces, saisissez une valeur comme `12' 6 1/2"`, ou une valeur métrique avec son unité. Entrée l’applique, Tab passe à la longueur suivante et Échap annule. Sur un téléphone, les boutons au-dessus du clavier l’appliquent, passent à la longueur suivante ou déplacent l’autre extrémité. Sur un mur, un mur libre ou une poutre en biais, vous pouvez aussi saisir les projections en x et en y et l’angle. Certaines longueurs découlent du reste du plan et ne peuvent pas être saisies.
 
 Avec React, chaque outil a un raccourci, Alt+Shift et une lettre : S sélectionne, R dessine une pièce, W un mur libre, E une poutre ; O ajoute un poteau, D une porte, I une fenêtre ; P divise, J réunit, N fixe ; X retire la sélection ; Z annule et Y rétablit.
-
-### Ce que contient un enregistrement sauvegardé
-
-Un enregistrement soumis conserve le plan sous forme de lignes imbriquées : les niveaux, puis leurs murs et leurs pièces, puis les murs, poteaux, poutres et objets de chaque pièce, et les faces, portes, fenêtres et poutres de chaque mur. En plus des réponses, le moteur écrit les champs système ci-dessous à chaque modification du plan. Ils sont en lecture seule, en mètres ou en mètres carrés, quelle que soit l’unité que `form.measurement_system` affiche à l’écran.
-
-| Champs                                                                                                                                                             | Sur                                                | Contient                                                                                                                                                                                                                                                          | Affiché       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `floor_id`, `room_id`, `wall_id`, `door_id`, `window_id`, `wall_beam_id`, `column_id`, `beam_id`, `object_id`                                                      | chaque élément                                     | son identifiant, celui de son modèle                                                                                                                                                                                                                              | non           |
-| `door_wall_id`, `door_wall_label`, `window_wall_id`, `window_wall_label`, `wall_beam_wall_id`, `wall_beam_wall_label`, `wall_face_wall_id`, `wall_face_wall_label` | portes, fenêtres, poutres de mur, murs d’une pièce | le mur qui le porte : son identifiant et son repère tel que la liste des murs l’affiche, saisi ou automatique (`W1`, `W4.1`)                                                                                                                                      | non           |
-| `wall_beam_band`                                                                                                                                                   | poutres de mur                                     | la bande à laquelle elle appartient : `ring`, `lintel` ou `sill` ; vide pour une poutre simple                                                                                                                                                                    | non           |
-| `column_center_x`, `column_center_y`                                                                                                                               | poteaux                                            | son centre, en mètres du niveau                                                                                                                                                                                                                                   | non           |
-| `column_wall_id`, `column_wall_label`, `column_placement`, `column_second_wall_id`, `column_second_wall_label`, `column_second_placement`                          | poteaux                                            | le mur contre lequel il se tient : son identifiant, son repère et comment : `flush_inside`, `centred`, `flush_far_face` ou `in_wall` ; un second mur, comme dans un angle, dans `column_second_*` ; vide s’il n’en touche aucun                                   | non           |
-| `beam_start_x`, `beam_start_y`, `beam_end_x`, `beam_end_y`                                                                                                         | poutres de pièce                                   | ses extrémités, en mètres du niveau                                                                                                                                                                                                                               | non           |
-| `object_x`, `object_y`                                                                                                                                             | objets                                             | sa position, en mètres du niveau                                                                                                                                                                                                                                  | non           |
-| `wall_start_x`, `wall_start_y`, `wall_end_x`, `wall_end_y`                                                                                                         | murs                                               | les extrémités de son axe, en mètres du niveau, comme dans `wall_geometry`                                                                                                                                                                                        | non           |
-| `wall_length`                                                                                                                                                      | murs                                               | la longueur de son axe                                                                                                                                                                                                                                            | non           |
-| `room_area`                                                                                                                                                        | pièces                                             | la surface à l’intérieur de son contour, en m² ; les poteaux et murs libres qu’elle contient ne sont pas déduits                                                                                                                                                  | lecture seule |
-| `room_perimeter`                                                                                                                                                   | pièces                                             | la longueur de son contour                                                                                                                                                                                                                                        | lecture seule |
-| `wall_face_length`                                                                                                                                                 | murs d’une pièce                                   | le mur le long du côté de la pièce, tel que le plan l’affiche : l’extrémité d’un mur à l’angle de la pièce compte avec le mur qu’elle prolonge, si bien que les murs d’une pièce totalisent son périmètre ; un mur libre dans la pièce, d’une extrémité à l’autre | lecture seule |
-
-Le moteur reconstruit le plan à partir de ses champs de modèle et de géométrie (`*_model`, `wall_geometry`, `room_vertices`) et des positions des poteaux, poutres de pièce et objets. Les autres champs sont des copies : en modifier un dans un enregistrement stocké ne change rien, et le moteur le réécrit à la modification suivante. Les calculs et les conditions peuvent les lire, par exemple pour estimer un revêtement de sol à partir de `$room_area` ; les événements ne peuvent pas les modifier (voir [Événements dans un plan de construction](/fr/core/builtins/events-overview#événements-dans-un-plan-de-construction)).
-
-Dans un enregistrement soumis, chaque champ est stocké sous une clé formée de `~bp_`, de son nom de données et d’un suffixe, par exemple `~bp_room_area_34945fc9`. Le suffixe dépend de la clé du plan, de l’élément et du champ, et ne change pas d’une version de form0 à l’autre : un export ou un connecteur peut s’y fier.
-
-Les champs de modèle et de géométrie (`*_model`, `wall_geometry`, `room_vertices`) contiennent aussi la version du plan qui les a écrits ; ces champs et leur `version` gardent leur nom dans toutes les versions de form0. Cette version de form0 écrit et lit la version 2 du plan. Un enregistrement dont le plan a été enregistré avec une version plus récente s’ouvre en lecture seule dans les moteurs de rendu React et React Native, avec une boîte de dialogue qui l’explique et un message à la place du plan : rien n’est enregistré par-dessus. Le moteur refuse de lire un tel plan avec le code d’erreur `newer_plan_version` et les deux numéros de version ; `findNewerBuildingPlanVersion` le signale à un hôte avant qu’il n’affiche l’enregistrement.
-
-### Champs système des niveaux et unités de mesure
-
-La protection des champs système est indépendante de leur caractère obligatoire. Les choix de niveau comprennent Terrain, Sous-sol, Rez-de-chaussée, Étage, Toiture, Mezzanine et Autre. Les numéros d’étage/sous-sol apparaissent juste après Nom et deviennent obligatoires pour le choix correspondant ; ce sont des entiers de minimum 1 / maximum -1.
-
-| Champ                              | Libellé SI                                      | inherit_to | Propriétaire du mur |
-| ---------------------------------- | ----------------------------------------------- | ---------- | ------------------- |
-| `floor_name`                       | Nom                                             | —          | —                   |
-| `floor_upper_number`               | Numéro de l’étage                               | —          | —                   |
-| `floor_basement_number`            | Numéro du sous-sol                              | —          | —                   |
-| `floor_elevation`                  | Altitude du niveau [m]                          | rooms      | —                   |
-| `floor_structural_clear_height`    | Hauteur libre sous structure [m]                | rooms      | —                   |
-| `floor_interior_wall_thickness`    | Épaisseur prédominante des murs intérieurs [mm] | walls      | physical_wall       |
-| `floor_interior_plaster`           | État par défaut de l’enduit intérieur           | walls      | wall_face           |
-| `floor_interior_plaster_thickness` | Épaisseur de l’enduit intérieur [mm]            | walls      | wall_face           |
-| `floor_exterior_wall_thickness`    | Épaisseur prédominante des murs extérieurs [mm] | walls      | physical_wall       |
-| `floor_exterior_plaster`           | État par défaut de l’enduit extérieur           | walls      | wall_face           |
-| `floor_exterior_plaster_thickness` | Épaisseur de l’enduit extérieur [mm]            | walls      | wall_face           |
-
-L’altitude prend pour zéro le sol fini du rez-de-chaussée. La hauteur libre sous structure va du sol fini à la sous-face du plancher ou de la toiture, sans tenir compte des faux plafonds. Ces valeurs sont héritées par les pièces, avec modification locale et réinitialisation de l’héritage. Hauteur et épaisseurs prédominantes sont facultatives pour Terrain et Toiture, obligatoires sinon.
-
-L’état de l’enduit est facultatif. Le choix Enduit présent affiche et rend obligatoire l’épaisseur de sa couche. Le fournisseur intérieur couvre toutes les faces donnant sur une pièce, y compris l’intérieur des murs extérieurs ; le fournisseur extérieur couvre les faces découvertes. Une réponse vide signifie inconnu. L’enduit reste distinct de l’épaisseur physique du mur et n’est pas encore dessiné sur le plan. Les réponses explicites d’enduit sont copiées lors d’une division ; les valeurs héritées sont recalculées pour chaque pièce physique.
-
-Définissez `form.measurement_system` à `si` (par défaut) ou `imperial`. Altitudes, hauteurs et longueurs s’affichent en m ou ft décimaux ; les épaisseurs de mur/enduit en mm ou in décimaux ; les surfaces en m² ou ft². Les mesures système, calculs et géométries canoniques restent en mètres : 300 mm est enregistré comme 0.3. Les comptes et NumericFields personnalisés ordinaires ne sont pas convertis. La distance de division suit le même profil.
-
-Passez la prop dynamique `locale` (`en`, `fr`, `it`, `es`, variantes régionales acceptées) à FormRenderer React/Native ou au composant Form0Form des applications de démarrage. CLI utilise sa langue configurée. Les libellés système, descriptions et libellés des choix changent sans recréer les moteurs ni modifier réponses, valeurs des choix ou historique. Les questions du plan, quand une modification demande d’abord, sont rédigées dans la même langue, leurs valeurs dans les unités du formulaire comme les champs les affichent (`2,6 m`), de même que les messages d’une modification refusée et les problèmes du plan à corriger ; les messages destinés aux intégrateurs restent en anglais. Une langue non prise en charge utilise l’anglais. Les textes personnalisés rédigés restent inchangés.
-
-Notes est un texte de démarrage facultatif et modifiable, local au niveau et sans héritage. Les contrôles de pièce générés sont `room_elevation` et `room_structural_clear_height` ; chaque côté canonique possède un `wall_plaster` et un `wall_plaster_thickness`.

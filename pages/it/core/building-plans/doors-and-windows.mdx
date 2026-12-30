@@ -1,0 +1,120 @@
+---
+title: Porte e finestre
+description: Metti porte e finestre su una parete, indica da che parte si aprono e usa le loro misure nel tuo modulo.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Una porta o una finestra sta sempre su una parete, quindi prima selezioni la parete e poi la aggiungi. form0 la mette sulla
+parete con misure comuni, e da lì la sposti e ne cambi le dimensioni:
+
+| Misura quando la aggiungi | Porta | Finestra |
+| ------------------------- | ----- | -------- |
+| Larghezza                 | 0,9 m | 1,2 m    |
+| Altezza                   | 2 m   | 1,2 m    |
+| Altezza dal pavimento     | 0     | 0,9 m    |
+
+Porte e finestre non possono sovrapporsi, né essere più lunghe o più alte della loro parete. form0 rifiuta una modifica del
+genere e lascia la pianta com'era.
+
+## Dove si trova sulla parete
+
+**Distanza dall’inizio della parete** si misura dall'estremità sinistra della parete, come la vedi stando nella stanza e
+guardando la parete. Questo conta per una porta tra due stanze, perché ogni stanza la vede dal proprio lato. Nella nostra
+casa, la porta tra il soggiorno e la cucina è a 2,2 m dall'estremità sinistra della parete quando sei in soggiorno, e a 1,4 m
+quando sei in cucina.
+
+## Da che parte si apre una porta
+
+![Una porta nella parete tra due stanze: una linea per la porta aperta e un arco per il suo movimento](/core/assets/building-plans/door.webp)
+
+La linea dritta è la porta aperta, e l'arco mostra il suo movimento. Lo decidono due domande, a cui si risponde dalla stanza in
+cui ci si trova, guardando la porta: da che lato sono le cerniere, e si apre verso di me?
+
+<EngineDiagram name="door-openings">
+
+```mermaid
+flowchart TB
+  Y["You stand in the room, facing the door"]
+  Y --> A["Hinges on the left,<br/>opens into this room"]
+  Y --> B["Hinges on the right,<br/>opens into this room"]
+  Y --> C["Hinges on the left,<br/>opens away from this room"]
+  Y --> D["Hinges on the right,<br/>opens away from this room"]
+```
+
+</EngineDiagram>
+
+La porta dell'immagine si apre verso la cucina, a destra. Ogni stanza la descrive a modo suo:
+
+| Campo             | In cucina           | In soggiorno           |
+| ----------------- | ------------------- | ---------------------- |
+| **Lato cerniere** | Destra              | Sinistra               |
+| **Si apre**       | Verso questo locale | Fuori da questo locale |
+
+È una sola porta, quindi quando qualcuno la cambia in una stanza, anche l'altra mostra la modifica. Una porta appena aggiunta
+ha le cerniere a destra e si apre verso la stanza da cui l'hai aggiunta.
+
+Lo mostra anche [Front](/it/core/building-plans/views#front). Qui sei in soggiorno:
+
+![La stessa porta vista dal soggiorno, con due linee tratteggiate che si uniscono sul suo lato sinistro](/core/assets/building-plans/front.webp)
+
+Le due linee sulla porta si uniscono alle cerniere. Sono tratteggiate perché la porta si apre allontanandosi da te. Se si
+aprisse verso di te, sarebbero continue.
+
+## Finestre
+
+![Un angolo della cucina con due finestre; quella in alto ha una linea al centro](/core/assets/building-plans/window.webp)
+
+Una finestra ha le stesse due domande di una porta, più un **Tipo**. **Un’anta** ha una sola parte che si apre, come la finestra
+a destra. **Due ante** ne ha due che si uniscono al centro, come quella in alto, disegnata con una linea in quel punto. Ha
+cerniere da entrambi i lati, quindi form0 non chiede da che lato sono.
+
+Una finestra ha anche una **Altezza davanzale**: quanto dista dal pavimento il suo bordo inferiore. Puoi controllarla in
+**Front**:
+
+![Una parete vista dall'interno della stanza, con una finestra a 0,90 m dal pavimento e alta 1,40 m](/core/assets/building-plans/window-front.webp)
+
+<Callout type="info" title="Da che parte si apre una finestra, sulla pianta">
+  La pianta lo disegna solo se la tua applicazione lo attiva. In React è la prop
+  [`buildingPlanWindowSwing`](/it/bindings/react/form-renderer), e l'anteprima della CLI ha
+  un'impostazione apposita. React Native non lo disegna.
+</Callout>
+
+## Usare le dimensioni di una finestra
+
+Puoi leggere i campi di una finestra nei calcoli, come qualsiasi altro campo. Questo calcola la superficie di ogni finestra. Va
+sotto `windows` in `node_overrides`:
+
+```json
+"windows": {
+  "extra_elements": [
+    {
+      "type": "CalculatedField",
+      "key": "window_area",
+      "data_name": "window_area",
+      "label": "Window area (m²)",
+      "calculate": "SETRESULT(ROUND($window_width * $window_height, 2))"
+    }
+  ]
+}
+```
+
+Come nelle altre pagine, abbiamo omesso gli attributi necessari a ogni campo. C'è un modulo completo in
+[Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form#fare-le-tue-domande).
+
+## Valori per le tue condizioni
+
+Le persone vedono **Verso questo locale**, ma il valore da confrontare in una condizione è `inward`:
+
+| Campo               | Valori                               |
+| ------------------- | ------------------------------------ |
+| `door_hinge_side`   | `left`, `right`                      |
+| `door_swing`        | `inward`, `outward`                  |
+| `window_type`       | `single_casement`, `double_casement` |
+| `window_hinge_side` | `left`, `right`                      |
+| `window_swing`      | `inward`, `outward`                  |
+
+Gli altri campi, come `door_width` e `window_sill_height`, sono numeri in metri. Sono tutti elencati in
+[Cosa salva una pianta](/it/core/building-plans/saved-record#i-nomi-dei-campi).

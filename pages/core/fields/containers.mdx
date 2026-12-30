@@ -5,8 +5,6 @@ description: Sections, repeatable sections, and building plans.
 
 <PageBadges />
 
-import { Callout } from "zudoku/ui/Callout"
-
 ## Section
 
 ```json
@@ -97,7 +95,8 @@ preferred, while `data_name` references are accepted for authored schemas.
 
 ## BuildingPlanSection
 
-BuildingPlan version 2 keeps the canvas and ordinary nested Add/Edit/Save/Cancel editors. Each physical wall owns one straight span, including diagonals. A direction change, intentional Split or change of adjacent rooms creates a separate owner even when values match. A 6 m wall partly shared over its middle 2 m becomes three physical pieces of 2 m each.
+A `BuildingPlanSection` lets people draw a building inside the form, and answer questions about its
+floors, rooms, walls, doors and windows.
 
 ```json
 {
@@ -115,141 +114,14 @@ BuildingPlan version 2 keeps the canvas and ordinary nested Add/Edit/Save/Cancel
 }
 ```
 
-Each wall owns two canonical sides. Room-facing rows reference a side. Room coverage on both sides means interior, including a partition within one room; one covered side and one uncovered side means exterior in the current plan. Point contact does not create shared coverage. Outside answers retain their side identity when a room is attached. A side that faced a room starts from its defaults when an edit leaves it facing another room or the outside, such as a room widened over a neighbour’s wall, moved away or removed: its own answers and records belong to the room it faced, not to the wall piece. The whole wall’s answers stay. A room’s wall lengthened along another room’s existing wall stops where that wall began when the two answer differently, so each keeps its answers on the stretch it covered; walls with the same answers join as before.
+Additional attributes:
 
-The wall editor also provides the other side when it is uncovered or faces the same room, tagged **Exterior side**, or **Other side** on a free wall, whose own side reads **This side**. A partition inside one room therefore has two independently editable surfaces. Surface applicability still uses each canonical side’s own room context.
+- `node_overrides`: Your own questions about floors, rooms, walls and the rest. Use `null` when form0's own
+  fields are enough.
 
-Author custom definitions and references through `node_overrides`. The compiler attaches the predefined nodes and a protected inline System fields section. Generated `elements` and `building_plan` metadata do not belong in the authored schema. System requiredness is compiler-owned and may be unconditional, conditional or optional; core writes coordinates, ids, wall references and measures itself (see [What a saved record holds](#what-a-saved-record-holds)). Construction types and material vocabularies are ordinary editable custom fields.
-
-Calculations, conditions and form events use the names written in the schema: the element names in `node_overrides`, your fields and the system fields. A name used in events must belong to one field of the form; see [Events in a building plan](/core/builtins/events-overview#events-in-a-building-plan).
-
-Custom fields, inline Sections and ordinary RepeatableSections may be added inside predefined nodes, outside the protected section. Objects remain available. There is no predefined Observations collection or privileged observation scope; an inspection repeatable behaves like any other authored collection.
-
-Configure a custom field with `building_plan`: `property` identifies its semantic property; `scope` selects `physical_wall` or `wall_face`; `inherit_to` selects one predefined descendant type. `applies_to` supports `exposure`, `surface` and scoped source conditions. `on_split` is `copy` or `confirm`, defaulting to confirmation for explicit wall-bound custom answers and collections. A split asks only about answers a new piece keeps: a side that now faces another room or the outside starts from its defaults.
-
-Compatible providers feed one destination control. Resolution follows destination override, nearest applicable explicit ancestor provider, farther provider, then schema fallback. Inheritance stays live until overridden; Reset restores it. Explicit empty/unknown values preserve intent. Shared-room defaults must agree or receive one common physical resolution. Visibility changes presentation; applicability controls routing. Inline Sections retain their node context; repeated row collections do not inherit or supply ambiguous outbound providers.
-
-Physical edits from a room address its complete physical piece. Surface edits address the canonical side; outside defaults and calculations use that side’s own context. A split retains the original owner at its reference end, records lineage and rebases openings without changing their identity, world position or dimensions. A division through an opening requires recovery. Rejoin requires collinearity, matching adjacency and compatible override intent and surface answers. Deliberate cuts survive automatic cleanup.
-
-Automatic wall labels identify physical owners consistently in the canvas and system field, including both room views of a shared wall. Retained owners keep their labels; new split or jog pieces receive unused suffixes such as `W4.1`. Other walls are not renumbered. Explicit user labels remain editable and are preserved.
-
-At an automatic adjacency junction, an exterior-piece jog can fit its return to the existing neighbouring wall band, keeping that room’s outline fixed and creating shared coverage where appropriate. Wall thickness is accounted for; overlap, pin, opening and answer checks still apply. Canvas operations present required managed questions before accepting geometry. Cancelling a question leaves the accepted geometry unchanged. A plan question also says what it is about, in its `focus`: the floor, and each element it names with its outline in metres and whether the edit keeps or removes it. The React, React Native and CLI renderers dock it at the bottom of the canvas that shows that floor (a bottom sheet on mobile) and mark those elements on the plan, blue for what the edit keeps and dashed red for what it removes, while the rest of the form waits; the canvas still pans and zooms, eases them clear of the question, and goes back to where it was once the question is answered. With no such canvas on screen, the question opens as a centred dialog, as authored MESSAGEBOX calls always do. Alt bypasses snapping while retaining validation and required questions.
-
-Text and numeric controls keep normal change and blur events, with no new Done/Enter action. Internal decisions run after a changed, valid completed edit; unchanged or invalid blur opens no question. Discrete choices complete on selection. Save finishes the focused edit and resolves pending decisions. Cancel closes the draft without forcing a new blur question.
-
-Internal decisions use the managed question service directly and cannot be changed through authored event code or helper overrides. `editingPolicy.inheritedChangePolicy` is `apply` by default on every host, so topology operations use the new inherited defaults. CLI Settings exposes `ask` or `apply`; other hosts set `ask` in code. With `ask`, a topology operation asks once when inherited physical values change: use new defaults, preserve previous values through overrides, or cancel. Source-only changes do not ask. Automatic mode preserves explicit overrides and geometry/opening checks. Changing the preference alone changes no data or history.
-
-`editingPolicy.thicknessAnchor` retains `room_face` and `midline`. Snapping, edge auto-pan, pins and corner/parallel-wall gestures retain their existing controls. Preview, questions, remapping and accepted geometry form one reversible transaction. Nested cancellation and stale-editor guards apply throughout.
-
-Persistence remains ordinary nested records with version-2 JSON-string model/geometry carriers. `segments` contains exactly one geometric span and owns no physical properties. Canonical wall/side records are saved once; room projections are excluded. Version-1 development schemas and records are rejected clearly, without migration. Costing, quantity builtins, reform integration and export adapters are outside this contract.
-
-CLI schema editing shows virtual predefined nodes, protected system routing entries and inherited custom-control placement entries. Custom presentation uses `property_overrides`; system routing uses reference-only `system_bindings`. Only the system fields of floors, rooms and walls can be routed, since only they have elements inside to pass a value to; the CLI shows the others as protected. Editing these entries preserves the authored definitions rather than writing expanded controls back to the raw schema.
-
-A thickness setback or a junction cap supplied by the incident wall material is derived profile geometry, without another physical wall or a separate set of answers. When an edit leaves a wall piece that faced another room inside other walls, and the piece has answers or records its neighbour does not, the edit asks first: remove the piece with them, or keep the previous layout. The same question comes when an edit takes a wall out of the plan altogether, as when a room shrinks off it, and the wall has answers or records of its own. A genuine jog return remains a physical run even when shorter than the wall thickness. Profile references retain geometry continuity through record reloads and later edits.
-
-At a three-room junction, the strip above the shared divider can also be supplied junction material rather than another wall row. Thickness changes automatically complete the outer corner where adjacent wall bands meet and update the neighbouring room's clear outline consistently. Reducing the thickness releases that space again. Deliberate cuts and independent answers remain protected.
-
-Obsolete automatic adjacency boundaries disappear when the remaining coverage and answer intent agree. Deliberate cuts and different physical or surface answers remain. Retained straight automatic boundaries are selectable with Rejoin; incompatible adjacency or answers receive an explanation instead of being silently merged.
-
-Automatic adjacency stations do not pin room corners. When an edit crosses one, expired automatic coverage and derived thickness shoulders contract with the new outline. Geometry overrides on a disappearing automatic piece do not transfer to another piece; if the piece has custom answers or records of its own, the edit asks first, as above. An opening that no longer fits on its wall, or whose wall goes, also asks first, with the edit shown done: remove it, or keep the previous layout.
-
-CLI Settings also provides **Copy custom answers automatically**, corresponding to `editingPolicy.copyCustomAnswersAutomatically`. It starts on in the CLI, React and React Native, and off in core sessions. Turning it on explicitly authorizes copying custom scalar answers and nested records during future splits, including fields whose `on_split` is `confirm`. Turning it off restores those copy questions. This preference is independent of inherited-value reviews: conflicts, readonly protection, opening recovery and authored MESSAGEBOX calls remain active. Changing either preference alone changes no collected data or history. Cancelling a canvas operation also clears its rejected preview and handles, including pointer movement while a reply is pending.
-
-### Your fields on walls: room side, whole wall and defaults from above
-
-A field you add to `walls` holds one answer for each side of the wall, or one for the whole wall. Its `building_plan.scope` says which:
-
-- `wall_face`, the default: one answer for each side. A room's wall shows the side facing that room, tagged **Room side**. On an exterior wall it also shows the outside, tagged **Exterior side**, through a copy of the field named `<data_name>_outside`; the copy's conditions read the outside's answers. A free wall inside one room shows its sides as **This side** and **Other side**.
-- `physical_wall`: one answer for the whole wall, tagged **Whole wall**, or **Shared wall** when rooms share it; **Shared wall** opens a note naming them. Wall thickness and wall height are always whole-wall.
-
-A Section added to `walls` can set `scope` once for the fields inside it.
-
-A field on a floor, a room or a wall can give its value as the default of the elements below it. Name the element type in `inherit_to` (below a floor: `rooms`, `walls`, `columns`, `beams`, `objects`, `doors`, `windows` or `wall_beams`), and give both fields the same `property`, which is the field's `data_name` when you leave it out. The floor's typical wall material, which every wall starts with and each wall can change:
-
-```json
-"node_overrides": {
-  "floors": {
-    "extra_elements": [
-      {
-        "type": "SingleChoiceField",
-        "key": "wall_material_default",
-        "data_name": "wall_material_default",
-        "label": "Typical wall material",
-        "choices": [
-          { "value": "brick", "label": "Brick" },
-          { "value": "timber_frame", "label": "Timber frame" }
-        ],
-        "building_plan": { "property": "wall_material", "scope": "physical_wall", "inherit_to": "walls" }
-      }
-    ]
-  },
-  "walls": {
-    "extra_elements": [
-      {
-        "type": "SingleChoiceField",
-        "key": "construction_material",
-        "data_name": "construction_material",
-        "label": "Construction material",
-        "choices": [
-          { "value": "brick", "label": "Brick" },
-          { "value": "timber_frame", "label": "Timber frame" }
-        ],
-        "building_plan": { "property": "wall_material", "scope": "physical_wall", "on_split": "copy" }
-      }
-    ]
-  }
-}
-```
-
-The other attributes every field needs are left out here.
-
-- Without a field of that `property` on the walls, core adds one, defined like the floor's.
-- A walls field you write yourself needs the floor field's type, choices and `scope`; otherwise the schema is refused.
-- Only value fields give a default: text, number, yes/no, choice, date and time fields, not from inside a list's rows.
-- A wall shows the floor's value with a **Floor default** source inside the field until someone gives it its own; **Reset**, in its place, returns it to the floor's. The floor's own field shows no source.
-- Other sources read **Room default**, **Wall default** (a value following its wall, such as a band's width) and **Form default** (the schema's, shown even while the field is empty). An answer with nothing to return to shows no source. The tags and sources are in the plan's language.
-- `on_split` says what a split wall does with the answer: `copy` gives it to both pieces; `confirm`, the default for the wall fields you add, asks.
-
-### Doors: hinge side and the side it opens to
-
-Two system fields on every door say how it opens, seen from the room whose row shows them, facing the wall:
-
-- `door_hinge_side`, **Hinge side**: `left` (**Left**) or `right` (**Right**).
-- `door_swing`, **Opens**: `inward` (**Into this room**) or `outward` (**Away from this room**).
-
-A door on a wall two rooms share shows in each room's row, each from its own side: a door hinged on the right that opens into one room reads hinged on the left and opening away in the other. A value chosen in either room changes the door for both. Both fields are required, and a new door gets **Right** and **Into this room**, seen from the room it was placed from.
-
-The React renderer's canvas draws the leaf open square to the wall from its hinge, a quarter arc from its tip to the other jamb, and the dashed threshold. A selected door in a plan you can edit shows two buttons beside it: ⇄ flips the hinge side (Alt+Shift+H), ⇅ the side it opens to (Alt+Shift+F). A flip changes the door for both rooms, and Undo takes it back. **Front** marks a door with two thin lines from the handle side's corners meeting at the middle of the hinge side, solid when the door opens toward you and dashed when it opens away. The CLI preview draws the leaf and the arc on its doors and flips the selected door with **Flip hinge** and **Flip side** in its toolbar, without shortcuts and without **Front**. The React Native renderer draws the leaf, the arc and the **Front** marks too, and flips the selected door with **Flip hinge** and **Flip side** under the plan.
-
-A saved record keeps a door's two values once, as seen from its wall's side 1, the side on your right walking from the wall's start to its end (`wall_start_x`, `wall_start_y` to `wall_end_x`, `wall_end_y`, with y pointing down, as on the canvas). `buildingPlanDoorSwing(door)`, from form0-core, reads a door of the full plan export in the wall's terms: `hinge` is `start` or `end`, the wall end its hinge jamb is nearer; `side` is `1` or `-1`, the side its leaf opens to. The [IFC exporter](/exporters/ifc#doors) writes a door's hand from them.
-
-### Windows: type, hinge side and the side it opens to
-
-Three system fields on every window say how it opens, seen from the room whose row shows them, facing the wall:
-
-- `window_type`, **Type**: `single_casement` (**Single casement**) or `double_casement` (**Double casement**).
-- `window_hinge_side`, **Hinge side**: `left` (**Left**) or `right` (**Right**).
-- `window_swing`, **Opens**: `inward` (**Into this room**) or `outward` (**Away from this room**).
-
-A window on a shared wall reads from each room's own side, as a [door](#doors-hinge-side-and-the-side-it-opens-to) does, and a value chosen in either room changes it for both. A double casement hinges at both jambs, so it has no **Hinge side**: the field is hidden and not required while **Type** is **Double casement**, and it keeps its value for a switch back to a single casement. A new window gets **Single casement**, **Right** and **Into this room**, seen from the room it was placed from.
-
-The React renderer's canvas draws how windows open only when the `buildingPlanWindowSwing` prop of `FormRenderer` is on; it is off by default. With it on, each sash is drawn open square to the wall from its hinge, with a quarter arc from its tip to the other jamb, or to the middle of a double casement, where its two sashes meet. A selected window shows the doors' buttons: ⇄ flips the hinge side (Alt+Shift+H), except on a double casement, and ⇅ the side it opens to (Alt+Shift+F). **Front** marks a single casement as it marks a door, and a double casement with one mark per sash, from the middle out to each jamb. With the prop off, a double casement still shows a line across the window at its middle, on the canvas and in **Front**, so it reads apart from a single casement.
-
-The CLI preview has the same switch in **Form Settings** > **Building Plan Display** > **Window swings (sashes and arcs)**, off by default and kept in the browser. With it on, the preview draws the sashes and arcs on its window band and flips the selected window with **Flip hinge** and **Flip side**; a double casement's middle line shows either way. The React Native renderer shows the three fields and draws windows without their sashes and arcs.
-
-A saved record keeps a window's values once, as seen from its wall's side 1, as it does a door's. `buildingPlanWindowSwing(window)`, from form0-core, reads a window of the full plan export in the wall's terms: `type` is `single_casement` or `double_casement`; `hinge` is `start`, `end`, or `null` on a double casement; `side` is `1` or `-1`, the side its sashes open to. The [IFC exporter](/exporters/ifc#windows) writes a window's type and panels from them.
-
-### Plan, Front and 3D
-
-In the React and React Native renderers, a switch on the canvas shows the same plan in three ways. **Front** and **3D** are for looking: switch back to **Plan** to edit.
-
-- **Plan**: the drawing from above.
-- **Front**: one wall as seen from inside its room, with its doors, windows, bands and beams at their heights from the floor. It works in the entry of a room, a wall, a door, a window, a wall beam or a band. In a room’s entry, go from wall to wall with the arrows, with Alt+Shift+← and Alt+Shift+→, or with a swipe on a phone.
-- **3D**: walls, openings, bands, beams and columns at their heights, wherever the canvas shows a room. A wall that stands between you and the rooms fades. **Show** > **Floors below** puts the floors below under the one shown, at their story elevations: on the form’s page in React, on a floor’s screen in React Native.
-
-A door, window or beam whose height is unknown is not drawn in 3D, nor is a floor below without a story elevation. A line on the canvas names what is missing.
-
-3D needs WebGL in the browser. In React Native, your application passes the view that draws it; see [Draw building plans](/bindings/react-native/install-render#draw-building-plans). The CLI preview has the plan only.
+The [Building plans](/core/building-plans/overview) pages explain the rest. To begin, see
+[Add a plan to a form](/core/building-plans/add-to-a-form). For the rows and fields it saves, see
+[What a plan saves](/core/building-plans/saved-record).
 
 ### Work on the canvas
 
@@ -267,61 +139,14 @@ What you can edit depends on what is open. On the form’s page, you only look a
 - **Doors and windows** move along their wall when you drag them. Drag an end to resize one. A click only selects it.
 - **While you drag** a column, a beam, a free wall or a room, hold Shift to keep to one direction. Hold Alt to turn off snapping.
 - **Room**, **Wall** (a free wall) and **Beam** draw with a drag. You can also click the first corner or end, then type the lengths. To add a door or a window, select its wall first.
+- **A door or a window** you've selected has two buttons beside it in React: ⇄ moves its hinges to the other
+  side (Alt+Shift+H), and ⇅ makes it open the other way (Alt+Shift+F). In React Native, they're **Flip
+  hinge** and **Flip side**, under the plan. Windows have them only when your application draws
+  [which way they open](/core/building-plans/doors-and-windows#windows).
+- **In Front**, go from wall to wall with the arrows, with Alt+Shift+← and Alt+Shift+→, or with a swipe on
+  a phone.
 - **Split** divides a wall where you click, at a distance you can type. **Rejoin** joins it again at the split point. **Pin** keeps a wall in place while you edit others.
 
 To type a length, click or tap its value. In metres, `cm` and `mm` work too; in feet and inches, type a value such as `12' 6 1/2"`, or a metric one with its unit. Enter applies it, Tab goes to the next length, and Esc cancels. On a phone, the buttons over the keyboard apply it, go to the next length or move the other end. On a slanted wall, free wall or beam, you can also type its run, rise and angle. Some lengths follow from the rest of the plan and cannot be typed.
 
 In React, each tool has a shortcut, Alt+Shift and a letter: S selects, R draws a room, W a free wall, E a beam; O adds a column, D a door, I a window; P splits, J rejoins, N pins; X clears the selection; Z undoes and Y redoes.
-
-### What a saved record holds
-
-A submitted record keeps the plan as nested rows: floors, then their walls and rooms, then each room's wall rows, columns, beams and objects, and each wall's sides, doors, windows and wall beams. Besides the answers, core writes the system fields below each time the plan changes. They are read-only, in metres or square metres whatever `form.measurement_system` shows on screen.
-
-| Fields                                                                                                                                                             | On                                             | Holds                                                                                                                                                                                                              | Shown     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
-| `floor_id`, `room_id`, `wall_id`, `door_id`, `window_id`, `wall_beam_id`, `column_id`, `beam_id`, `object_id`                                                      | every element                                  | its id, the one its model uses                                                                                                                                                                                     | no        |
-| `door_wall_id`, `door_wall_label`, `window_wall_id`, `window_wall_label`, `wall_beam_wall_id`, `wall_beam_wall_label`, `wall_face_wall_id`, `wall_face_wall_label` | doors, windows, wall beams, a room's wall rows | the wall it is on: its id, and its label as the wall list shows it, typed or automatic (`W1`, `W4.1`)                                                                                                              | no        |
-| `wall_beam_band`                                                                                                                                                   | wall beams                                     | the band it belongs to: `ring`, `lintel` or `sill`; empty for a plain beam                                                                                                                                         | no        |
-| `column_center_x`, `column_center_y`                                                                                                                               | columns                                        | its centre, in floor metres                                                                                                                                                                                        | no        |
-| `column_wall_id`, `column_wall_label`, `column_placement`, `column_second_wall_id`, `column_second_wall_label`, `column_second_placement`                          | columns                                        | the wall it stands against: its id, its label, and how: `flush_inside`, `centred`, `flush_far_face` or `in_wall`; a second wall, as at a corner, in `column_second_*`; empty when it touches none                  | no        |
-| `beam_start_x`, `beam_start_y`, `beam_end_x`, `beam_end_y`                                                                                                         | room beams                                     | its ends, in floor metres                                                                                                                                                                                          | no        |
-| `object_x`, `object_y`                                                                                                                                             | objects                                        | its place, in floor metres                                                                                                                                                                                         | no        |
-| `wall_start_x`, `wall_start_y`, `wall_end_x`, `wall_end_y`                                                                                                         | walls                                          | its axis ends, in floor metres, as in `wall_geometry`                                                                                                                                                              | no        |
-| `wall_length`                                                                                                                                                      | walls                                          | its axis length                                                                                                                                                                                                    | no        |
-| `room_area`                                                                                                                                                        | rooms                                          | the area inside its outline, in m²; columns and free walls standing in it are not subtracted                                                                                                                       | read-only |
-| `room_perimeter`                                                                                                                                                   | rooms                                          | the length of its outline                                                                                                                                                                                          | read-only |
-| `wall_face_length`                                                                                                                                                 | a room's wall rows                             | the wall along the room's side, as the canvas shows it: a wall end at the room's corner counts with the wall it continues, so a room's walls add up to its perimeter; a free wall standing in the room, end to end | read-only |
-
-Core rebuilds the plan from its model and geometry fields (`*_model`, `wall_geometry`, `room_vertices`) and from the places of columns, room beams and objects. The other fields are copies: editing one in a stored record changes nothing, and core writes it again at the next change. Calculations and conditions can read them, for example a flooring estimate from `$room_area`; events cannot set them (see [Events in a building plan](/core/builtins/events-overview#events-in-a-building-plan)).
-
-In a submitted record each field is stored under a key made of `~bp_`, its data name and a suffix, for example `~bp_room_area_34945fc9`. The suffix comes from the plan's key, the element and the field, and does not change between form0 versions, so an export or a connector can rely on it.
-
-The model and geometry fields (`*_model`, `wall_geometry`, `room_vertices`) also hold the plan version that wrote them; these fields and their `version` keep their names in every form0 version. This form0 version writes and reads plan version 2. A record whose plan was saved with a newer version opens read-only in the React and React Native renderers, with a dialog saying so and a message in the plan's place, so nothing is saved over it. Core refuses to read such a plan with the error code `newer_plan_version` and both version numbers; `findNewerBuildingPlanVersion` tells a host before it shows the record.
-
-### Floor system controls and measurement units
-
-System controls are protected independently of requiredness. Floor names include Land survey, Basement floor, Ground floor, Upper floor, Roof, Mezzanine and Other. Upper/basement numbers appear immediately after Name and become required for their corresponding choice; they are integers with min 1 / max -1 respectively.
-
-| Field                              | English SI label                         | inherit_to | Wall ownership |
-| ---------------------------------- | ---------------------------------------- | ---------- | -------------- |
-| `floor_name`                       | Name                                     | —          | —              |
-| `floor_upper_number`               | Upper floor number                       | —          | —              |
-| `floor_basement_number`            | Basement floor number                    | —          | —              |
-| `floor_elevation`                  | Story elevation [m]                      | rooms      | —              |
-| `floor_structural_clear_height`    | Structural clear height [m]              | rooms      | —              |
-| `floor_interior_wall_thickness`    | Interior predominant wall thickness [mm] | walls      | physical_wall  |
-| `floor_interior_plaster`           | Default status of interior plaster       | walls      | wall_face      |
-| `floor_interior_plaster_thickness` | Interior plaster thickness [mm]          | walls      | wall_face      |
-| `floor_exterior_wall_thickness`    | Exterior predominant wall thickness [mm] | walls      | physical_wall  |
-| `floor_exterior_plaster`           | Default status of exterior plaster       | walls      | wall_face      |
-| `floor_exterior_plaster_thickness` | Exterior plaster thickness [mm]          | walls      | wall_face      |
-
-Elevation uses the ground-floor finished surface as zero. Structural clear height runs from finished floor to the underside of the floor/roof structure above, ignoring suspended ceilings. Both provide live room defaults with override and Reset. Height and predominant wall thickness are optional for Land survey and Roof; otherwise they are required.
-
-Plaster status is optional. Selecting Plastered reveals and requires the plaster-layer thickness. The interior provider covers every room-facing surface, including the inside of exterior walls; the exterior provider covers outside surfaces. A blank status is unknown. Plaster properties remain separate from physical wall thickness and are not drawn on the canvas yet. Explicit face plaster overrides copy on Split; inherited values resolve independently for each piece.
-
-Set `form.measurement_system` to `si` (default) or `imperial`. Elevation/height/ordinary lengths display in m or decimal ft; wall/plaster thickness displays in mm or decimal in; areas display in m² or ft². System measurement answers, calculations and canonical geometry remain in metres. For example, 300 mm is stored as 0.3. Counts and ordinary custom NumericFields are not converted. Split-distance controls use the selected length unit.
-
-Pass a dynamic `locale` prop (`en`, `fr`, `it`, `es`, including regional variants) to React/Native FormRenderer or either starter Form0Form wrapper. CLI uses its configured language. Locale changes translate managed labels, descriptions and choice display labels without remounting engines or modifying answers, choice values or Undo history. The plan's questions, when an edit asks first, are worded in the same language, their values in the form's units as the fields show them (`2,6 m` in French), and so are the messages of a refused edit and the plan's problems to fix; messages meant for integrators stay in English. Unsupported languages fall back to English. Authored custom labels retain their authored text.
-
-Notes is optional editable starter text stored on the floor, with no inheritance. Generated room controls use `room_elevation` and `room_structural_clear_height`; plaster uses one `wall_plaster` and one `wall_plaster_thickness` control per canonical side.

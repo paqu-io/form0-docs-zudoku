@@ -1,0 +1,111 @@
+---
+title: Plans de bâtiments
+description: Laissez les gens dessiner un bâtiment dans votre formulaire et répondre à des questions sur ses pièces, ses murs, ses portes et ses fenêtres.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Quand vous inspectez une maison, écrire « humidité » ne suffit pas. Il faut savoir sur quel mur, et dans quelle
+pièce. Avec un plan, les gens dessinent la maison dans votre formulaire, puis touchent une pièce ou un mur et
+répondent aux questions que vous posez à son sujet.
+
+![Le rez-de-chaussée d’une petite maison, dessiné vu de dessus : séjour, cuisine, entrée et toilettes, avec des portes, des fenêtres, un poteau et une poutre](/core/assets/building-plans/plan.webp)
+
+Voici le rez-de-chaussée d’une petite maison à deux niveaux. Nous l’utilisons dans toutes ces pages.
+
+## Votre premier plan
+
+Vous pouvez avoir un plan à l’écran en quelques minutes. Il y a trois façons de commencer.
+
+### Ouvrir la maison d’exemple
+
+Lancez `form0`, saisissez `init` et choisissez l’application web ou mobile. Elle contient un formulaire appelé
+**Building Condition Survey**, où la maison de l’image est déjà dessinée. Ouvrez le formulaire, allez dans
+**Building layout** et faites des essais : déplacez un mur, ajoutez une fenêtre, regardez-la en 3D.
+
+### Ajouter un plan à votre propre formulaire
+
+Un plan est un seul élément de votre schéma, une `BuildingPlanSection`. Ajoutez-la, et on peut dessiner. La page
+suivante, [Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form), contient un petit formulaire à
+copier et à lancer.
+
+### Décrire le bâtiment à une IA
+
+Vous n’êtes pas obligé de dessiner à la main. Ouvrez votre formulaire dans le mode IA de la CLI avec `form0 ai house-survey.form0.json`,
+saisissez `/fill` et dites à quoi ressemble le bâtiment :
+
+```ansi
+form0(fill,ai)> The ground floor has a kitchen, 4 by 3 metres, and a hall 1.5 metres wide on its right. There's a door between them, and a window at the top of the kitchen.
+```
+
+Le modèle le dessine en exécutant des commandes, les mêmes que vous pouvez saisir vous-même ou envoyer depuis
+votre code. Pour cette maison, ce pourrait être :
+
+```ansi
+add floor floor_name=ground_floor
+add room --rectangle 0 0 4 3 room_name=kitchen
+add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall
+add door #4 --width 0.8
+add window #3 --width 1.2
+```
+
+Vous voyez chaque commande et ce qu’elle a changé. Pour configurer un modèle, consultez
+[Remplir des formulaires avec l’IA](/fr/cli/ai-authoring/fill-in-forms).
+
+<Callout type="tip" title="Essayez sans crainte">
+  Si le résultat n’est pas celui que vous vouliez, `/undo` annule la demande entière. Rien n’est
+  enregistré tant que vous ne l’enregistrez pas.
+</Callout>
+
+## Ce que l’on peut dessiner
+
+| Élément                                   | Bon à savoir                                                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Niveau                                    | Il a sa propre altitude et contient les pièces.                                                                         |
+| Pièce                                     | Elle peut avoir n’importe quelle forme à côtés droits. Ses murs sont dessinés avec elle.                                |
+| Mur                                       | Deux pièces voisines partagent le mur qui les sépare : vous ne le décrivez donc qu’une fois.                            |
+| Mur libre                                 | Il se trouve à l’intérieur d’une pièce, comme la petite cloison de la cuisine ci-dessus.                                |
+| Porte et fenêtre                          | Elles se placent sur un mur. Une porte entre deux pièces appartient aux deux.                                           |
+| Poteau et poutre                          | Ils se placent dans une pièce. Une poutre peut aussi suivre un mur.                                                     |
+| Chaînage, bandeaux de linteau et d’allège | Des poutres qui courent sur tous les murs d’un niveau.                                                                  |
+| Objet                                     | Tout ce qui, dans une pièce, mérite une question, comme une chaudière. Il figure dans la liste, mais n’est pas dessiné. |
+
+<Callout type="info" title="Escaliers, toitures et murs courbes">
+  Les murs sont toujours droits, et il n’y a pas d’élément pour les escaliers ni pour les toitures
+  en pente. Pour un escalier, dessinez l’espace qu’il occupe comme une partie de l’entrée.
+</Callout>
+
+## Trois façons de le regarder
+
+On dessine dans **Plan**, qui montre un niveau vu de dessus. **Front** montre un mur tel que vous le verriez
+debout dans la pièce, ce qui aide pour les hauteurs : une allège, le haut d’une porte, une poutre. **3D** montre
+un niveau entier au-dessus de ceux qu’il a en dessous.
+
+![La même maison en 3D : l’étage, posé sur le rez-de-chaussée](/core/assets/building-plans/3d.webp)
+
+React et React Native ont les trois. Dans React Native, la 3D demande un composant de plus à votre application.
+L’aperçu de la CLI n’a que Plan. La façon de dessiner, à la souris ou avec les doigts, est décrite dans
+[Travailler sur le canevas](/fr/core/fields/containers#travailler-sur-le-canevas).
+
+## Ce que vous pouvez faire du dessin
+
+Un plan est enregistré avec le reste de l’enregistrement. Toutes les pièces, tous les murs, toutes les portes et
+fenêtres y sont, avec leurs réponses et leurs vraies mesures, et le reste de votre formulaire peut s’en servir :
+
+- calculez la quantité de revêtement de sol à commander [à partir de la surface d’une pièce](/fr/core/building-plans/add-to-a-form#utiliser-la-surface-dune-pièce-dans-un-calcul)
+- [exécutez un événement](/fr/core/builtins/events-overview#événements-dans-un-plan-de-construction) quand quelqu’un change la largeur d’une porte
+- [exportez la maison](/fr/exporters/overview) en IFC, pour l’ouvrir dans un logiciel BIM, ou en BOT, pour des données liées
+
+## Pour continuer
+
+| Si vous voulez                                                                 | Lisez                                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Mettre un plan dans votre formulaire et poser vos propres questions            | [Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form) |
+| Savoir ce que devient un mur entre deux pièces                                 | [Murs et pièces](/fr/core/building-plans/walls-and-rooms)                |
+| Indiquer dans quel sens s’ouvre une porte, ou à quelle hauteur est une fenêtre | [Portes et fenêtres](/fr/core/building-plans/doors-and-windows)          |
+| Décrire la structure : poteaux, poutres, chaînages                             | [Poteaux et poutres](/fr/core/building-plans/columns-and-beams)          |
+| Voir ce que montre chaque vue                                                  | [Plan, Front et 3D](/fr/core/building-plans/views)                       |
+| Dessiner depuis un script, le terminal ou une IA                               | [Commandes](/fr/core/building-plans/commands)                            |
+| Lire les pièces et leurs mesures dans un enregistrement                        | [Ce qu’un plan enregistre](/fr/core/building-plans/saved-record)         |

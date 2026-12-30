@@ -94,7 +94,10 @@ function headingText(line) {
     .replace(/\s+#+\s*$/, "")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-  return stripTags(withoutLinks).replace(/[`*_~]/g, "")
+  // An underscore inside a word, as in `measurement_system`, is not emphasis, and stays in the id.
+  return stripTags(withoutLinks)
+    .replace(/[`*~]/g, "")
+    .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, "")
 }
 
 function headingAnchors(source) {

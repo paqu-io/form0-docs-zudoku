@@ -1,0 +1,318 @@
+---
+title: Aggiungere una pianta a un modulo
+description: Metti la pianta di un edificio nel tuo schema, fai le tue domande su stanze e pareti e usa le sue misure nei calcoli.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+Partiamo da un modulo che contiene solo una pianta. Poi aggiungiamo una domanda a ogni stanza e un calcolo che usa la sua
+superficie. Dopo vengono le opzioni per le pareti.
+
+## Cominciare con un solo elemento
+
+Aggiungi una `BuildingPlanSection` agli `elements` del tuo modulo:
+
+```json
+{
+  "type": "BuildingPlanSection",
+  "key": "house_plan",
+  "data_name": "house_plan",
+  "label": "House plan",
+  "description": null,
+  "description_mode": null,
+  "visible": true,
+  "visible_conditions": null,
+  "read_only": false,
+  "read_only_conditions": null,
+  "node_overrides": null
+}
+```
+
+La pianta funziona già. Si possono disegnare piani, stanze, pareti, porte, finestre, pilastri e travi, e form0 fa già le
+domande di base su ognuno: il nome di una stanza, lo spessore di una parete, la larghezza di una porta. [L'elenco
+completo](#che-cosa-chiede-già-form0) è più in basso.
+
+## Fare le tue domande
+
+Le tue domande vanno in `node_overrides`, sotto il tipo di elemento a cui si riferiscono. Questo modulo chiede in che
+condizioni è ogni stanza, e calcola quanto pavimento ordinare per lei:
+
+```json title="house-survey.form0.json"
+{
+  "form": {
+    "name": "House survey",
+    "elements": [
+      {
+        "type": "BuildingPlanSection",
+        "key": "house_plan",
+        "data_name": "house_plan",
+        "label": "House plan",
+        "description": null,
+        "description_mode": null,
+        "visible": true,
+        "visible_conditions": null,
+        "read_only": false,
+        "read_only_conditions": null,
+        "node_overrides": {
+          "rooms": {
+            "extra_elements": [
+              {
+                "type": "SingleChoiceField",
+                "key": "room_condition",
+                "data_name": "room_condition",
+                "label": "Condition",
+                "display": "default",
+                "description": null,
+                "description_mode": null,
+                "required": true,
+                "required_conditions": null,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": false,
+                "read_only_conditions": null,
+                "default_value": null,
+                "allow_other": false,
+                "choices": [
+                  {
+                    "value": "good",
+                    "label": "Good"
+                  },
+                  {
+                    "value": "repair",
+                    "label": "Needs repair"
+                  }
+                ],
+                "is_searchable": false,
+                "is_searchable_mode": null,
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              },
+              {
+                "type": "CalculatedField",
+                "key": "flooring_to_order",
+                "data_name": "flooring_to_order",
+                "label": "Flooring to order (m²)",
+                "display": {
+                  "style": "numeric"
+                },
+                "description": null,
+                "description_mode": null,
+                "required": false,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": true,
+                "calculate": "SETRESULT(ROUND($room_area * 1.1, 1))",
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+Sono campi normali, quindi qui funziona tutto quello che conosci del resto del modulo: condizioni, valori predefiniti,
+scelte, sezioni. Puoi anche aggiungere una `RepeatableSection`, per esempio per elencare i difetti trovati in una stanza.
+
+### Provalo
+
+Ti serve [form0-cli](/it/cli/install-update).
+
+<Stepper toc={false}>
+
+1. Scarica il modulo e avvia l'anteprima:
+
+   ```bash
+   curl -O https://docs.form0.dev/examples/house-survey.form0.json
+   form0 serve house-survey.form0.json
+   ```
+
+1. Apri `http://localhost:3030` e fai clic su **Add Piani**.
+
+1. Fai clic su **Draw Room** e trascina un rettangolo sulla griglia.
+
+1. Trova la stanza sotto **Locali** e fai clic su **Modifica**. **Condition** è la domanda che hai aggiunto. **Flooring to
+   order (m²)** è la superficie della tua stanza più il 10%.
+
+</Stepper>
+
+## Usare la superficie di una stanza in un calcolo
+
+Il pavimento del modulo qui sopra viene da questa riga:
+
+```js
+SETRESULT(ROUND($room_area * 1.1, 1))
+```
+
+`room_area` è uno dei campi che form0 compila a partire dal disegno. Lo leggi con il suo nome, come qualsiasi altro campo,
+e cambia quando qualcuno sposta una parete.
+
+<Callout type="info" title="Piedi e pollici">
+  Per mostrare la pianta in piedi e pollici, imposta
+  [`measurement_system`](/it/core/schema/form-attributes#measurement_system) su `imperial` nel
+  modulo. Nei calcoli e nel record, le superfici restano in metri quadrati e le lunghezze in metri.
+</Callout>
+
+Un campo su una stanza può leggere la stanza in cui si trova e il piano di quella stanza, come per ogni
+[riga dentro un'altra](/it/core/engine/parent-child-scopes). I nomi di tutti i campi sono in
+[Cosa salva una pianta](/it/core/building-plans/saved-record).
+
+## Fare domande sulle pareti
+
+Una parete ha due facce, e spesso una stanza diversa da ogni parte. Per ogni domanda sulle pareti, decidi quindi se vuoi
+una risposta per la parete o una per ogni faccia:
+
+| La domanda riguarda          | Quante risposte         | `scope`         |
+| ---------------------------- | ----------------------- | --------------- |
+| Materiale o isolamento       | Una per l'intera parete | `physical_wall` |
+| Pittura, piastrelle, umidità | Una per ogni faccia     | `wall_face`     |
+
+Il materiale di una parete è lo stesso visto da entrambe le stanze. Imposta `scope` su `physical_wall`, e le due stanze
+mostrano la stessa risposta:
+
+```json
+"walls": {
+  "extra_elements": [
+    {
+      "type": "SingleChoiceField",
+      "key": "wall_material",
+      "data_name": "wall_material",
+      "label": "Material",
+      "choices": [
+        { "value": "brick", "label": "Brick" },
+        { "value": "timber_frame", "label": "Timber frame" }
+      ],
+      "building_plan": { "scope": "physical_wall" }
+    }
+  ]
+}
+```
+
+<Callout type="note" title="Esempi più brevi">
+  Da qui in poi, gli esempi omettono gli attributi necessari a ogni campo, come `required`. Il
+  modulo all'inizio della pagina li ha tutti.
+</Callout>
+
+La pittura o l'umidità possono essere diverse su ogni faccia. Per questo c'è `wall_face`, che è anche quello che ottieni se
+ometti `scope`: ogni faccia ha la sua risposta. In una parete esterna non c'è una seconda stanza, quindi form0 aggiunge un
+secondo campo per l'esterno. Ha il nome del tuo più `_outside`, per esempio `wall_finish_outside`.
+
+### Compilare un intero piano in una volta
+
+In quasi tutte le case le pareti sono per lo più uguali, e nessuno vuole rispondere venti volte alla stessa domanda. Falla
+una volta sola sul piano, e passa la risposta alle pareti:
+
+```json
+"floors": {
+  "extra_elements": [
+    {
+      "type": "SingleChoiceField",
+      "key": "typical_wall_material",
+      "data_name": "typical_wall_material",
+      "label": "Typical wall material",
+      "choices": [
+        { "value": "brick", "label": "Brick" },
+        { "value": "timber_frame", "label": "Timber frame" }
+      ],
+      "building_plan": {
+        "property": "wall_material",
+        "scope": "physical_wall",
+        "inherit_to": "walls"
+      }
+    }
+  ]
+}
+```
+
+`inherit_to` dice dove va la risposta, e `property` quale campo la riceve. Ora ogni parete parte in mattoni, con
+l'indicazione **Valore del piano**. Se una è in legno, cambi solo quella parete, e **Ripristina** le ridà la risposta del
+piano.
+
+<EngineDiagram name="plan-defaults">
+
+```mermaid
+flowchart LR
+  F["Floor<br/>Typical wall material: Brick"]
+  F -->|floor default| W1["W1: Brick"]
+  F -->|floor default| W2["W2: Brick"]
+  F -.- W3["W3: Timber frame<br/>its own answer"]
+```
+
+</EngineDiagram>
+
+<Callout type="caution" title="I due campi devono corrispondere">
+  Stesso tipo, stesse scelte, stesso `scope`. Se non corrispondono, form0 rifiuta lo schema e te lo
+  dice.
+</Callout>
+
+Altre cose da sapere:
+
+- Puoi omettere il campo sulle pareti. In quel caso form0 ne aggiunge uno come quello del piano.
+- Anche una stanza può passare risposte, e prevale sul suo piano.
+- Funziona per testo, numeri, sì/no, scelte, date e orari, ma non per i campi dentro un elenco.
+
+### Chiedere solo delle pareti esterne
+
+L'isolamento di solito conta solo sulle pareti esterne. `applies_to` nasconde la domanda in tutte le altre:
+
+```json
+"building_plan": {
+  "scope": "physical_wall",
+  "applies_to": { "exposure": "exterior" }
+}
+```
+
+Non devi dire quali pareti sono esterne. form0 lo ricava dal disegno: se c'è una stanza da una parte sola, la parete è
+esterna. Disegna un'altra stanza contro di essa, e diventa interna.
+
+## Che cosa chiede già form0
+
+Questi campi ci sono sempre, tradotti nelle lingue supportate da form0. Non puoi toglierli né cambiarli. I nomi a sinistra
+sono quelli da usare in `node_overrides`.
+
+| Nome         | Campi                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `floors`     | Nome, numero, quota, altezza libera, spessore tipico delle pareti interne ed esterne, intonaco, cordolo, fascia architravi, fascia davanzali |
+| `rooms`      | Nome, quota, altezza libera, superficie, perimetro                                                                                           |
+| `walls`      | Etichetta, lunghezza, altezza, spessore, intonaco, cordolo, fascia architravi, fascia davanzali                                              |
+| `doors`      | Etichetta, distanza dall'inizio della parete, larghezza, altezza, lato cerniere, verso di apertura                                           |
+| `windows`    | Come una porta, più l'altezza del davanzale e il tipo                                                                                        |
+| `wall_beams` | Etichetta, distanza dall'inizio della parete, lunghezza, larghezza, altezza, altezza dell'intradosso                                         |
+| `columns`    | Etichetta, larghezza, profondità, altezza                                                                                                    |
+| `beams`      | Etichetta, lunghezza, larghezza, altezza, altezza dell'intradosso                                                                            |
+| `objects`    | Nome                                                                                                                                         |
+
+Anche qui le risposte del piano fanno da valori predefiniti: imposta una volta lo spessore delle pareti, e tutte lo seguono.
+Superfici e lunghezze vengono dal disegno, quindi nessuno le scrive.
+
+## Tutte le opzioni
+
+Sotto ogni nome in `node_overrides`:
+
+| Opzione              | A che cosa serve                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `extra_elements`     | I tuoi campi, sezioni ed elenchi, nell'ordine che vuoi.                                                       |
+| `property_overrides` | Cambia l'etichetta, le condizioni o la posizione di un campo che form0 ha aggiunto per ricevere una risposta. |
+| `system_bindings`    | Passa uno dei campi di form0 da un piano, una stanza o una parete, come fa `inherit_to` con i tuoi.           |
+
+Nel `building_plan` di un campo:
+
+| Opzione      | Valori                                                                                                                           | Se la ometti                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `scope`      | `wall_face` o `physical_wall`                                                                                                    | `wall_face`                     |
+| `property`   | Il campo che riceve la risposta                                                                                                  | Il `data_name` del campo stesso |
+| `inherit_to` | Gli elementi che ricevono la risposta                                                                                            | Non viene passato nulla         |
+| `applies_to` | `exposure`: `interior` o `exterior`. `surface`: `room` o `outside`. `conditions` su campi dell'elemento o di ciò che lo contiene | Appare ovunque                  |
+| `on_split`   | `copy` o `confirm`                                                                                                               | `confirm`                       |
+
+`on_split` serve quando qualcuno taglia una parete in due. Nelle app React e React Native, entrambe le parti conservano
+sempre la risposta. Quando una pianta viene modificata con i [comandi](/it/core/building-plans/commands), `copy` fa lo stesso, e
+`confirm` prima chiede.

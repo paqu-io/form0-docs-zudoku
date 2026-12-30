@@ -1,0 +1,130 @@
+---
+title: Muros y habitaciones
+description: Cómo encajan plantas, habitaciones y muros en un plano, y qué pasa con un muro que comparten dos habitaciones.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Una casa se dibuja habitación por habitación: primero la sala de estar, después la cocina de al lado. Los
+muros no los dibujas, porque cada habitación trae los suyos. Esta página explica qué hace form0 con esos
+muros, y te ayuda a decidir [qué preguntar sobre ellos](/es/core/building-plans/add-to-a-form#pregunta-por-los-muros).
+
+## Empieza por una planta
+
+Cada habitación pertenece a una planta, así que lo primero es añadir una. form0 pide su nombre, como **Planta
+baja** o **Sótano**, y unas pocas medidas que suelen ser iguales en toda la planta:
+
+| Campo                                        | Qué escribir                                                                                                                 | Por ejemplo                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Cota de la planta**                        | A qué altura está la planta. La [vista 3D](/es/core/building-plans/views#3d) la necesita para colocar una planta sobre otra. | 0 para la planta baja, 3 m para la de encima, -2,5 m para un sótano |
+| **Altura libre estructural**                 | Desde el suelo acabado hasta la estructura de arriba, sin contar un falso techo.                                             | 2,7 m                                                               |
+| **Espesor predominante de muros interiores** | Cuánto miden de grueso la mayoría de los muros interiores.                                                                   | 120 mm                                                              |
+| **Espesor predominante de muros exteriores** | Cuánto miden de grueso la mayoría de los muros exteriores.                                                                   | 300 mm                                                              |
+
+<Callout type="tip" title="Son solo un punto de partida">
+  Si una habitación es más baja que las demás, cambia su altura y los muros que la rodean la siguen.
+  Si un muro es más grueso, cambia ese muro. Un botón **Restablecer** recupera el valor de la
+  planta.
+</Callout>
+
+## Dibuja una habitación
+
+![La sala de estar, seleccionada, con la longitud de cada muro escrita por dentro](/core/assets/building-plans/room.webp)
+
+Arrastra un rectángulo y ya tienes una habitación. Las longitudes que ves son interiores, de muro a muro, las
+que leerías en una cinta métrica. La superficie también es lo que hay entre los muros. Un pilar o un muro
+corto que esté en la habitación no se resta.
+
+Las habitaciones no tienen por qué ser rectangulares. La sala de estar de arriba tiene una esquina cortada.
+Para darle esa forma, divide el muro de arriba donde empieza el corte y arrastra la esquina hacia abajo por
+el otro muro: el muro se dobla donde lo has dividido.
+
+Dos habitaciones no pueden solaparse. Entre ellas hay un muro que comparten, o espacio suficiente para que
+cada una tenga el suyo. Si no lo hay, form0 rechaza el cambio y dice por qué.
+
+## Dos habitaciones, un muro
+
+![El muro entre la sala de estar y la cocina, seleccionado desde la sala de estar](/core/assets/building-plans/shared-wall.webp)
+
+Cuando dibujas una habitación contra otra, sus dos muros se convierten en uno. El de la imagen se llama
+**W2**, y está en la lista de muros de la sala de estar y en la de la cocina. Sigue siendo un solo muro, así
+que si alguien lo hace más grueso en la cocina, también lo es en la sala de estar.
+
+form0 nombra los muros en el orden en que se dibujan: W1, W2, W3. Se puede cambiar un nombre por otro mejor,
+como «Muro norte».
+
+Un muro exterior tiene el espesor exterior de la planta. En cuanto hay una habitación al otro lado, es un muro
+interior y toma el espesor interior.
+
+Lo que pasa al cambiar un muro compartido depende de lo que hagas. Aquí estás en la cocina, y el vestíbulo es
+la habitación que hay detrás del muro:
+
+<EngineDiagram name="shared-wall">
+
+```mermaid
+flowchart LR
+  A["At first<br/>Kitchen | wall | Hall"]
+  A -->|make it thicker| B["The kitchen keeps its size,<br/>the hall gets smaller"]
+  A -->|push it into the hall| C["The kitchen gets larger,<br/>the hall gets smaller"]
+  A -->|pull it away from the hall| D["The hall keeps its size,<br/>the wall gets thicker"]
+```
+
+</EngineDiagram>
+
+| Qué haces                   | Tu habitación      | La otra habitación | El muro                                                                             |
+| --------------------------- | ------------------ | ------------------ | ----------------------------------------------------------------------------------- |
+| Hacerlo más grueso          | Conserva su tamaño | Se reduce          | Crece hacia la otra habitación                                                      |
+| Empujarlo                   | Crece              | Se reduce          | Conserva su espesor                                                                 |
+| Tirar de él                 | Se reduce          | Conserva su tamaño | Se hace más grueso, hasta 70 cm. Si tiras más, cada habitación tiene su propio muro |
+| Eliminar la otra habitación | Conserva su tamaño | Desaparece         | Se queda, con sus puertas y ventanas, y vuelve a ser exterior                       |
+
+<Callout type="note" title="Dos habitaciones de alturas distintas">
+  Si la cocina mide 2,4 m de alto y el dormitorio 2,7 m, form0 pregunta qué altura es la correcta
+  para el muro que las separa.
+</Callout>
+
+### Cuando solo se comparte una parte
+
+Supón que tienes un pasillo de 6 m y dibujas un baño de 2 m de ancho contra el centro de su muro largo. La
+parte central del muro queda ahora dentro de la casa, y los dos extremos siguen dando al jardín. Por eso form0
+lo divide en tres muros, **W3**, **W3.1** y **W3.2**, cada uno con su espesor y sus respuestas. Si preguntas
+por el aislamiento solo en los muros exteriores, la pregunta aparece en los dos extremos y no en el centro.
+
+Si vuelves a alejar el baño, los tres vuelven a ser un solo muro, siempre que nadie les haya dado respuestas
+distintas mientras tanto.
+
+## Divide tú un muro
+
+Un muro puede cambiar a mitad de camino: ladrillo hasta un punto y madera a partir de ahí. **Split** corta el
+muro en dos en ese punto, y cada parte tiene sus propias respuestas. **Rejoin** vuelve a unirlo. Para eso, las
+dos partes deben tener las mismas respuestas. Si no las tienen, form0 te dice en qué se diferencian.
+
+<Callout type="info" title="Las puertas y las ventanas no se cortan">
+  No puedes dividir un muro en medio de una puerta o de una ventana.
+</Callout>
+
+## Un muro dentro de una habitación
+
+![La cocina, con un muro corto que empieza en el muro exterior y termina dentro de la habitación](/core/assets/building-plans/free-wall.webp)
+
+La cocina tiene un tabique corto que no llega al otro lado, así que sigue siendo una sola habitación. Eso es un
+muro libre. Puede estar en cualquier sitio de una habitación, tocar o no los demás muros, y tener puertas y
+ventanas. Sus dos caras dan a la misma habitación, por eso el formulario las llama **Este lado** y **Otro
+lado**.
+
+## Enlucido
+
+![La esquina de una casa con una capa fina de enlucido por dentro y por fuera de los muros](/core/assets/building-plans/plaster.webp)
+
+Si necesitas saber algo del enlucido, indica en la planta si los muros lo tienen y qué espesor tiene, una vez
+para el interior y otra para el exterior. Cualquier muro puede ser distinto. El enlucido se dibuja como una
+banda fina sobre el muro. Las longitudes y las superficies se siguen midiendo hasta el muro sin enlucir, así
+que no cambian cuando lo añades.
+
+## Cuando algo ya no cabe
+
+A veces un cambio no deja sitio a lo que ya estaba. Si acortas tanto un muro que su ventana no cabe, form0
+pregunta antes de hacer nada: quitar la ventana o dejar el plano como estaba. También pregunta cuando está a
+punto de desaparecer un muro que tiene respuestas propias.

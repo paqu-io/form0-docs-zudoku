@@ -1,0 +1,127 @@
+---
+title: Walls and rooms
+description: How floors, rooms and walls fit together in a building plan, and what happens to a wall that two rooms share.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+You draw a house room by room: the living room first, then the kitchen next to it. You don't draw the
+walls, because each room brings its own. This page explains what form0 does with those walls, which helps
+when you decide [what to ask about them](/core/building-plans/add-to-a-form#ask-about-walls).
+
+## Start with a floor
+
+Every room belongs to a floor, so people add a floor first. form0 asks for its name, such as **Ground
+floor** or **Basement floor**, and for a few measures that are usually the same in the whole floor:
+
+| Field                                   | What to enter                                                                                                    | For example                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Story elevation**                     | How high the floor is. The [3D view](/core/building-plans/views#3d) needs it to put one floor on top of another. | 0 for the ground floor, 3 m for the one above, -2.5 m for a basement |
+| **Structural clear height**             | From the finished floor up to the structure above it, ignoring a false ceiling.                                  | 2.7 m                                                                |
+| **Interior predominant wall thickness** | How thick most inside walls are.                                                                                 | 120 mm                                                               |
+| **Exterior predominant wall thickness** | How thick most outside walls are.                                                                                | 300 mm                                                               |
+
+<Callout type="tip" title="These are only starting points">
+  If one room is lower than the others, change its height, and the walls around it follow. If one
+  wall is thicker, change that wall. A **Reset** button brings back the floor's value.
+</Callout>
+
+## Draw a room
+
+![The living room, selected, with the length of each wall written inside it](/core/assets/building-plans/room.webp)
+
+Drag a rectangle and you have a room. The lengths you see are inside lengths, from wall to wall, the ones
+you'd read on a tape measure. The area is also what's between the walls. A column or a short wall standing
+in the room isn't taken away from it.
+
+Rooms don't have to be rectangles. The living room above has a corner cut off. To get that shape, split
+the top wall where the cut starts, then drag the corner down along the other wall: the wall bends where
+you split it.
+
+Two rooms can't overlap. Between them there's either one wall that they share, or enough space for each to
+have its own. If there isn't, form0 refuses the change and says why.
+
+## Two rooms, one wall
+
+![The wall between the living room and the kitchen, selected from the living room](/core/assets/building-plans/shared-wall.webp)
+
+When you draw a room against another one, their two walls become one. The wall in this picture is called
+**W2**, and it's in the list of walls of both the living room and the kitchen. It's still one wall, so if
+someone makes it thicker in the kitchen, it's thicker in the living room too.
+
+form0 names walls in the order they're drawn: W1, W2, W3. People can replace a name with a better one, like
+"North wall".
+
+An outside wall has the floor's outside thickness. Once there's a room on the other side, it's an inside
+wall, and takes the inside thickness.
+
+What happens when you change a shared wall depends on what you do. Here you're in the kitchen, and the hall
+is the room behind the wall:
+
+<EngineDiagram name="shared-wall">
+
+```mermaid
+flowchart LR
+  A["At first<br/>Kitchen | wall | Hall"]
+  A -->|make it thicker| B["The kitchen keeps its size,<br/>the hall gets smaller"]
+  A -->|push it into the hall| C["The kitchen gets larger,<br/>the hall gets smaller"]
+  A -->|pull it away from the hall| D["The hall keeps its size,<br/>the wall gets thicker"]
+```
+
+</EngineDiagram>
+
+| What you do           | Your room      | The other room | The wall                                                                         |
+| --------------------- | -------------- | -------------- | -------------------------------------------------------------------------------- |
+| Make it thicker       | Keeps its size | Gets smaller   | Grows into the other room                                                        |
+| Push it               | Gets larger    | Gets smaller   | Keeps its thickness                                                              |
+| Pull it               | Gets smaller   | Keeps its size | Gets thicker, up to 70 cm. If you pull further, each room gets a wall of its own |
+| Delete the other room | Keeps its size | Is gone        | Stays, with its doors and windows, and is an outside wall again                  |
+
+<Callout type="note" title="Two rooms with different heights">
+  If the kitchen is 2.4 m high and the bedroom 2.7 m, form0 asks which height is right for the wall
+  between them.
+</Callout>
+
+### When only a part is shared
+
+Say you have a hall 6 m long, and you draw a 2 m wide bathroom against the middle of its long wall. The
+middle part of the wall is now inside the house, and the two ends still face the garden. So form0 divides
+it into three walls, **W3**, **W3.1** and **W3.2**, each with its own thickness and answers. If you ask
+about insulation on outside walls only, the question comes up for the two ends and not for the middle.
+
+If you move the bathroom away again, the three go back to being one wall, as long as nobody gave them
+different answers in the meantime.
+
+## Split a wall yourself
+
+A wall can change halfway along: brick up to a point, and timber from there on. **Split** cuts the wall in
+two at that point, and each part gets its own answers. **Rejoin** makes it one wall again. Both parts must
+have the same answers for that. If they don't, form0 tells you what's different.
+
+<Callout type="info" title="Doors and windows stay whole">
+  You can't split a wall in the middle of a door or a window.
+</Callout>
+
+## A wall inside a room
+
+![The kitchen, with a short wall that starts at the outside wall and stops in the room](/core/assets/building-plans/free-wall.webp)
+
+The kitchen has a short partition that doesn't reach the other side, so it's still one room. That's a free
+wall. It can stand anywhere in a room, touch the other walls or not, and have doors and windows. Both of
+its sides face the same room, so the form calls them **This side** and **Other side**.
+
+## Plaster
+
+![The corner of a house with a thin band of plaster inside and outside the walls](/core/assets/building-plans/plaster.webp)
+
+If you need to know about plaster, say on the floor whether the walls have it and how thick it is, once
+for the inside and once for the outside. Any wall can differ. Plaster is drawn as a thin band on the wall.
+Lengths and areas are still measured to the bare wall, so they don't change when you add it.
+
+## When something no longer fits
+
+Sometimes a change leaves no place for what's already there. If you make a wall so short that its window
+doesn't fit, form0 asks before it does anything: remove the window, or keep the plan as it was. It also asks
+when a wall that has its own answers is about to disappear.

@@ -1,0 +1,64 @@
+---
+title: Plan, Front e 3D
+description: I tre modi di guardare una pianta, che cosa mostra ognuno e dove puoi usarli.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Una pianta vista dall'alto ti dice dov'è una finestra, ma non a che altezza. Per questo sopra il disegno c'è un selettore con
+tre viste: **Plan**, **Front** e **3D**. Si disegna in Plan. Le altre due servono per guardare, e aiutano a notare un errore,
+come una trave che passa proprio davanti a una finestra.
+
+## Plan
+
+![Il piano superiore dall'alto; sottili linee grigie mostrano le pareti e il pilastro del piano sottostante](/core/assets/building-plans/upper-floor.webp)
+
+È un piano visto dall'alto, ed è qui che si aggiungono stanze, si spostano pareti e si scrivono lunghezze. Le sottili linee grigie
+sono le pareti e il pilastro del piano sottostante, così puoi disegnare le pareti di sopra esattamente sopra quelle di sotto.
+
+Il disegno può essere fitto, quindi il menu **Show** permette di nasconderne una parte:
+
+| Nel menu        | Che cos'è                                                                                                                                   | All'inizio |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| **Lengths**     | Le lunghezze della stanza selezionata                                                                                                       | Visibile   |
+| **Plaster**     | Una fascia sottile sulle pareti che hanno l'intonaco                                                                                        | Visibile   |
+| **Floor below** | Le sottili linee grigie dell'immagine qui sopra                                                                                             | Visibile   |
+| **Beams**       | Le travi che attraversano una stanza e quelle lungo una parete                                                                              | Visibile   |
+| **Bands**       | [Cordoli, fasce architravi e fasce davanzali](/it/core/building-plans/columns-and-beams#fasce-intorno-a-un-intero-piano) su tutte le pareti | Nascosto   |
+
+## Front
+
+![Una parete del soggiorno vista dall'interno, con la sua porta, le altezze a sinistra e le larghezze sotto](/core/assets/building-plans/front.webp)
+
+In Front sei dentro una stanza e guardi una delle sue pareti. Le altezze dal pavimento sono a sinistra, e le larghezze sotto. Due
+frecce ti portano alla parete successiva, come se girassi su te stesso nella stanza.
+
+Front deve sapere di quale parete si tratta. Funziona quando hai aperto una stanza, una parete o qualcosa che sta su una parete: una
+porta, una finestra o una trave. Una parete di cui nessuno ha indicato l'altezza non si può disegnare.
+
+## 3D
+
+![La casa in 3D: il piano superiore, appoggiato sul piano terra](/core/assets/building-plans/3d.webp)
+
+Il 3D mette tutto alla sua altezza reale: pareti, porte, finestre, pilastri, travi e fasce. Puoi far girare la casa, e le pareti tra
+te e le stanze sfumano per farti vedere l'interno.
+
+Ci sono anche i piani sotto quello che stai guardando, ognuno alla sua quota. Puoi nasconderli nel menu **Show**.
+
+<Callout type="info" title="Manca qualcosa in 3D?">
+  Senza la sua altezza, il 3D non può collocare un elemento, quindi lo omette, e una riga sul
+  disegno dice quale. Lo stesso vale per un piano senza quota.
+</Callout>
+
+## Dove puoi usarle
+
+|                     | Plan | Front | 3D                                                                                                                              |
+| ------------------- | ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------- |
+| React               | Sì   | Sì    | Sì, nei browser con WebGL                                                                                                       |
+| React Native        | Sì   | Sì    | Sì, quando la tua applicazione [passa il componente che lo disegna](/it/bindings/react-native/install-render#disegna-le-piante) |
+| Anteprima della CLI | Sì   | No    | No                                                                                                                              |
+
+Come muoversi in ogni vista, con il mouse o con le dita, è spiegato in
+[Lavorare sul canvas](/it/core/fields/containers#lavorare-sul-canvas).

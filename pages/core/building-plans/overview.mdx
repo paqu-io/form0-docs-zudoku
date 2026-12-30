@@ -1,0 +1,110 @@
+---
+title: Building plans
+description: Let people draw a building inside your form, and answer questions about its rooms, walls, doors and windows.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+When you inspect a house, writing "damp" isn't enough. You need to know which wall, and in which room.
+With a building plan, people draw the house inside your form, then tap a room or a wall and answer the
+questions you ask about it.
+
+![The ground floor of a small house, drawn from above: living room, kitchen, hall and toilet, with doors, windows, a column and a beam](/core/assets/building-plans/plan.webp)
+
+This is the ground floor of a small house with two floors. We use it in all these pages.
+
+## Your first plan
+
+You can have a plan on your screen in a few minutes. There are three ways to begin.
+
+### Open the example house
+
+Run `form0`, enter `init`, and choose the web or the mobile app. The app comes with a form called
+**Building Condition Survey**, and the house in the picture is already drawn in it. Open the form, go to
+**Building layout**, and try things out: drag a wall, add a window, look at it in 3D.
+
+### Add a plan to your own form
+
+A plan is one element in your schema, a `BuildingPlanSection`. Add it, and people can draw. The next page,
+[Add a plan to a form](/core/building-plans/add-to-a-form), has a small form you can copy and run.
+
+### Describe the building to an AI
+
+You don't have to draw by hand. Open your form in the CLI's AI mode with `form0 ai house-survey.form0.json`,
+enter `/fill`, and say what the building looks like:
+
+```ansi
+form0(fill,ai)> The ground floor has a kitchen, 4 by 3 metres, and a hall 1.5 metres wide on its right. There's a door between them, and a window at the top of the kitchen.
+```
+
+The model draws it by running commands, the same ones you can type yourself or send from your code. For
+this house they could be:
+
+```ansi
+add floor floor_name=ground_floor
+add room --rectangle 0 0 4 3 room_name=kitchen
+add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall
+add door #4 --width 0.8
+add window #3 --width 1.2
+```
+
+You see each command and what it changed. To set up a model, see
+[Fill in forms with AI](/cli/ai-authoring/fill-in-forms).
+
+<Callout type="tip" title="Try things out freely">
+  If the result isn't what you meant, `/undo` takes the whole request back. Nothing is saved until
+  you save it.
+</Callout>
+
+## What people can draw
+
+| Element                     | Good to know                                                                              |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| Floor                       | Has its own elevation, and holds the rooms.                                               |
+| Room                        | Can have any shape with straight sides. Its walls are drawn with it.                      |
+| Wall                        | Two rooms next to each other share the wall between them, so you only describe it once.   |
+| Free wall                   | Stands inside a room, like the short partition in the kitchen above.                      |
+| Door and window             | Sit on a wall. A door between two rooms belongs to both.                                  |
+| Column and beam             | Sit in a room. A beam can also follow a wall.                                             |
+| Ring, lintel and sill bands | Beams that run along all the walls of a floor.                                            |
+| Object                      | Anything else in a room you want to ask about, like a boiler. It's listed, but not drawn. |
+
+<Callout type="info" title="Stairs, roofs and curved walls">
+  Walls are always straight, and there's no element for stairs or sloped roofs. For a staircase,
+  draw the space it takes up as part of the hall.
+</Callout>
+
+## Three ways to look at it
+
+People draw in **Plan**, which shows a floor from above. **Front** shows one wall as you'd see it standing
+in the room, which helps with heights: a window sill, the top of a door, a beam. **3D** shows a whole
+floor on top of the ones below it.
+
+![The same house in 3D: the upper floor, standing on the ground floor](/core/assets/building-plans/3d.webp)
+
+React and React Native have all three. On React Native, 3D needs one more component from your app. The CLI
+preview only has Plan. How to draw, with a mouse or with your fingers, is in
+[Work on the canvas](/core/fields/containers#work-on-the-canvas).
+
+## What you can do with the drawing
+
+A plan is saved as part of the record. Every room, wall, door and window is in there, with its answers and
+its real measures, so the rest of your form can use them:
+
+- work out how much flooring to order [from a room's area](/core/building-plans/add-to-a-form#use-a-rooms-area-in-a-calculation)
+- [run an event](/core/builtins/events-overview#events-in-a-building-plan) when someone changes the width of a door
+- [export the house](/exporters/overview) to IFC, to open it in BIM software, or to BOT, for linked data
+
+## Where to go next
+
+| If you want to                                        | Read                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------- |
+| Put a plan in your form, and ask your own questions   | [Add a plan to a form](/core/building-plans/add-to-a-form)  |
+| Know what happens to a wall between two rooms         | [Walls and rooms](/core/building-plans/walls-and-rooms)     |
+| Say which way a door opens, or how high a window is   | [Doors and windows](/core/building-plans/doors-and-windows) |
+| Describe the structure: columns, beams, ring beams    | [Columns and beams](/core/building-plans/columns-and-beams) |
+| See what each view shows                              | [Plan, Front and 3D](/core/building-plans/views)            |
+| Draw from a script, the terminal or an AI             | [Commands](/core/building-plans/commands)                   |
+| Read the rooms and their measures from a saved record | [What a plan saves](/core/building-plans/saved-record)      |

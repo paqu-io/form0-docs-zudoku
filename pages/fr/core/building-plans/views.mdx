@@ -1,0 +1,67 @@
+---
+title: Plan, Front et 3D
+description: Les trois façons de regarder un plan, ce que montre chacune et où vous pouvez les utiliser.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un plan vu de dessus vous dit où se trouve une fenêtre, mais pas à quelle hauteur. C’est pourquoi il y a au-dessus du
+dessin un sélecteur avec trois vues : **Plan**, **Front** et **3D**. On dessine dans Plan. Les deux autres servent à
+regarder, et aident à remarquer une erreur, comme une poutre qui passe juste devant une fenêtre.
+
+## Plan
+
+![L’étage vu de dessus ; de fins traits gris montrent les murs et le poteau du niveau inférieur](/core/assets/building-plans/upper-floor.webp)
+
+C’est un niveau vu de dessus, et c’est là qu’on ajoute des pièces, qu’on déplace des murs et qu’on saisit des longueurs.
+Les fins traits gris sont les murs et le poteau du niveau inférieur, pour que vous puissiez dessiner les murs de l’étage
+exactement au-dessus de ceux du bas.
+
+Le dessin peut être chargé : le menu **Show** permet donc d’en masquer une partie :
+
+| Dans le menu    | Ce que c’est                                                                                                                                    | Au départ |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| **Lengths**     | Les longueurs de la pièce sélectionnée                                                                                                          | Affiché   |
+| **Plaster**     | Une mince bande sur les murs qui ont un enduit                                                                                                  | Affiché   |
+| **Floor below** | Les fins traits gris de l’image ci-dessus                                                                                                       | Affiché   |
+| **Beams**       | Les poutres à travers une pièce et le long d’un mur                                                                                             | Affiché   |
+| **Bands**       | [Chaînages, bandeaux de linteau et d’allège](/fr/core/building-plans/columns-and-beams#des-bandeaux-autour-dun-niveau-entier) sur tous les murs | Masqué    |
+
+## Front
+
+![Un mur du séjour vu de l’intérieur, avec sa porte, les hauteurs à gauche et les largeurs en dessous](/core/assets/building-plans/front.webp)
+
+Dans Front, vous êtes dans une pièce et vous regardez l’un de ses murs. Les hauteurs depuis le sol sont à gauche, et les
+largeurs en dessous. Deux flèches vous mènent au mur suivant, comme si vous tourniez sur vous-même dans la pièce.
+
+Front doit savoir de quel mur il s’agit. Il fonctionne dès que vous avez ouvert une pièce, un mur, ou quelque chose qui
+est sur un mur : une porte, une fenêtre ou une poutre. Un mur dont personne n’a indiqué la hauteur ne peut pas être
+dessiné.
+
+## 3D
+
+![La maison en 3D : l’étage, posé sur le rez-de-chaussée](/core/assets/building-plans/3d.webp)
+
+La 3D place tout à sa vraie hauteur : murs, portes, fenêtres, poteaux, poutres et bandeaux. Vous pouvez faire tourner la
+maison, et les murs qui se trouvent entre vous et les pièces s’estompent pour vous laisser voir l’intérieur.
+
+Les niveaux situés sous celui que vous regardez sont là aussi, chacun à son altitude. Vous pouvez les masquer dans le
+menu **Show**.
+
+<Callout type="info" title="Il manque quelque chose en 3D ?">
+  Sans sa hauteur, la 3D ne peut pas placer un élément : elle l’omet donc, et une ligne sur le
+  dessin dit lequel. Il en va de même pour un niveau sans altitude.
+</Callout>
+
+## Où vous pouvez les utiliser
+
+|                  | Plan | Front | 3D                                                                                                                                          |
+| ---------------- | ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| React            | Oui  | Oui   | Oui, dans les navigateurs avec WebGL                                                                                                        |
+| React Native     | Oui  | Oui   | Oui, dès que votre application [passe le composant qui la dessine](/fr/bindings/react-native/install-render#afficher-les-plans-de-bâtiment) |
+| Aperçu de la CLI | Oui  | Non   | Non                                                                                                                                         |
+
+La façon de se déplacer dans chaque vue, à la souris ou avec les doigts, est décrite dans
+[Travailler sur le canevas](/fr/core/fields/containers#travailler-sur-le-canevas).

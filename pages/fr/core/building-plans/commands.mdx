@@ -1,0 +1,277 @@
+---
+title: Commandes
+description: Dessinez un plan sans écran, depuis le terminal, un script ou une IA. Le fonctionnement des commandes et la liste complète.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+Vous n’avez pas besoin d’un écran pour dessiner un plan. Un script peut le construire à partir de mesures que vous avez
+déjà dans un tableur, et une IA peut le dessiner à partir d’une description. Les deux utilisent les commandes de cette
+page. Vous pouvez aussi les saisir vous-même dans le terminal, et c’est la façon la plus simple de les découvrir.
+
+## Essayez
+
+Il vous faut [form0-cli](/fr/cli/install-update).
+
+<Stepper toc={false}>
+
+1. Téléchargez le formulaire de [Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form) et ouvrez-le :
+
+   ```bash
+   curl -O https://docs.form0.dev/examples/house-survey.form0.json
+   form0 form fill house-survey.form0.json
+   ```
+
+1. Ajoutez un niveau, une cuisine et, à sa droite, une entrée :
+
+   ```ansi
+   form> add floor floor_name=ground_floor
+   form> add room --rectangle 0 0 4 3 room_name=kitchen
+   form> add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall
+   ```
+
+   Les quatre nombres sont le point où commence la pièce (`x` et `y`), sa largeur et sa hauteur sur le plan, en mètres.
+   `--attach` place l’entrée contre la cuisine, pour qu’elles partagent un mur.
+
+1. Regardez ce que vous avez dessiné :
+
+   ```text
+   form> draw
+   floor #1 Ground floor
+   +------------------#3-------------------+ +------#8------+
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |#6            Kitchen #2             #4| |#11 Hall #7 #9|
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   +------------------#5-------------------+ +------#10-----+
+   one character is 0.1 m wide, one line 0.2 m high
+   Shared wall W2: Kitchen #2 ↔ Hall #7; 200 mm
+   Room-facing sides: #4, #11.
+   ```
+
+1. Ajoutez une porte entre les deux pièces et une fenêtre en haut de la cuisine :
+
+   ```ansi
+   form> add door #4 --width 0.8
+   form> add window #3 --width 1.2
+   ```
+
+1. Saisissez de nouveau `draw`, et vous les verrez sur leurs murs. `draw #3` montre de face le mur de la fenêtre.
+
+</Stepper>
+
+<Callout type="tip" title="Une erreur ?">
+  `undo` annule la dernière modification du dessin, et `redo` la rétablit.
+</Callout>
+
+## Dire de quel mur il s’agit
+
+Tout ce qui se trouve dans le plan a un identifiant. Dans le terminal, il est court, comme `#3`, et vous le trouvez dans
+le dessin et dans ce qu’affiche `inspect`.
+
+Un mur entre deux pièces a deux identifiants, un par pièce. Ci-dessus, `#4` et `#11` désignent tous deux **W2** : `#4` est
+la façon dont la cuisine le voit, et `#11` celle dont l’entrée le voit. Vous pouvez utiliser l’un ou l’autre. Prenez celui
+de la pièce à laquelle vous pensez, car c’est de ce côté que vous regardez quand vous dites « à 0,5 m de la gauche ».
+
+Pour une porte ou une fenêtre dans un mur de ce genre, ajoutez la pièce. La porte que vous avez ajoutée est `#12`, et ceci
+la fait s’ouvrir à l’opposé de la cuisine :
+
+```ansi
+form> set #12 door_swing outward --room #2
+```
+
+## Longueurs et positions
+
+- `x` va vers la droite et `y` vers le bas, en mètres. La première pièce commence souvent à `0 0`.
+- Une pièce se mesure à l’intérieur de ses murs.
+- Un `offset` se mesure depuis l’extrémité gauche du mur, tel que vous le voyez de l’intérieur de la pièce.
+- Vous pouvez écrire une longueur avec son unité, comme `50cm` ou `"12 ft 6 in"`. Sans unité, elle est en mètres. Dans le
+  terminal, une épaisseur sans unité est en millimètres.
+
+## Les envoyer depuis votre code
+
+En JavaScript, une commande est un objet. Son nom s’écrit avec des tirets bas, et ses arguments vont à côté :
+
+<CodeTabs>
+
+```ansi title="Terminal"
+add window #3 --offset 0.5 --width 1.2 --height 1.4
+```
+
+```js title="JavaScript"
+await commands.run({
+  command: "add_window",
+  wall: wallId,
+  offset: 0.5,
+  width: 1.2,
+  height: 1.4,
+})
+```
+
+</CodeTabs>
+
+Ce code dessine la même cuisine avec sa fenêtre et enregistre le résultat dans un fichier :
+
+```js
+import { readFile, writeFile } from "node:fs/promises"
+import { createFormSession, createRecordCommands, expandBuildingPlanSchema } from "form0-core"
+
+const authored = JSON.parse(await readFile("house-survey.form0.json", "utf8"))
+const { schema } = expandBuildingPlanSchema(authored)
+
+const commands = createRecordCommands({
+  schema,
+  session: await createFormSession({ schema }),
+  store: { write: (record) => writeFile("record.json", JSON.stringify(record, null, 2)) },
+})
+await commands.open()
+
+await commands.run({
+  command: "add_floor",
+  values: {
+    floor_name: "ground_floor",
+    floor_elevation: 0,
+    floor_structural_clear_height: 2.7,
+    floor_interior_wall_thickness: 0.12,
+    floor_exterior_wall_thickness: 0.3,
+  },
+})
+const kitchen = await commands.run({
+  command: "add_room",
+  rectangle: { x: 0, y: 0, width: 4, height: 3 },
+  values: { room_name: "kitchen", room_condition: "good" },
+})
+const top = kitchen.created.find(({ name }) => name === "W1")
+await commands.run({ command: "add_window", wall: top.id, width: 1.2 })
+await commands.run({ command: "save" })
+```
+
+<Callout type="caution" title="Dans le code, une épaisseur est aussi en mètres">
+  Un mur intérieur de 120 mm est `0.12` ici. Dans le terminal, vous saisiriez `120`.
+</Callout>
+
+Les identifiants sont longs, et vous les obtenez dans les réponses : ici, `created` liste la pièce et ses quatre murs. Pour
+un choix qui n’est pas dans la liste, écrivez `{ other: "Hall" }`.
+
+[Commandes pour les applications](/fr/core/form-commands) explique la session et le reste de la réponse.
+
+## Lire la réponse
+
+Une commande impossible ne lève pas d’erreur. Regardez le `status` de la réponse :
+
+| Statut         | Ce qu’il signifie                                                              |
+| -------------- | ------------------------------------------------------------------------------ |
+| `applied`      | C’est fait. `created`, `changed` et `removed` disent ce qui est différent.     |
+| `unchanged`    | Il n’y avait rien à changer.                                                   |
+| `refused`      | C’est impossible, et le plan est resté tel qu’il était. `issues` dit pourquoi. |
+| `needs_answer` | form0 a d’abord une question, et n’a encore rien changé.                       |
+
+Vous recevez une question quand la modification ferait perdre quelque chose. Si vous ramenez le mur ci-dessus à 1 m, sa
+fenêtre n’a plus de place : la réponse contient donc une `question` avec ses `choices`. Choisissez-en un par son
+identifiant :
+
+```js
+const answer = await commands.run({ command: "set_length", element: top.id, length: 1 })
+
+if (answer.question) {
+  // "Window 1 no longer in the plan": remove-openings, or cancel
+  await commands.run({ command: "answer", choice: "cancel" })
+}
+```
+
+Tant que vous n’avez pas répondu, la seule autre commande qui fonctionne est `inspect`.
+
+## Toutes les commandes
+
+Voici toutes les commandes d’un formulaire avec un plan. Dans le terminal, saisissez le nom avec une espace
+(`add door`), et `help add door` pour voir comment écrire ses arguments. Un argument est sous **Obligatoires** quand la
+commande ne peut pas s’en passer.
+
+### Regarder le plan
+
+| Commande  | Ce qu’elle fait                                                                                                       | Obligatoires | Facultatifs            |
+| --------- | --------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------- |
+| `draw`    | Dessine en caractères un niveau ou une pièce vus de dessus, ou un mur de face.                                        |              | `element`              |
+| `inspect` | Lit le formulaire, le plan ou un élément, avec des mesures exactes. `what: "problems"` liste ce qui reste à corriger. |              | `what`, `name`, `room` |
+
+`what` peut être `outline`, `problems`, `last`, `plan`, `fields`, `floors`, `rooms`, `walls`, `doors`, `windows`,
+`columns` ou `beams`. Avec `fields`, vous voyez les noms des champs d’un élément et leurs réponses.
+
+### Ajouter quelque chose
+
+| Commande        | Ce qu’elle fait                                                                                                                         | Obligatoires              | Facultatifs                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------- |
+| `add_floor`     | Ajoute un niveau.                                                                                                                       |                           | `values`                                          |
+| `add_room`      | Ajoute une pièce, à partir d’un `rectangle` ou de ses `corners`. Avec `attach`, elle se place contre une pièce située à moins de 25 cm. | `rectangle` ou `corners`  | `floor`, `attach`, `values`                       |
+| `add_door`      | Ajoute une porte, au milieu du mur si vous omettez `offset`.                                                                            | `wall`                    | `offset`, `width`, `height`                       |
+| `add_window`    | Ajoute une fenêtre, de la même façon.                                                                                                   | `wall`                    | `offset`, `width`, `height`, `sill`               |
+| `add_column`    | Ajoute un poteau, avec son centre en un point (`at`) d’une pièce, ou contre un mur à une certaine distance (`offset`).                  | `room` et `at`, ou `wall` | `offset`, `width`, `depth`                        |
+| `add_beam`      | Ajoute une poutre à travers une pièce.                                                                                                  | `room`, `start`, `end`    | `width`, `depth`                                  |
+| `add_wall_beam` | Ajoute une poutre le long d’un mur. Elle est aussi longue que le mur si vous omettez `length`.                                          | `wall`                    | `offset`, `length`, `width`, `depth`, `underside` |
+| `add_free_wall` | Ajoute un mur dans une pièce.                                                                                                           | `room`, `start`, `end`    |                                                   |
+
+`floor` n’est nécessaire que si le plan a plus d’un niveau.
+
+### Déplacer et redimensionner
+
+| Commande       | Ce qu’elle fait                                                                                                                                   | Obligatoires                   | Facultatifs                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----------------------------------- |
+| `move`         | Déplace une pièce avec tout ce qu’elle contient, un poteau, une poutre ou un mur libre. Seul un poteau peut être déplacé vers un point avec `to`. | `element`, `by` ou `to`        | `attach`                            |
+| `move_wall`    | Déplace un mur vers l’extérieur de la pièce, ou vers l’intérieur avec un nombre négatif.                                                          | `wall`, `by`                   | `shared_wall`                       |
+| `move_corner`  | Déplace un angle, avec les deux murs qui s’y rejoignent. `end` vaut `left` ou `right`.                                                            | `wall`, `end`, `by` ou `to`    |                                     |
+| `move_end`     | Déplace une extrémité d’une poutre ou d’un mur libre. `end` vaut `start` ou `end`.                                                                | `element`, `end`, `by` ou `to` |                                     |
+| `resize_room`  | Donne à une pièce une autre place et une autre taille.                                                                                            | `room`, `rectangle`            |                                     |
+| `set_length`   | Donne à un mur, une poutre ou un mur libre la longueur voulue. `keep` est l’extrémité qui ne bouge pas.                                           | `element`, `length`            | `keep`, `whole_side`, `shared_wall` |
+| `set_distance` | Place quelque chose à une distance de ce que vous nommez dans `from` : une extrémité du mur, une autre porte ou fenêtre, ou un mur de la pièce.   | `element`, `from`, `length`    | `room`                              |
+| `split_wall`   | Divise un mur en deux.                                                                                                                            | `wall`, `offset`               |                                     |
+| `rejoin_wall`  | Refait un seul mur des deux. `cut` est l’identifiant de la division, donné par `inspect`.                                                         | `cut`                          |                                     |
+
+`shared_wall` concerne le cas où vous éloignez un mur partagé de la pièce voisine. Normalement, le mur
+[s’épaissit](/fr/core/building-plans/walls-and-rooms#deux-pièces-un-seul-mur). Avec `move_wall`, le mur entier se déplace et
+l’autre pièce s’agrandit.
+
+### Répondre aux champs
+
+| Commande | Ce qu’elle fait                                                                           | Obligatoires       | Facultatifs                 |
+| -------- | ----------------------------------------------------------------------------------------- | ------------------ | --------------------------- |
+| `set`    | Répond à un ou plusieurs champs d’un élément, ou du formulaire si vous omettez `element`. | `values`           | `element`, `anchor`, `room` |
+| `clear`  | Vide un champ.                                                                            | `field`            | `element`, `room`           |
+| `reset`  | Retire la réponse propre à un élément, pour qu’il suive de nouveau le niveau ou la pièce. | `element`, `field` | `anchor`                    |
+
+`anchor` concerne l’épaisseur d’un mur. La face de votre pièce reste où elle est, sauf si vous demandez `midline` : le mur
+s’épaissit alors des deux côtés.
+
+### Supprimer et annuler
+
+| Commande | Ce qu’elle fait                                                                                         | Obligatoires | Facultatifs |
+| -------- | ------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| `remove` | Supprime un élément et tout ce qu’il contient. Un mur partagé avec une autre pièce reste à cette pièce. | `element`    |             |
+| `undo`   | Annule la dernière modification du dessin. Les réponses à vos propres questions restent.                |              |             |
+| `redo`   | Refait ce que `undo` a annulé.                                                                          |              |             |
+
+### Lignes et enregistrement
+
+Celles-ci agissent sur tout le formulaire, pas seulement sur le plan.
+
+| Commande     | Ce qu’elle fait                                                                                                                       | Obligatoires | Facultatifs         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------- |
+| `add_row`    | Ajoute une ligne à une liste. Si la liste est dans le plan, comme les défauts d’une pièce, nommez l’`element` auquel elle appartient. | `list`       | `element`, `values` |
+| `open_row`   | Ouvre une ligne du formulaire pour la modifier.                                                                                       | `row`        |                     |
+| `save_row`   | Vérifie la ligne ouverte et la place dans le formulaire.                                                                              |              |                     |
+| `cancel_row` | Ferme la ligne ouverte sans garder les modifications.                                                                                 |              |                     |
+| `remove_row` | Supprime une ligne et les lignes qu’elle contient.                                                                                    | `row`        |                     |
+| `answer`     | Répond à la question posée par form0.                                                                                                 | `choice`     | `text`, `question`  |
+| `save`       | Vérifie le formulaire et sauvegarde l’enregistrement. Avec `draft`, sauvegarde un travail inachevé.                                   |              | `draft`             |

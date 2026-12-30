@@ -1,11 +1,9 @@
 ---
 title: Contenitori
-description: Sezioni, sezioni ripetibili e piani di costruzione.
+description: Sezioni, sezioni ripetibili e piante di edifici.
 ---
 
 <PageBadges />
-
-import { Callout } from "zudoku/ui/Callout"
 
 ## Section
 
@@ -97,7 +95,8 @@ mentre negli schemi scritti a mano sono accettati anche i riferimenti tramite `d
 
 ## BuildingPlanSection
 
-BuildingPlan versione 2 conserva il canvas e gli editor annidati Add/Edit/Save/Cancel. Ogni muro fisico possiede un solo tratto rettilineo, comprese le diagonali. Un cambio di direzione, una divisione intenzionale o un cambio delle stanze adiacenti crea un proprietario distinto anche con valori uguali. Un muro di 6 m condiviso solo nei 2 m centrali diventa tre pezzi fisici da 2 m.
+Una `BuildingPlanSection` permette di disegnare un edificio dentro il modulo e di rispondere a domande su piani,
+stanze, pareti, porte e finestre.
 
 ```json
 {
@@ -115,141 +114,13 @@ BuildingPlan versione 2 conserva il canvas e gli editor annidati Add/Edit/Save/C
 }
 ```
 
-Ogni muro possiede due lati canonici. Le righe delle stanze fanno riferimento a un lato. Spazio di stanza su entrambi i lati significa interno, anche per una partizione nella stessa stanza; un lato coperto e uno scoperto significa esterno nel piano attuale. Il contatto puntuale non crea copertura condivisa. Le risposte esterne conservano l’identità del lato quando si collega una stanza. Un lato che dava su una stanza riparte dai valori predefiniti quando una modifica lo lascia rivolto verso un’altra stanza o verso l’esterno, ad esempio una stanza allargata sul muro di una vicina, spostata o eliminata: le sue risposte e i suoi record appartengono alla stanza su cui dava, non al tratto di muro. Le risposte del muro intero restano. Un muro di stanza allungato lungo il muro esistente di un’altra stanza si ferma dove quel muro iniziava quando i due hanno risposte diverse, così ciascuno conserva le proprie risposte sul tratto che copriva; i muri con le stesse risposte si uniscono come prima.
+Attributi aggiuntivi:
 
-L’editor del muro mostra anche l’altro lato quando è scoperto o affaccia sulla stessa stanza, con il tag **Lato esterno**, oppure **Altro lato** su un muro libero, il cui lato proprio riporta **Questo lato**. Una partizione nella stessa stanza ha quindi due superfici modificabili separatamente. L’applicabilità continua a usare il contesto di stanza di ciascun lato canonico.
+- `node_overrides`: Le tue domande su piani, stanze, pareti e il resto. Usa `null` quando bastano i campi di form0.
 
-Definisci campi e riferimenti personalizzati tramite `node_overrides`. Il compilatore aggiunge nodi predefiniti e una sezione integrata protetta di campi di sistema. Gli `elements` generati e i metadati `building_plan` non fanno parte dello schema scritto dall’autore. Il compilatore stabilisce se i campi di sistema sono obbligatori, condizionali o facoltativi; il motore scrive da sé coordinate, identificativi, riferimenti alle pareti e misure (vedi [Cosa contiene un record salvato](#cosa-contiene-un-record-salvato)). Tipi costruttivi e materiali sono normali campi personalizzati modificabili.
-
-Calcoli, condizioni ed eventi del modulo usano i nomi scritti nello schema: i nomi degli elementi in `node_overrides`, i tuoi campi e i campi di sistema. Un nome usato negli eventi deve appartenere a un solo campo del modulo; vedi [Eventi in un piano di costruzione](/it/core/builtins/events-overview#eventi-in-un-piano-di-costruzione).
-
-Puoi aggiungere campi, sezioni integrate e sezioni ripetibili ordinarie nei nodi predefiniti, fuori dalla sezione protetta. Gli oggetti restano disponibili. Non esiste più una raccolta Observations predefinita né un ambito privilegiato di osservazione; una raccolta di ispezioni segue le normali regole dell’autore.
-
-Configura un campo con `building_plan`: `property` identifica la proprietà semantica; `scope` sceglie `physical_wall` o `wall_face`; `inherit_to` sceglie un tipo discendente predefinito. `applies_to` supporta `exposure`, `surface` e condizioni di origine nel relativo ambito. `on_split` vale `copy` o `confirm`, con conferma predefinita per risposte e raccolte esplicite associate al muro. Una divisione chiede solo delle risposte che un nuovo tratto conserva: un lato che ora dà su un’altra stanza o sull’esterno riparte dai valori predefiniti.
-
-Fornitori compatibili alimentano un solo controllo di destinazione. La risoluzione segue la risposta esplicita della destinazione, il fornitore antenato esplicito applicabile più vicino, uno più lontano e il valore dello schema. L’eredità resta attiva fino a una modifica esplicita; **Ripristina** la riattiva. Valori esplicitamente vuoti o sconosciuti mantengono l’intento. I valori delle stanze che condividono un muro devono coincidere o ricevere una risposta fisica comune. La visibilità riguarda la presentazione; l’applicabilità controlla l’instradamento. Le sezioni integrate mantengono il contesto; le raccolte ripetute non vengono ereditate e non forniscono valori ambigui.
-
-Una modifica fisica da una stanza riguarda l’intero pezzo fisico. Una risposta di superficie appartiene al lato canonico; i calcoli esterni usano il contesto di quel lato. Una divisione conserva l’identità originale all’estremo di riferimento, registra la provenienza e ricalcola i riferimenti delle aperture senza cambiare identità, posizione mondiale o dimensioni. Una divisione attraverso un’apertura richiede una risoluzione. Rejoin richiede collinearità, la stessa adiacenza e risposte e intento di modifica compatibili. Le divisioni deliberate sopravvivono alla pulizia automatica.
-
-Le etichette automatiche identificano i muri fisici in modo coerente nel canvas e nel campo di sistema, comprese le due viste di un muro condiviso. I proprietari mantenuti conservano l’etichetta; i nuovi pezzi di una divisione o di una rientranza ricevono suffissi disponibili come `W4.1`. Gli altri muri non vengono rinumerati. Le etichette esplicite dell’utente restano modificabili e vengono conservate.
-
-In una giunzione automatica di adiacenza, il ritorno di una rientranza su un pezzo esterno può adattarsi alla fascia del muro vicino esistente, mantenendo fisso il contorno di quella stanza e creando copertura condivisa dove necessario. Si tiene conto dello spessore; restano attivi i controlli su sovrapposizioni, blocchi, aperture e risposte. Il canvas presenta le domande gestite necessarie prima di accettare la geometria. Annullarle conserva la geometria accettata. Una domanda della pianta dice anche di cosa tratta, nel suo `focus`: il piano, e ogni elemento che nomina con il suo contorno in metri e se la modifica lo mantiene o lo rimuove. I renderer React, React Native e CLI la ancorano in fondo al canvas che mostra quel piano (un foglio inferiore su mobile) e segnano quegli elementi sulla pianta, in blu ciò che la modifica mantiene e in rosso tratteggiato ciò che rimuove, mentre il resto del modulo attende; il canvas continua a spostarsi e a zoomare, li porta con gradualità fuori dalla domanda e torna dov’era una volta data la risposta. Senza un canvas simile sullo schermo, la domanda si apre come una finestra di dialogo centrata, come fanno sempre i MESSAGEBOX dell’autore. Alt esclude l’allineamento magnetico, mantenendo validazione e domande necessarie.
-
-I controlli testuali e numerici mantengono change e blur, senza aggiungere Done/Enter. Le decisioni interne seguono una modifica completata, valida ed effettiva; un blur invariato o invalido non apre domande. Le selezioni discrete si completano con la scelta. Save termina la modifica attiva e risolve le decisioni pendenti. Cancel chiude la bozza senza forzare una nuova domanda blur.
-
-Le decisioni interne usano direttamente il servizio di domande e non si modificano tramite eventi o funzioni ausiliarie dell’autore. `editingPolicy.inheritedChangePolicy` vale `apply` per impostazione predefinita ovunque: le operazioni topologiche usano i nuovi valori ereditati. CLI Settings espone `ask` o `apply`; gli altri host impostano `ask` nel codice. Con `ask`, un’operazione topologica chiede una volta se cambiano valori fisici ereditati: nuovi valori, conservazione esplicita dei precedenti o annullamento. Il solo cambio di origine non chiede conferma. La modalità automatica conserva risposte esplicite e controlli geometrici. Cambiare la preferenza non modifica dati o cronologia.
-
-`editingPolicy.thicknessAnchor` conserva `room_face` e `midline`. Allineamento, scorrimento automatico, blocchi e gesti mantengono i controlli esistenti. Anteprima, domande, rimappatura e geometria accettata formano una transazione reversibile. Restano attivi annullamento annidato e protezioni dagli editor scaduti.
-
-La persistenza conserva normali record annidati e stringhe JSON di modello/geometria in versione 2. `segments` contiene esattamente un tratto geometrico senza proprietà fisiche proprie. I proprietari canonici vengono salvati una sola volta; le proiezioni sono escluse. Schemi e record di sviluppo in versione 1 vengono rifiutati senza migrazione. Costi, funzioni di quantità, integrazione reform ed esportatori restano fuori dal contratto.
-
-L’editor CLI mostra nodi virtuali predefiniti, riferimenti protetti dei campi di sistema e voci di posizionamento per i controlli personalizzati ereditati. La presentazione usa `property_overrides`; l’instradamento del sistema usa riferimenti in `system_bindings`. Solo i campi di sistema di piani, stanze e muri si possono instradare, perché solo loro contengono elementi a cui passare un valore; la CLI mostra gli altri come protetti. Modificare queste voci conserva le definizioni scritte senza salvare i controlli generati nello schema originale.
-
-Un arretramento dovuto allo spessore o una chiusura di giunzione già fornita dal materiale delle pareti incidenti è geometria di profilo derivata, senza un’altra parete fisica né risposte indipendenti. Quando una modifica lascia all’interno di altre pareti un tratto di parete che dava su un’altra stanza, e il tratto ha risposte o record propri che il vicino non ha, la modifica chiede prima: rimuovere il tratto con essi o mantenere la disposizione precedente. La stessa domanda arriva quando una modifica toglie del tutto una parete dalla pianta, per esempio quando una stanza si restringe e la lascia fuori, e la parete ha risposte o record propri. Un vero ritorno di una risega resta un tratto fisico anche se più corto dello spessore della parete. I riferimenti del profilo mantengono la continuità geometrica dopo il caricamento del record e nelle modifiche successive.
-
-In una giunzione tra tre stanze, anche la fascia sopra il divisorio condiviso può essere materiale di giunzione, senza un’ulteriore riga parete. Le modifiche dello spessore completano automaticamente l’angolo esterno tra le fasce delle pareti adiacenti e aggiornano coerentemente il contorno dello spazio libero della stanza vicina. Riducendo lo spessore, quello spazio torna libero. Restano protetti i tagli intenzionali e le risposte indipendenti.
-
-I confini automatici di adiacenza obsoleti scompaiono quando coincidono la copertura restante e l’intenzione delle risposte. Restano i tagli deliberati e le risposte fisiche o superficiali diverse. I confini automatici rettilinei conservati sono selezionabili con Rejoin; adiacenze o risposte incompatibili ricevono una spiegazione anziché una fusione silenziosa.
-
-I punti automatici di adiacenza non bloccano gli angoli delle stanze. Quando una modifica li supera, la copertura automatica scomparsa e i profili di spessore derivati si contraggono seguendo il nuovo contorno. Le deroghe geometriche di un tratto automatico che scompare non vengono trasferite a un altro tratto; se il tratto ha risposte o record personalizzati propri, la modifica chiede prima, come sopra. Un’apertura che non sta più sulla sua parete, o la cui parete scompare, chiede anch’essa prima, con la modifica mostrata già fatta: rimuoverla o mantenere la disposizione precedente.
-
-CLI Settings offre anche **Copia automaticamente le risposte personalizzate**, tramite `editingPolicy.copyCustomAnswersAutomatically`. Inizialmente è attivato in CLI, React e React Native, e disattivato nelle sessioni del nucleo. Attivarlo autorizza esplicitamente la copia di risposte scalari personalizzate e record annidati nelle divisioni future, inclusi i campi con `on_split` uguale a `confirm`. Disattivarlo ripristina queste domande. La preferenza è indipendente dalla revisione dei valori ereditati: restano attivi conflitti, protezione di sola lettura, recupero delle aperture e MESSAGEBOX dell’autore. Cambiare le preferenze non modifica dati o cronologia. Annullare un’operazione del canvas elimina anche l’anteprima rifiutata e le sue maniglie, anche se il puntatore si muove mentre si attende una risposta.
-
-### I tuoi campi sui muri: lato stanza, muro intero e valori predefiniti dall’alto
-
-Un campo che aggiungi a `walls` contiene una risposta per ciascun lato del muro, oppure una per il muro intero. Il suo `building_plan.scope` indica quale:
-
-- `wall_face`, il valore predefinito: una risposta per ciascun lato. Il muro di una stanza mostra il lato rivolto verso quella stanza, con il tag **Lato locale**. Su un muro esterno mostra anche l’esterno, con il tag **Lato esterno**, tramite una copia del campo chiamata `<data_name>_outside`; le condizioni della copia leggono le risposte dell’esterno. Un muro libero all’interno di una stanza mostra i suoi lati come **Questo lato** e **Altro lato**.
-- `physical_wall`: una risposta per il muro intero, con il tag **Parete intera**, oppure **Parete condivisa** quando più stanze lo condividono; **Parete condivisa** apre una nota che le nomina. Lo spessore e l’altezza del muro valgono sempre per il muro intero.
-
-Una Section aggiunta a `walls` può impostare `scope` una volta sola per i campi che contiene.
-
-Un campo di un piano, di una stanza o di un muro può dare il suo valore come predefinito agli elementi che stanno sotto. Indica il tipo di elemento in `inherit_to` (sotto un piano: `rooms`, `walls`, `columns`, `beams`, `objects`, `doors`, `windows` o `wall_beams`) e dai ai due campi la stessa `property`, che è il `data_name` del campo quando la ometti. Il materiale tipico dei muri del piano, con cui parte ogni muro e che ogni muro può cambiare:
-
-```json
-"node_overrides": {
-  "floors": {
-    "extra_elements": [
-      {
-        "type": "SingleChoiceField",
-        "key": "wall_material_default",
-        "data_name": "wall_material_default",
-        "label": "Typical wall material",
-        "choices": [
-          { "value": "brick", "label": "Brick" },
-          { "value": "timber_frame", "label": "Timber frame" }
-        ],
-        "building_plan": { "property": "wall_material", "scope": "physical_wall", "inherit_to": "walls" }
-      }
-    ]
-  },
-  "walls": {
-    "extra_elements": [
-      {
-        "type": "SingleChoiceField",
-        "key": "construction_material",
-        "data_name": "construction_material",
-        "label": "Construction material",
-        "choices": [
-          { "value": "brick", "label": "Brick" },
-          { "value": "timber_frame", "label": "Timber frame" }
-        ],
-        "building_plan": { "property": "wall_material", "scope": "physical_wall", "on_split": "copy" }
-      }
-    ]
-  }
-}
-```
-
-Gli altri attributi richiesti da ogni campo sono omessi qui.
-
-- Senza un campo con quella `property` sui muri, core ne aggiunge uno, definito come quello del piano.
-- Un campo dei muri che scrivi tu deve avere il tipo, le scelte e lo `scope` del campo del piano; altrimenti lo schema viene rifiutato.
-- Solo i campi con un valore danno un predefinito: campi di testo, numero, sì/no, scelta, data e ora, e non dalle righe di un elenco.
-- Un muro mostra il valore del piano con la fonte **Valore del piano** nel campo finché qualcuno non gli dà un valore proprio; **Ripristina**, al suo posto, lo riporta a quello del piano. Il campo del piano non mostra alcuna fonte.
-- Le altre fonti si leggono **Valore del locale**, **Valore della parete** (un valore che segue il suo muro, come la larghezza di una fascia) e **Valore del modulo** (quello dello schema, mostrato anche a campo vuoto). Una risposta senza un valore ereditato a cui tornare non mostra alcuna fonte. Tag e fonti seguono la lingua della pianta.
-- `on_split` indica cosa fa con la risposta un muro diviso: `copy` la dà a entrambe le parti; `confirm`, il valore predefinito per i campi dei muri che aggiungi, lo chiede.
-
-### Porte: lato cerniere e lato verso cui si aprono
-
-Due campi di sistema di ogni porta dicono come si apre, visto dalla stanza la cui riga li mostra, di fronte al muro:
-
-- `door_hinge_side`, **Lato cerniere**: `left` (**Sinistra**) o `right` (**Destra**).
-- `door_swing`, **Si apre**: `inward` (**Verso questo locale**) o `outward` (**Fuori da questo locale**).
-
-Una porta su un muro che due stanze condividono compare nella riga di ciascuna stanza, ognuna dal proprio lato: una porta con le cerniere a destra che si apre verso una stanza si legge, nell’altra, con le cerniere a sinistra e aperta verso l’esterno. Un valore scelto in una delle due stanze cambia la porta per entrambe. I due campi sono obbligatori, e una porta nuova riceve **Destra** e **Verso questo locale**, visto dalla stanza in cui è stata posata.
-
-Il canvas del renderer React disegna l’anta aperta a squadra con il muro dalle sue cerniere, un quarto d’arco dalla sua punta fino all’altro stipite, e la soglia tratteggiata. Una porta selezionata, in una pianta che puoi modificare, mostra due pulsanti accanto a sé: ⇄ inverte il lato cerniere (Alt+Shift+H), ⇅ il lato verso cui si apre (Alt+Shift+F). Un’inversione cambia la porta per entrambe le stanze, e Undo la annulla. **Front** segna una porta con due linee sottili che partono dagli angoli del lato della maniglia e si incontrano al centro del lato cerniere, continue quando la porta si apre verso di te e tratteggiate quando si apre dall’altra parte. L’anteprima della CLI disegna l’anta e l’arco sulle sue porte e inverte la porta selezionata con **Flip hinge** e **Flip side** nella sua barra degli strumenti, senza scorciatoie e senza **Front**. Anche il renderer React Native disegna l’anta, l’arco e i segni in **Front**, e inverte la porta selezionata con **Flip hinge** e **Flip side** sotto la pianta.
-
-Un record salvato conserva i due valori di una porta una volta sola, visti dal lato 1 del suo muro, quello alla tua destra andando dall’inizio del muro alla sua fine (`wall_start_x`, `wall_start_y` verso `wall_end_x`, `wall_end_y`, con l’asse y verso il basso, come sul canvas). `buildingPlanDoorSwing(door)`, di form0-core, legge una porta dell’esportazione completa della pianta nei termini del muro: `hinge` è `start` o `end`, l’estremità del muro più vicina al suo stipite con le cerniere; `side` è `1` o `-1`, il lato verso cui si apre la sua anta. L’[esportatore IFC](/it/exporters/ifc#porte) scrive la mano della porta a partire da questi valori.
-
-### Finestre: tipo, lato cerniere e lato verso cui si aprono
-
-Tre campi di sistema di ogni finestra dicono come si apre, visto dalla stanza la cui riga li mostra, di fronte al muro:
-
-- `window_type`, **Tipo**: `single_casement` (**Un’anta**) o `double_casement` (**Due ante**).
-- `window_hinge_side`, **Lato cerniere**: `left` (**Sinistra**) o `right` (**Destra**).
-- `window_swing`, **Si apre**: `inward` (**Verso questo locale**) o `outward` (**Fuori da questo locale**).
-
-Una finestra su un muro condiviso si legge dal lato di ciascuna stanza, come una [porta](#porte-lato-cerniere-e-lato-verso-cui-si-aprono), e un valore scelto in una delle due stanze la cambia per entrambe. Una finestra a due ante ha le cerniere su entrambi gli stipiti, quindi non ha un **Lato cerniere**: il campo è nascosto e non è obbligatorio finché **Tipo** è **Due ante**, e conserva il suo valore per un ritorno a un’anta. Una finestra nuova riceve **Un’anta**, **Destra** e **Verso questo locale**, visto dalla stanza in cui è stata posata.
-
-Il canvas del renderer React disegna come si aprono le finestre solo con la proprietà `buildingPlanWindowSwing` di `FormRenderer` attiva; è disattivata per impostazione predefinita. Quando è attiva, ogni anta è disegnata aperta a squadra con il muro dalle sue cerniere, con un quarto d’arco dalla sua punta fino all’altro stipite, o fino al centro di una finestra a due ante, dove le sue due ante si incontrano. Una finestra selezionata mostra i pulsanti delle porte: ⇄ inverte il lato cerniere (Alt+Shift+H), tranne su una finestra a due ante, e ⇅ il lato verso cui si apre (Alt+Shift+F). **Front** segna una finestra a un’anta come una porta, e una finestra a due ante con un segno per anta, dal centro verso ciascuno stipite. Con la proprietà disattivata, una finestra a due ante mostra comunque una linea attraverso la finestra al suo centro, sul canvas e in **Front**, per distinguerla da una finestra a un’anta.
-
-L’anteprima della CLI ha lo stesso interruttore in **Form Settings** > **Visualizzazione della pianta** > **Apertura delle finestre (ante e archi)**, disattivato per impostazione predefinita e conservato nel browser. Quando è attivo, l’anteprima disegna le ante e gli archi sulla fascia delle sue finestre e inverte la finestra selezionata con **Flip hinge** e **Flip side**; la linea centrale di una finestra a due ante si vede in entrambi i casi. Il renderer React Native mostra i tre campi e disegna le finestre senza le ante e gli archi.
-
-Un record salvato conserva i valori di una finestra una volta sola, visti dal lato 1 del suo muro, come quelli di una porta. `buildingPlanWindowSwing(window)`, di form0-core, legge una finestra dell’esportazione completa della pianta nei termini del muro: `type` è `single_casement` o `double_casement`; `hinge` è `start`, `end`, o `null` in una finestra a due ante; `side` è `1` o `-1`, il lato verso cui si aprono le sue ante. L’[esportatore IFC](/it/exporters/ifc#finestre) scrive il tipo e i pannelli della finestra a partire da questi valori.
-
-### Plan, Front e 3D
-
-Nei renderer React e React Native, un selettore sul canvas mostra la stessa pianta in tre modi. **Front** e **3D** servono a guardare: torna a **Plan** per modificare.
-
-- **Plan**: il disegno visto dall’alto.
-- **Front**: un muro visto dall’interno della sua stanza, con le porte, le finestre, le fasce e le travi alla loro altezza dal pavimento. Funziona nella voce di una stanza, di un muro, di una porta, di una finestra, di una trave su un muro o di una fascia. Nella voce di una stanza, passa da un muro all’altro con le frecce, con Alt+Shift+← e Alt+Shift+→, o scorrendo con un dito sul telefono.
-- **3D**: muri, aperture, fasce, travi e pilastri alle loro altezze, ovunque il canvas mostri una stanza. Un muro che sta tra te e le stanze sfuma. **Show** > **Floors below** mette i piani inferiori sotto quello mostrato, alle loro quote: nella pagina del modulo con React, nella schermata di un piano con React Native.
-
-Una porta, una finestra o una trave di altezza sconosciuta non è disegnata in 3D, e nemmeno un piano inferiore senza quota. Una riga sul canvas dice che cosa manca.
-
-Il 3D ha bisogno di WebGL nel browser. Con React Native, la tua applicazione fornisce la vista che lo disegna; consulta [Disegna le piante](/it/bindings/react-native/install-render#disegna-le-piante). L’anteprima della CLI ha solo la pianta.
+Le pagine [Piante di edifici](/it/core/building-plans/overview) spiegano il resto. Per cominciare, vedi
+[Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form). Per le righe e i campi salvati, vedi
+[Cosa salva una pianta](/it/core/building-plans/saved-record).
 
 ### Lavorare sul canvas
 
@@ -264,64 +135,17 @@ Quello che puoi modificare dipende da che cosa è aperto. Nella pagina del modul
 | Ingrandire o ridurre          | Gira la rotella                                | Pizzica                                  |
 | Girare la vista 3D            | Trascina, o premi Alt+Shift e una freccia      | Trascina con un dito                     |
 
-- **Porte e finestre** si spostano lungo il loro muro quando le trascini. Trascina un’estremità per ridimensionarle. Un clic le seleziona soltanto.
-- **Mentre trascini** un pilastro, una trave, un muro libero o una stanza, tieni premuto Shift per restare su una sola direzione. Tieni premuto Alt per disattivare l’aggancio.
-- **Room**, **Wall** (un muro libero) e **Beam** disegnano trascinando. Puoi anche fare clic sul primo angolo o sulla prima estremità e poi digitare le lunghezze. Per aggiungere una porta o una finestra, seleziona prima il suo muro.
-- **Split** divide un muro dove fai clic, a una distanza che puoi digitare. **Rejoin** lo riunisce nel punto di divisione. **Pin** tiene fermo un muro mentre ne modifichi altri.
+- **Porte e finestre** si spostano lungo la loro parete quando le trascini. Trascina un’estremità per ridimensionarle. Un clic le seleziona soltanto.
+- **Mentre trascini** un pilastro, una trave, una parete libera o una stanza, tieni premuto Shift per restare su una sola direzione. Tieni premuto Alt per disattivare l’aggancio.
+- **Room**, **Wall** (una parete libera) e **Beam** disegnano trascinando. Puoi anche fare clic sul primo angolo o sulla prima estremità e poi digitare le lunghezze. Per aggiungere una porta o una finestra, seleziona prima la sua parete.
+- **Una porta o una finestra** selezionata ha due pulsanti accanto in React: ⇄ sposta le cerniere dall’altro lato
+  (Alt+Shift+H), e ⇅ la fa aprire nel verso opposto (Alt+Shift+F). In React Native sono **Flip hinge** e **Flip
+  side**, sotto la pianta. Le finestre li hanno solo quando la tua applicazione disegna
+  [da che parte si aprono](/it/core/building-plans/doors-and-windows#finestre).
+- **In Front**, passa da una parete all’altra con le frecce, con Alt+Shift+← e Alt+Shift+→, o scorrendo con il dito su
+  un telefono.
+- **Split** divide una parete dove fai clic, a una distanza che puoi digitare. **Rejoin** la riunisce nel punto di divisione. **Pin** tiene ferma una parete mentre ne modifichi altre.
 
-Per digitare una lunghezza, fai clic sul suo valore o toccalo. In metri funzionano anche `cm` e `mm`; in piedi e pollici, digita un valore come `12' 6 1/2"`, o uno metrico con la sua unità. Invio la applica, Tab passa alla lunghezza successiva ed Esc annulla. Sul telefono, i pulsanti sopra la tastiera la applicano, passano alla lunghezza successiva o spostano l’altra estremità. Su un muro, un muro libero o una trave inclinati puoi digitare anche le proiezioni in x e in y e l’angolo. Alcune lunghezze derivano dal resto della pianta e non si possono digitare.
+Per digitare una lunghezza, fai clic sul suo valore o toccalo. In metri funzionano anche `cm` e `mm`; in piedi e pollici, digita un valore come `12' 6 1/2"`, o uno metrico con la sua unità. Invio la applica, Tab passa alla lunghezza successiva ed Esc annulla. Sul telefono, i pulsanti sopra la tastiera la applicano, passano alla lunghezza successiva o spostano l’altra estremità. Su una parete, una parete libera o una trave inclinati puoi digitare anche le proiezioni in x e in y e l’angolo. Alcune lunghezze derivano dal resto della pianta e non si possono digitare.
 
-Con React, ogni strumento ha una scorciatoia, Alt+Shift e una lettera: S seleziona, R disegna una stanza, W un muro libero, E una trave; O aggiunge un pilastro, D una porta, I una finestra; P divide, J riunisce, N blocca; X toglie la selezione; Z annulla e Y ripete.
-
-### Cosa contiene un record salvato
-
-Un record inviato conserva il piano di costruzione come righe annidate: i piani, poi le loro pareti e i loro locali, poi le pareti, i pilastri, le travi e gli oggetti di ogni locale, e i lati, le porte, le finestre e le travi di ogni parete. Oltre alle risposte, il motore scrive i campi di sistema seguenti a ogni modifica del piano. Sono in sola lettura, in metri o metri quadrati, qualunque sia l’unità che `form.measurement_system` mostra a schermo.
-
-| Campi                                                                                                                                                              | Su                                                    | Contiene                                                                                                                                                                                                                                                    | Visibile     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `floor_id`, `room_id`, `wall_id`, `door_id`, `window_id`, `wall_beam_id`, `column_id`, `beam_id`, `object_id`                                                      | ogni elemento                                         | il suo identificativo, quello del suo modello                                                                                                                                                                                                               | no           |
-| `door_wall_id`, `door_wall_label`, `window_wall_id`, `window_wall_label`, `wall_beam_wall_id`, `wall_beam_wall_label`, `wall_face_wall_id`, `wall_face_wall_label` | porte, finestre, travi di parete, pareti di un locale | la parete su cui si trova: il suo identificativo e la sua etichetta come la mostra l’elenco delle pareti, scritta o automatica (`W1`, `W4.1`)                                                                                                               | no           |
-| `wall_beam_band`                                                                                                                                                   | travi di parete                                       | la fascia a cui appartiene: `ring`, `lintel` o `sill`; vuoto per una trave semplice                                                                                                                                                                         | no           |
-| `column_center_x`, `column_center_y`                                                                                                                               | pilastri                                              | il suo centro, in metri del piano                                                                                                                                                                                                                           | no           |
-| `column_wall_id`, `column_wall_label`, `column_placement`, `column_second_wall_id`, `column_second_wall_label`, `column_second_placement`                          | pilastri                                              | la parete contro cui sta: il suo identificativo, la sua etichetta e come: `flush_inside`, `centred`, `flush_far_face` o `in_wall`; una seconda parete, come in un angolo, in `column_second_*`; vuoto se non ne tocca nessuna                               | no           |
-| `beam_start_x`, `beam_start_y`, `beam_end_x`, `beam_end_y`                                                                                                         | travi di locale                                       | i suoi estremi, in metri del piano                                                                                                                                                                                                                          | no           |
-| `object_x`, `object_y`                                                                                                                                             | oggetti                                               | la sua posizione, in metri del piano                                                                                                                                                                                                                        | no           |
-| `wall_start_x`, `wall_start_y`, `wall_end_x`, `wall_end_y`                                                                                                         | pareti                                                | gli estremi del suo asse, in metri del piano, come in `wall_geometry`                                                                                                                                                                                       | no           |
-| `wall_length`                                                                                                                                                      | pareti                                                | la lunghezza del suo asse                                                                                                                                                                                                                                   | no           |
-| `room_area`                                                                                                                                                        | locali                                                | la superficie dentro il suo contorno, in m²; pilastri e pareti libere al suo interno non vengono sottratti                                                                                                                                                  | sola lettura |
-| `room_perimeter`                                                                                                                                                   | locali                                                | la lunghezza del suo contorno                                                                                                                                                                                                                               | sola lettura |
-| `wall_face_length`                                                                                                                                                 | pareti di un locale                                   | la parete lungo il lato del locale, come la mostra la pianta: l’estremità di una parete all’angolo del locale conta con la parete che prosegue, così le pareti di un locale sommano il suo perimetro; una parete libera nel locale, da un estremo all’altro | sola lettura |
-
-Il motore ricostruisce il piano dai suoi campi di modello e geometria (`*_model`, `wall_geometry`, `room_vertices`) e dalle posizioni di pilastri, travi di locale e oggetti. Gli altri campi sono copie: modificarne uno in un record salvato non cambia nulla, e il motore lo riscrive alla modifica successiva. Calcoli e condizioni possono leggerli, per esempio per stimare una pavimentazione da `$room_area`; gli eventi non possono impostarli (vedi [Eventi in un piano di costruzione](/it/core/builtins/events-overview#eventi-in-un-piano-di-costruzione)).
-
-In un record inviato ogni campo è salvato con una chiave formata da `~bp_`, dal suo nome dati e da un suffisso, per esempio `~bp_room_area_34945fc9`. Il suffisso deriva dalla chiave del piano, dall’elemento e dal campo, e non cambia tra versioni di form0, quindi un’esportazione o un connettore possono farci affidamento.
-
-I campi di modello e geometria (`*_model`, `wall_geometry`, `room_vertices`) contengono anche la versione del piano che li ha scritti; questi campi e la loro `version` mantengono il nome in ogni versione di form0. Questa versione di form0 scrive e legge la versione 2 del piano. Un record il cui piano è stato salvato con una versione più recente si apre in sola lettura nei renderer React e React Native, con una finestra che lo spiega e un messaggio al posto del piano, così nulla viene salvato sopra. Il motore rifiuta di leggere un piano del genere con il codice di errore `newer_plan_version` e i due numeri di versione; `findNewerBuildingPlanVersion` lo segnala a un host prima che mostri il record.
-
-### Campi di sistema dei piani e unità di misura
-
-La protezione dei campi di sistema è indipendente dalla loro obbligatorietà. I piani includono Rilievo del terreno, Piano interrato, Piano terra, Piano superiore, Copertura, Soppalco e Altro. I numeri del piano superiore/interrato compaiono subito dopo Nome e diventano obbligatori per la scelta corrispondente; sono interi con minimo 1 / massimo -1.
-
-| Campo                              | Etichetta SI                                  | inherit_to | Proprietario della parete |
-| ---------------------------------- | --------------------------------------------- | ---------- | ------------------------- |
-| `floor_name`                       | Nome                                          | —          | —                         |
-| `floor_upper_number`               | Numero del piano superiore                    | —          | —                         |
-| `floor_basement_number`            | Numero del piano interrato                    | —          | —                         |
-| `floor_elevation`                  | Quota del piano [m]                           | rooms      | —                         |
-| `floor_structural_clear_height`    | Altezza libera strutturale [m]                | rooms      | —                         |
-| `floor_interior_wall_thickness`    | Spessore prevalente delle pareti interne [mm] | walls      | physical_wall             |
-| `floor_interior_plaster`           | Stato predefinito dell’intonaco interno       | walls      | wall_face                 |
-| `floor_interior_plaster_thickness` | Spessore dell’intonaco interno [mm]           | walls      | wall_face                 |
-| `floor_exterior_wall_thickness`    | Spessore prevalente delle pareti esterne [mm] | walls      | physical_wall             |
-| `floor_exterior_plaster`           | Stato predefinito dell’intonaco esterno       | walls      | wall_face                 |
-| `floor_exterior_plaster_thickness` | Spessore dell’intonaco esterno [mm]           | walls      | wall_face                 |
-
-La quota usa come zero il pavimento finito del piano terra. L’altezza libera strutturale va dal pavimento finito all’intradosso del solaio o della copertura, ignorando i controsoffitti. Entrambe forniscono valori ereditati ai locali, con modifica locale e ripristino dell’eredità. Altezza e spessori prevalenti sono facoltativi per Rilievo del terreno e Copertura, obbligatori negli altri casi.
-
-Lo stato dell’intonaco è facoltativo. Selezionare Intonacato mostra e rende obbligatorio lo spessore dello strato. Il valore interno copre tutte le facce rivolte ai locali, anche quelle interne delle pareti esterne; quello esterno copre le facce scoperte. Una risposta vuota significa sconosciuto. L’intonaco rimane distinto dallo spessore fisico della parete e non viene ancora disegnato sulla pianta. Le risposte esplicite sull’intonaco vengono copiate alla divisione; i valori ereditati sono ricalcolati per ciascun pezzo.
-
-Impostare `form.measurement_system` a `si` (predefinito) o `imperial`. Quote, altezze e lunghezze sono mostrate in m o ft decimali; spessori di pareti/intonaco in mm o in decimali; superfici in m² o ft². Misure di sistema, calcoli e geometria canonica rimangono in metri: 300 mm è salvato come 0.3. Conteggi e normali NumericFields personalizzati non vengono convertiti. La distanza di divisione segue lo stesso profilo.
-
-Passare la prop dinamica `locale` (`en`, `fr`, `it`, `es`, incluse varianti regionali) a FormRenderer React/Native o a Form0Form delle app iniziali. CLI usa la lingua configurata. Etichette di sistema, descrizioni ed etichette delle scelte cambiano senza ricreare i motori o modificare risposte, valori delle scelte o cronologia. Le domande della pianta, quando una modifica chiede prima, sono scritte nella stessa lingua, con i valori nelle unità del modulo come li mostrano i campi (`2,6 m`), così come i messaggi di una modifica rifiutata e i problemi della pianta da correggere; i messaggi destinati agli integratori restano in inglese. Le lingue non supportate usano l’inglese. I testi personalizzati conservano il contenuto scritto dall’autore.
-
-Notes è un testo iniziale facoltativo e modificabile, locale al piano e senza eredità. I controlli generati nei locali sono `room_elevation` e `room_structural_clear_height`; ogni lato canonico ha `wall_plaster` e `wall_plaster_thickness`.
+Con React, ogni strumento ha una scorciatoia, Alt+Shift e una lettera: S seleziona, R disegna una stanza, W una parete libera, E una trave; O aggiunge un pilastro, D una porta, I una finestra; P divide, J riunisce, N blocca; X toglie la selezione; Z annulla e Y ripete.

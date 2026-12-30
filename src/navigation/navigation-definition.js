@@ -192,6 +192,16 @@ const documentationItems = [
         doc("core/fields/containers", "Containers"),
         doc("core/fields/meta-fields", "Meta fields"),
       ]),
+      category("Building plans", [
+        doc("core/building-plans/overview", "Overview"),
+        doc("core/building-plans/add-to-a-form", "Add a plan to a form"),
+        doc("core/building-plans/walls-and-rooms", "Walls and rooms"),
+        doc("core/building-plans/doors-and-windows", "Doors and windows"),
+        doc("core/building-plans/columns-and-beams", "Columns and beams"),
+        doc("core/building-plans/views", "Plan, Front and 3D"),
+        doc("core/building-plans/commands", "Commands"),
+        doc("core/building-plans/saved-record", "What a plan saves"),
+      ]),
       category("Builtins", [
         doc("core/builtins/index", "Builtins overview"),
         category("Calculations & expressions", [

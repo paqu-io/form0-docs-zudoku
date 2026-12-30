@@ -1,0 +1,322 @@
+---
+title: Ajouter un plan à un formulaire
+description: Mettez un plan de bâtiment dans votre schéma, posez vos propres questions sur les pièces et les murs, et utilisez ses mesures dans vos calculs.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+Nous partons d’un formulaire qui ne contient qu’un plan. Nous ajoutons ensuite une question à chaque pièce et un
+calcul qui utilise sa surface. Les options pour les murs viennent après.
+
+## Commencer par un seul élément
+
+Ajoutez une `BuildingPlanSection` aux `elements` de votre formulaire :
+
+```json
+{
+  "type": "BuildingPlanSection",
+  "key": "house_plan",
+  "data_name": "house_plan",
+  "label": "House plan",
+  "description": null,
+  "description_mode": null,
+  "visible": true,
+  "visible_conditions": null,
+  "read_only": false,
+  "read_only_conditions": null,
+  "node_overrides": null
+}
+```
+
+Le plan fonctionne déjà. On peut dessiner des niveaux, des pièces, des murs, des portes, des fenêtres, des poteaux
+et des poutres, et form0 pose déjà les questions de base sur chacun : le nom d’une pièce, l’épaisseur d’un mur, la
+largeur d’une porte. [La liste complète](#ce-que-form0-demande-déjà) se trouve plus bas.
+
+## Poser vos propres questions
+
+Vos questions vont dans `node_overrides`, sous le type d’élément qu’elles concernent. Ce formulaire demande dans
+quel état est chaque pièce, et calcule la quantité de revêtement de sol à commander pour elle :
+
+```json title="house-survey.form0.json"
+{
+  "form": {
+    "name": "House survey",
+    "elements": [
+      {
+        "type": "BuildingPlanSection",
+        "key": "house_plan",
+        "data_name": "house_plan",
+        "label": "House plan",
+        "description": null,
+        "description_mode": null,
+        "visible": true,
+        "visible_conditions": null,
+        "read_only": false,
+        "read_only_conditions": null,
+        "node_overrides": {
+          "rooms": {
+            "extra_elements": [
+              {
+                "type": "SingleChoiceField",
+                "key": "room_condition",
+                "data_name": "room_condition",
+                "label": "Condition",
+                "display": "default",
+                "description": null,
+                "description_mode": null,
+                "required": true,
+                "required_conditions": null,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": false,
+                "read_only_conditions": null,
+                "default_value": null,
+                "allow_other": false,
+                "choices": [
+                  {
+                    "value": "good",
+                    "label": "Good"
+                  },
+                  {
+                    "value": "repair",
+                    "label": "Needs repair"
+                  }
+                ],
+                "is_searchable": false,
+                "is_searchable_mode": null,
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              },
+              {
+                "type": "CalculatedField",
+                "key": "flooring_to_order",
+                "data_name": "flooring_to_order",
+                "label": "Flooring to order (m²)",
+                "display": {
+                  "style": "numeric"
+                },
+                "description": null,
+                "description_mode": null,
+                "required": false,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": true,
+                "calculate": "SETRESULT(ROUND($room_area * 1.1, 1))",
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+Ce sont des champs normaux : tout ce que vous connaissez du reste du formulaire fonctionne donc ici aussi, les
+conditions, les valeurs par défaut, les choix, les sections. Vous pouvez aussi ajouter une `RepeatableSection`, par
+exemple pour lister les défauts trouvés dans une pièce.
+
+### Essayez
+
+Il vous faut [form0-cli](/fr/cli/install-update).
+
+<Stepper toc={false}>
+
+1. Téléchargez le formulaire et lancez l’aperçu :
+
+   ```bash
+   curl -O https://docs.form0.dev/examples/house-survey.form0.json
+   form0 serve house-survey.form0.json
+   ```
+
+1. Ouvrez `http://localhost:3030` et cliquez sur **Add Niveaux**.
+
+1. Cliquez sur **Draw Room** et tracez un rectangle sur la grille.
+
+1. Trouvez la pièce sous **Pièces** et cliquez sur **Modifier**. **Condition** est la question que vous avez ajoutée.
+   **Flooring to order (m²)** est la surface de votre pièce plus 10 %.
+
+</Stepper>
+
+## Utiliser la surface d’une pièce dans un calcul
+
+La quantité de revêtement du formulaire ci-dessus vient de cette ligne :
+
+```js
+SETRESULT(ROUND($room_area * 1.1, 1))
+```
+
+`room_area` est l’un des champs que form0 remplit à partir du dessin. Vous le lisez par son nom, comme tout autre
+champ, et il change quand quelqu’un déplace un mur.
+
+<Callout type="info" title="Pieds et pouces">
+  Pour afficher le plan en pieds et pouces, réglez
+  [`measurement_system`](/fr/core/schema/form-attributes#measurement_system) sur `imperial` dans le
+  formulaire. Dans les calculs et dans l’enregistrement, les surfaces restent en mètres carrés et
+  les longueurs en mètres.
+</Callout>
+
+Un champ placé sur une pièce peut lire cette pièce et le niveau où elle se trouve, comme pour toute
+[ligne dans une autre](/fr/core/engine/parent-child-scopes). Les noms de tous les champs sont dans
+[Ce qu’un plan enregistre](/fr/core/building-plans/saved-record).
+
+## Poser des questions sur les murs
+
+Un mur a deux faces, et souvent une pièce différente de chaque côté. Pour chaque question sur les murs, décidez
+donc si vous voulez une réponse pour le mur ou une pour chaque face :
+
+| Votre question porte sur              | Nombre de réponses     | `scope`         |
+| ------------------------------------- | ---------------------- | --------------- |
+| Le matériau ou l’isolation            | Une pour le mur entier | `physical_wall` |
+| La peinture, le carrelage, l’humidité | Une pour chaque face   | `wall_face`     |
+
+Le matériau d’un mur est le même vu des deux pièces. Réglez `scope` sur `physical_wall`, et les deux pièces
+affichent la même réponse :
+
+```json
+"walls": {
+  "extra_elements": [
+    {
+      "type": "SingleChoiceField",
+      "key": "wall_material",
+      "data_name": "wall_material",
+      "label": "Material",
+      "choices": [
+        { "value": "brick", "label": "Brick" },
+        { "value": "timber_frame", "label": "Timber frame" }
+      ],
+      "building_plan": { "scope": "physical_wall" }
+    }
+  ]
+}
+```
+
+<Callout type="note" title="Des exemples plus courts">
+  À partir d’ici, les exemples omettent les attributs dont tout champ a besoin, comme `required`. Le
+  formulaire en haut de la page les a tous.
+</Callout>
+
+La peinture ou l’humidité peuvent être différentes sur chaque face. C’est `wall_face`, et c’est aussi ce que vous
+obtenez si vous omettez `scope` : chaque face a sa propre réponse. Sur un mur extérieur, il n’y a pas de seconde
+pièce : form0 ajoute donc un second champ pour l’extérieur. Il porte le nom du vôtre suivi de `_outside`, par
+exemple `wall_finish_outside`.
+
+### Remplir tout un niveau d’un coup
+
+Dans la plupart des maisons, presque tous les murs sont identiques, et personne ne veut répondre vingt fois à la
+même question. Posez-la une seule fois sur le niveau, et transmettez la réponse aux murs :
+
+```json
+"floors": {
+  "extra_elements": [
+    {
+      "type": "SingleChoiceField",
+      "key": "typical_wall_material",
+      "data_name": "typical_wall_material",
+      "label": "Typical wall material",
+      "choices": [
+        { "value": "brick", "label": "Brick" },
+        { "value": "timber_frame", "label": "Timber frame" }
+      ],
+      "building_plan": {
+        "property": "wall_material",
+        "scope": "physical_wall",
+        "inherit_to": "walls"
+      }
+    }
+  ]
+}
+```
+
+`inherit_to` dit où va la réponse, et `property` quel champ la reçoit. Tous les murs commencent alors en brique,
+avec la mention **Valeur du niveau**. Si l’un d’eux est en bois, vous ne changez que ce mur, et **Réinitialiser** lui
+rend la réponse du niveau.
+
+<EngineDiagram name="plan-defaults">
+
+```mermaid
+flowchart LR
+  F["Floor<br/>Typical wall material: Brick"]
+  F -->|floor default| W1["W1: Brick"]
+  F -->|floor default| W2["W2: Brick"]
+  F -.- W3["W3: Timber frame<br/>its own answer"]
+```
+
+</EngineDiagram>
+
+<Callout type="caution" title="Les deux champs doivent correspondre">
+  Même type, mêmes choix, même `scope`. S’ils ne correspondent pas, form0 refuse le schéma et vous
+  le dit.
+</Callout>
+
+Quelques points de plus à connaître :
+
+- Vous pouvez omettre le champ sur les murs. form0 en ajoute alors un, semblable à celui du niveau.
+- Une pièce peut elle aussi transmettre des réponses, et elle l’emporte sur son niveau.
+- Cela fonctionne pour le texte, les nombres, oui/non, les choix, les dates et les heures, mais pas pour les champs
+  placés dans une liste.
+
+### Interroger seulement sur les murs extérieurs
+
+L’isolation ne compte en général que sur les murs extérieurs. `applies_to` masque la question partout ailleurs :
+
+```json
+"building_plan": {
+  "scope": "physical_wall",
+  "applies_to": { "exposure": "exterior" }
+}
+```
+
+Vous n’avez pas à dire quels murs sont extérieurs. form0 le déduit du dessin : s’il n’y a de pièce que d’un côté,
+c’est un mur extérieur. Dessinez une autre pièce contre lui, et il devient intérieur.
+
+## Ce que form0 demande déjà
+
+Ces champs sont toujours là, traduits dans les langues que form0 prend en charge. Vous ne pouvez ni les retirer ni
+les modifier. Les noms de gauche sont ceux à utiliser dans `node_overrides`.
+
+| Nom          | Champs                                                                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `floors`     | Nom, numéro, altitude, hauteur libre, épaisseur habituelle des murs intérieurs et extérieurs, enduit, chaînage, bandeau de linteau, bandeau d’allège |
+| `rooms`      | Nom, altitude, hauteur libre, surface, périmètre                                                                                                     |
+| `walls`      | Repère, longueur, hauteur, épaisseur, enduit, chaînage, bandeau de linteau, bandeau d’allège                                                         |
+| `doors`      | Repère, distance depuis le début du mur, largeur, hauteur, côté des charnières, sens d’ouverture                                                     |
+| `windows`    | Comme une porte, plus la hauteur d’allège et le type                                                                                                 |
+| `wall_beams` | Repère, distance depuis le début du mur, longueur, largeur, hauteur, hauteur de la sous-face                                                         |
+| `columns`    | Repère, largeur, profondeur, hauteur                                                                                                                 |
+| `beams`      | Repère, longueur, largeur, hauteur, hauteur de la sous-face                                                                                          |
+| `objects`    | Nom                                                                                                                                                  |
+
+Les réponses du niveau servent ici aussi de valeurs par défaut : indiquez une fois l’épaisseur des murs, et tous la
+suivent. Les surfaces et les longueurs viennent du dessin : personne ne les saisit.
+
+## Toutes les options
+
+Sous chaque nom de `node_overrides` :
+
+| Option               | À quoi elle sert                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `extra_elements`     | Vos champs, sections et listes, dans l’ordre voulu.                                                                  |
+| `property_overrides` | Change le libellé, les conditions ou la position d’un champ que form0 a ajouté pour recevoir une réponse.            |
+| `system_bindings`    | Transmet l’un des champs de form0 depuis un niveau, une pièce ou un mur, comme `inherit_to` le fait pour les vôtres. |
+
+Dans le `building_plan` d’un champ :
+
+| Option       | Valeurs                                                                                                                                   | Si vous l’omettez                |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `scope`      | `wall_face` ou `physical_wall`                                                                                                            | `wall_face`                      |
+| `property`   | Le champ qui reçoit la réponse                                                                                                            | Le `data_name` du champ lui-même |
+| `inherit_to` | Les éléments qui reçoivent la réponse                                                                                                     | Rien n’est transmis              |
+| `applies_to` | `exposure` : `interior` ou `exterior`. `surface` : `room` ou `outside`. `conditions` sur des champs de l’élément ou de ce qui le contient | Il apparaît partout              |
+| `on_split`   | `copy` ou `confirm`                                                                                                                       | `confirm`                        |
+
+`on_split` sert quand quelqu’un coupe un mur en deux. Dans les applications React et React Native, les deux parties
+gardent toujours la réponse. Quand un plan est modifié avec des [commandes](/fr/core/building-plans/commands), `copy`
+fait de même, et `confirm` pose d’abord la question.

@@ -58,7 +58,7 @@ escribe `export ifc` con los mismos argumentos.
 ## Puertas
 
 La mano de una puerta sale de sus campos **Lado de las bisagras** y **Abre** (ver
-[Puertas](/es/core/fields/containers#puertas-lado-de-las-bisagras-y-lado-hacia-el-que-abren)). IFC abre la hoja de una puerta hacia el eje Y
+[Puertas y ventanas](/es/core/building-plans/doors-and-windows#hacia-dónde-abre-una-puerta)). IFC abre la hoja de una puerta hacia el eje Y
 positivo de su colocación y nombra su mano mirando a lo largo de ese eje, desde el lado del que la
 puerta se aleja al abrir. Por eso el exportador gira cada puerta para que abra hacia su lado, y una
 puerta que abre hacia la habitación desde la que se leen sus campos recibe la otra mano:
@@ -77,7 +77,7 @@ apertura en la puerta: cada mano usada recibe un `IfcDoorStyle`, compartido por 
 ## Ventanas
 
 El tipo y la mano de una ventana salen de sus campos **Tipo**, **Lado de las bisagras** y **Abre** (ver
-[Ventanas](/es/core/fields/containers#ventanas-tipo-lado-de-las-bisagras-y-lado-hacia-el-que-abren)). IFC abre los paneles de una ventana hacia el eje Y positivo de su colocación, como abre la hoja de una puerta, así que el exportador gira cada ventana para que abra hacia su lado. Una ventana de una hoja es `SINGLE_PANEL`, con un panel `MIDDLE` cuya mano sigue la tabla de las puertas:
+[Puertas y ventanas](/es/core/building-plans/doors-and-windows#ventanas)). IFC abre los paneles de una ventana hacia el eje Y positivo de su colocación, como abre la hoja de una puerta, así que el exportador gira cada ventana para que abra hacia su lado. Una ventana de una hoja es `SINGLE_PANEL`, con un panel `MIDDLE` cuya mano sigue la tabla de las puertas:
 
 | Visto desde la habitación                   | Apertura del panel IFC |
 | ------------------------------------------- | ---------------------- |

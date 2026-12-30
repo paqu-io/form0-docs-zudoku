@@ -1,0 +1,279 @@
+---
+title: Commands
+description: Draw a building plan without a screen, from the terminal, a script or an AI. How the commands work, and the full list.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+You don't need a screen to draw a plan. A script can build one from measures you already have in a
+spreadsheet, and an AI can draw one from a description. They both use the commands on this page. You can
+also type them yourself in the terminal, and that's the easiest way to get to know them.
+
+## Try it
+
+You need [form0-cli](/cli/install-update).
+
+<Stepper toc={false}>
+
+1. Download the form from [Add a plan to a form](/core/building-plans/add-to-a-form) and open it:
+
+   ```bash
+   curl -O https://docs.form0.dev/examples/house-survey.form0.json
+   form0 form fill house-survey.form0.json
+   ```
+
+1. Add a floor, a kitchen, and a hall on its right:
+
+   ```ansi
+   form> add floor floor_name=ground_floor
+   form> add room --rectangle 0 0 4 3 room_name=kitchen
+   form> add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall
+   ```
+
+   The four numbers are where the room starts (`x` and `y`), its width and its height on the plan, in metres.
+   `--attach` puts the hall against the kitchen, so that they share a wall.
+
+1. Look at what you've drawn:
+
+   ```text
+   form> draw
+   floor #1 Ground floor
+   +------------------#3-------------------+ +------#8------+
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |#6            Kitchen #2             #4| |#11 Hall #7 #9|
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   +------------------#5-------------------+ +------#10-----+
+   one character is 0.1 m wide, one line 0.2 m high
+   Shared wall W2: Kitchen #2 ↔ Hall #7; 200 mm
+   Room-facing sides: #4, #11.
+   ```
+
+1. Add a door between the two rooms and a window at the top of the kitchen:
+
+   ```ansi
+   form> add door #4 --width 0.8
+   form> add window #3 --width 1.2
+   ```
+
+1. Enter `draw` again, and you'll see them on their walls. `draw #3` shows the wall with the window from the
+   front.
+
+</Stepper>
+
+<Callout type="tip" title="Made a mistake?">
+  `undo` takes back the last change to the drawing, and `redo` brings it back.
+</Callout>
+
+## Say which wall you mean
+
+Everything in the plan has an id. In the terminal it's a short one, such as `#3`, and you'll find it in the
+drawing and in what `inspect` prints.
+
+A wall between two rooms has two ids, one for each room. Above, `#4` and `#11` are both **W2**: `#4` is how
+the kitchen sees it, and `#11` how the hall does. You can use either. Use the one of the room you have in
+mind, because that's the side you're looking from when you say "0.5 m from the left".
+
+For a door or a window in a wall like that, add the room. The door you added is `#12`, and this makes it
+open away from the kitchen:
+
+```ansi
+form> set #12 door_swing outward --room #2
+```
+
+## Lengths and positions
+
+- `x` goes to the right and `y` goes down, in metres. The first room often starts at `0 0`.
+- A room is measured inside its walls.
+- An `offset` is measured from the left end of the wall, as you see it from inside the room.
+- You can write a length with its unit, such as `50cm` or `"12 ft 6 in"`. Without one, it's in metres. In the
+  terminal, a thickness without a unit is in millimetres.
+
+## Send them from your code
+
+In JavaScript, a command is an object. Its name is written with underscores, and its arguments go beside
+it:
+
+<CodeTabs>
+
+```ansi title="Terminal"
+add window #3 --offset 0.5 --width 1.2 --height 1.4
+```
+
+```js title="JavaScript"
+await commands.run({
+  command: "add_window",
+  wall: wallId,
+  offset: 0.5,
+  width: 1.2,
+  height: 1.4,
+})
+```
+
+</CodeTabs>
+
+This draws the same kitchen with its window and saves the record to a file:
+
+```js
+import { readFile, writeFile } from "node:fs/promises"
+import { createFormSession, createRecordCommands, expandBuildingPlanSchema } from "form0-core"
+
+const authored = JSON.parse(await readFile("house-survey.form0.json", "utf8"))
+const { schema } = expandBuildingPlanSchema(authored)
+
+const commands = createRecordCommands({
+  schema,
+  session: await createFormSession({ schema }),
+  store: { write: (record) => writeFile("record.json", JSON.stringify(record, null, 2)) },
+})
+await commands.open()
+
+await commands.run({
+  command: "add_floor",
+  values: {
+    floor_name: "ground_floor",
+    floor_elevation: 0,
+    floor_structural_clear_height: 2.7,
+    floor_interior_wall_thickness: 0.12,
+    floor_exterior_wall_thickness: 0.3,
+  },
+})
+const kitchen = await commands.run({
+  command: "add_room",
+  rectangle: { x: 0, y: 0, width: 4, height: 3 },
+  values: { room_name: "kitchen", room_condition: "good" },
+})
+const top = kitchen.created.find(({ name }) => name === "W1")
+await commands.run({ command: "add_window", wall: top.id, width: 1.2 })
+await commands.run({ command: "save" })
+```
+
+<Callout type="caution" title="In code, a thickness is in metres too">
+  An inside wall of 120 mm is `0.12` here. In the terminal, you'd type `120`.
+</Callout>
+
+The ids are long ones, and you get them from the answers: here, `created` lists the room and its four walls.
+For a choice that isn't in the list, write
+`{ other: "Hall" }`.
+
+[Commands for applications](/core/form-commands) explains the session and the rest of the answer.
+
+## Read the answer
+
+A command that can't be done doesn't throw an error. Look at the answer's `status`:
+
+| Status         | What it means                                                           |
+| -------------- | ----------------------------------------------------------------------- |
+| `applied`      | It's done. `created`, `changed` and `removed` say what's different now. |
+| `unchanged`    | There was nothing to change.                                            |
+| `refused`      | It can't be done, and the plan is as it was. `issues` says why.         |
+| `needs_answer` | form0 has a question first, and hasn't changed anything yet.            |
+
+You get a question when the change would lose something. If you make the wall above only 1 m long, there's
+no space for its window, so the answer has a `question` with its `choices`. Pick one by its id:
+
+```js
+const answer = await commands.run({ command: "set_length", element: top.id, length: 1 })
+
+if (answer.question) {
+  // "Window 1 no longer in the plan": remove-openings, or cancel
+  await commands.run({ command: "answer", choice: "cancel" })
+}
+```
+
+Until you answer, the only other command that works is `inspect`.
+
+## All the commands
+
+These are all the commands of a form with a plan. In the terminal, type the name with a space (`add door`)
+and `help add door` to see how to write its arguments. An argument goes under
+**Required** when the command can't do without it.
+
+### Look at the plan
+
+| Command   | What it does                                                                                               | Required | Optional               |
+| --------- | ---------------------------------------------------------------------------------------------------------- | -------- | ---------------------- |
+| `draw`    | Draws a floor or a room from above, or a wall from the front, in characters.                               |          | `element`              |
+| `inspect` | Reads the form, the plan or one element, with exact measures. `what: "problems"` lists what's left to fix. |          | `what`, `name`, `room` |
+
+`what` can be `outline`, `problems`, `last`, `plan`, `fields`, `floors`, `rooms`, `walls`, `doors`, `windows`,
+`columns` or `beams`. With `fields`, you see the names of an element's fields and their answers.
+
+### Add something
+
+| Command         | What it does                                                                                                      | Required                   | Optional                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------- |
+| `add_floor`     | Adds a floor.                                                                                                     |                            | `values`                                          |
+| `add_room`      | Adds a room, from a `rectangle` or from its `corners`. With `attach`, it goes against a room that's within 25 cm. | `rectangle` or `corners`   | `floor`, `attach`, `values`                       |
+| `add_door`      | Adds a door, in the middle of the wall if you leave out `offset`.                                                 | `wall`                     | `offset`, `width`, `height`                       |
+| `add_window`    | Adds a window, in the same way.                                                                                   | `wall`                     | `offset`, `width`, `height`, `sill`               |
+| `add_column`    | Adds a column, with its centre `at` a point of a room, or against a wall at an `offset`.                          | `room` and `at`, or `wall` | `offset`, `width`, `depth`                        |
+| `add_beam`      | Adds a beam across a room.                                                                                        | `room`, `start`, `end`     | `width`, `depth`                                  |
+| `add_wall_beam` | Adds a beam along a wall. It's as long as the wall if you leave out `length`.                                     | `wall`                     | `offset`, `length`, `width`, `depth`, `underside` |
+| `add_free_wall` | Adds a wall inside a room.                                                                                        | `room`, `start`, `end`     |                                                   |
+
+`floor` is only needed when the plan has more than one.
+
+### Move and resize
+
+| Command        | What it does                                                                                                                  | Required                       | Optional                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----------------------------------- |
+| `move`         | Moves a room with everything in it, a column, a beam or a free wall. Only a column can be moved `to` a point.                 | `element`, `by` or `to`        | `attach`                            |
+| `move_wall`    | Moves a wall out of the room, or into it with a negative number.                                                              | `wall`, `by`                   | `shared_wall`                       |
+| `move_corner`  | Moves a corner, with the two walls that meet there. `end` is `left` or `right`.                                               | `wall`, `end`, `by` or `to`    |                                     |
+| `move_end`     | Moves one end of a beam or a free wall. `end` is `start` or `end`.                                                            | `element`, `end`, `by` or `to` |                                     |
+| `resize_room`  | Gives a room a new place and size.                                                                                            | `room`, `rectangle`            |                                     |
+| `set_length`   | Makes a wall, a beam or a free wall as long as you say. `keep` is the end that stays where it is.                             | `element`, `length`            | `keep`, `whole_side`, `shared_wall` |
+| `set_distance` | Puts something at a distance from what you name in `from`: an end of the wall, another door or window, or a wall of the room. | `element`, `from`, `length`    | `room`                              |
+| `split_wall`   | Splits a wall in two.                                                                                                         | `wall`, `offset`               |                                     |
+| `rejoin_wall`  | Makes one wall of the two again. `cut` is the id of the split, from `inspect`.                                                | `cut`                          |                                     |
+
+`shared_wall` is about pulling a shared wall away from the neighbour. Normally the wall
+[gets thicker](/core/building-plans/walls-and-rooms#two-rooms-one-wall). With `move_wall`, the whole wall
+moves and the other room grows.
+
+### Answer the fields
+
+| Command | What it does                                                                         | Required           | Optional                    |
+| ------- | ------------------------------------------------------------------------------------ | ------------------ | --------------------------- |
+| `set`   | Answers one or more fields of an element, or of the form if you leave out `element`. | `values`           | `element`, `anchor`, `room` |
+| `clear` | Empties a field.                                                                     | `field`            | `element`, `room`           |
+| `reset` | Drops an element's own answer, so that it follows the floor or the room again.       | `element`, `field` | `anchor`                    |
+
+`anchor` is for the thickness of a wall. The side in your room stays where it is, unless you ask for
+`midline`: then the wall grows on both sides.
+
+### Remove and undo
+
+| Command  | What it does                                                                                   | Required  | Optional |
+| -------- | ---------------------------------------------------------------------------------------------- | --------- | -------- |
+| `remove` | Removes an element and everything in it. A wall shared with another room stays with that room. | `element` |          |
+| `undo`   | Takes back the last change to the drawing. The answers to your own questions stay.             |           |          |
+| `redo`   | Does again what `undo` took back.                                                              |           |          |
+
+### Rows and saving
+
+These work on the whole form, not only on the plan.
+
+| Command      | What it does                                                                                                       | Required | Optional            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ | -------- | ------------------- |
+| `add_row`    | Adds a row to a list. If the list is in the plan, such as the defects of a room, name the `element` it belongs to. | `list`   | `element`, `values` |
+| `open_row`   | Opens a row of the form to change it.                                                                              | `row`    |                     |
+| `save_row`   | Checks the open row and puts it in the form.                                                                       |          |                     |
+| `cancel_row` | Closes the open row without keeping the changes.                                                                   |          |                     |
+| `remove_row` | Removes a row and the rows inside it.                                                                              | `row`    |                     |
+| `answer`     | Answers the question that form0 asked.                                                                             | `choice` | `text`, `question`  |
+| `save`       | Checks the form and saves the record. With `draft`, it saves unfinished work.                                      |          | `draft`             |

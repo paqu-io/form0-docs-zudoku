@@ -58,7 +58,7 @@ jamais écrasé. Les diagnostics s’affichent sur la sortie d’erreur. Dans le
 ## Portes
 
 La main d’une porte vient de ses champs **Côté des charnières** et **S’ouvre** (voir
-[Portes](/fr/core/fields/containers#portes--côté-des-charnières-et-côté-vers-lequel-elles-souvrent)). IFC ouvre le battant d’une porte vers l’axe Y
+[Portes et fenêtres](/fr/core/building-plans/doors-and-windows#dans-quel-sens-souvre-une-porte)). IFC ouvre le battant d’une porte vers l’axe Y
 positif de son placement et nomme sa main en regardant le long de cet axe, depuis le côté dont la
 porte s’éloigne en s’ouvrant. L’exporteur tourne donc chaque porte pour qu’elle s’ouvre de son
 côté, et une porte qui s’ouvre vers la pièce depuis laquelle ses champs sont lus reçoit l’autre
@@ -78,7 +78,7 @@ portes au moyen d’`IfcRelDefinesByType`.
 ## Fenêtres
 
 Le type et la main d’une fenêtre viennent de ses champs **Type**, **Côté des charnières** et **S’ouvre** (voir
-[Fenêtres](/fr/core/fields/containers#fenêtres--type-côté-des-charnières-et-côté-vers-lequel-elles-souvrent)). IFC ouvre les panneaux d’une fenêtre vers l’axe Y positif de son placement, comme il ouvre le battant d’une porte : l’exporteur tourne donc chaque fenêtre pour qu’elle s’ouvre de son côté. Une fenêtre à un vantail est `SINGLE_PANEL`, avec un panneau `MIDDLE` dont la main suit le tableau des portes :
+[Portes et fenêtres](/fr/core/building-plans/doors-and-windows#fenêtres)). IFC ouvre les panneaux d’une fenêtre vers l’axe Y positif de son placement, comme il ouvre le battant d’une porte : l’exporteur tourne donc chaque fenêtre pour qu’elle s’ouvre de son côté. Une fenêtre à un vantail est `SINGLE_PANEL`, avec un panneau `MIDDLE` dont la main suit le tableau des portes :
 
 | Vu depuis la pièce                  | Ouverture du panneau IFC |
 | ----------------------------------- | ------------------------ |

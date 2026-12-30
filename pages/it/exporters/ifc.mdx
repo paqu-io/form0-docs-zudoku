@@ -58,7 +58,7 @@ interattiva, digita `export ifc` con gli stessi argomenti.
 ## Porte
 
 La mano di una porta viene dai suoi campi **Lato cerniere** e **Si apre** (vedi
-[Porte](/it/core/fields/containers#porte-lato-cerniere-e-lato-verso-cui-si-aprono)). IFC apre l’anta di una porta verso l’asse Y positivo
+[Porte e finestre](/it/core/building-plans/doors-and-windows#da-che-parte-si-apre-una-porta)). IFC apre l’anta di una porta verso l’asse Y positivo
 del suo posizionamento e ne nomina la mano guardando lungo quell’asse, dal lato da cui la porta si
 allontana aprendosi. Per questo l’esportatore ruota ogni porta perché si apra verso il suo lato, e
 una porta che si apre verso la stanza da cui si leggono i suoi campi riceve l’altra mano:
@@ -77,7 +77,7 @@ tramite `IfcRelDefinesByType`.
 ## Finestre
 
 Il tipo e la mano di una finestra vengono dai suoi campi **Tipo**, **Lato cerniere** e **Si apre** (vedi
-[Finestre](/it/core/fields/containers#finestre-tipo-lato-cerniere-e-lato-verso-cui-si-aprono)). IFC apre i pannelli di una finestra verso l’asse Y positivo del suo posizionamento, come apre l’anta di una porta, quindi l’esportatore ruota ogni finestra perché si apra verso il suo lato. Una finestra a un’anta è `SINGLE_PANEL`, con un pannello `MIDDLE` la cui mano segue la tabella delle porte:
+[Porte e finestre](/it/core/building-plans/doors-and-windows#finestre)). IFC apre i pannelli di una finestra verso l’asse Y positivo del suo posizionamento, come apre l’anta di una porta, quindi l’esportatore ruota ogni finestra perché si apra verso il suo lato. Una finestra a un’anta è `SINGLE_PANEL`, con un pannello `MIDDLE` la cui mano segue la tabella delle porte:
 
 | Visto dalla stanza                       | Apertura del pannello IFC |
 | ---------------------------------------- | ------------------------- |

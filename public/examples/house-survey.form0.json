@@ -1,0 +1,76 @@
+{
+  "form": {
+    "name": "House survey",
+    "elements": [
+      {
+        "type": "BuildingPlanSection",
+        "key": "house_plan",
+        "data_name": "house_plan",
+        "label": "House plan",
+        "description": null,
+        "description_mode": null,
+        "visible": true,
+        "visible_conditions": null,
+        "read_only": false,
+        "read_only_conditions": null,
+        "node_overrides": {
+          "rooms": {
+            "extra_elements": [
+              {
+                "type": "SingleChoiceField",
+                "key": "room_condition",
+                "data_name": "room_condition",
+                "label": "Condition",
+                "display": "default",
+                "description": null,
+                "description_mode": null,
+                "required": true,
+                "required_conditions": null,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": false,
+                "read_only_conditions": null,
+                "default_value": null,
+                "allow_other": false,
+                "choices": [
+                  {
+                    "value": "good",
+                    "label": "Good"
+                  },
+                  {
+                    "value": "repair",
+                    "label": "Needs repair"
+                  }
+                ],
+                "is_searchable": false,
+                "is_searchable_mode": null,
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              },
+              {
+                "type": "CalculatedField",
+                "key": "flooring_to_order",
+                "data_name": "flooring_to_order",
+                "label": "Flooring to order (m²)",
+                "display": {
+                  "style": "numeric"
+                },
+                "description": null,
+                "description_mode": null,
+                "required": false,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": true,
+                "calculate": "SETRESULT(ROUND($room_area * 1.1, 1))",
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

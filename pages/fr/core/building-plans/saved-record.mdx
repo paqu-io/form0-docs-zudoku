@@ -1,0 +1,173 @@
+---
+title: Ce qu’un plan enregistre
+description: Où se trouvent les pièces, les murs et les réponses d’un plan dans un enregistrement, comment les lire, et les noms de tous les champs.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un plan est sauvegardé dans l’[enregistrement](/fr/core/output-records) du formulaire, avec les autres réponses. Il n’y a pas de
+fichier de dessin séparé : les niveaux, les pièces, les murs, les portes et les fenêtres sont des lignes, comme celles d’une
+[`RepeatableSection`](/fr/core/fields/containers#repeatablesection), et les mesures sont des champs de ces lignes.
+
+Ce qui s’y trouve vous sert par exemple à envoyer les surfaces dans un tableur, ou à trouver toutes les pièces à réparer.
+
+## À quoi cela ressemble
+
+Voici une cuisine de 4 mètres sur 3, tirée du formulaire de
+[Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form). Nous avons omis les dates, les champs vides et les
+autres niveaux et murs :
+
+```json
+{
+  "form_values": {
+    "~bp_floors_a8a05900": [
+      {
+        "form_values": {
+          "~bp_floor_elevation_72475761": 0,
+          "~bp_rooms_a2ace402": [
+            {
+              "form_values": {
+                "~bp_room_name_7fdf6556": {
+                  "choice_value": [{ "value": "kitchen", "label": "Kitchen" }],
+                  "other_value": []
+                },
+                "~bp_room_area_2b2a3114": 12,
+                "~bp_room_perimeter_4cc6a524": 14,
+                "~room_condition_4b7aead9": {
+                  "choice_value": [{ "value": "good", "label": "Good" }],
+                  "other_value": []
+                },
+                "~flooring_to_order_a946a399": 13.2
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+Les noms sont plus longs que dans votre schéma. Les champs de form0 commencent par `~bp_`, les vôtres par `~`, et tous se
+terminent par un code. Ce code distingue les noms quand un formulaire a deux plans. Il ne change pas d’un enregistrement à
+l’autre, ni quand vous mettez form0 à jour : un export ou une requête en base de données peut donc s’y fier.
+
+Voici les lignes, et ce que contient chacune :
+
+<EngineDiagram name="plan-record">
+
+```mermaid
+flowchart LR
+  F["floors"] --> P["physical_walls<br/>every wall once, also when two rooms share it"]
+  F --> R["rooms<br/>name, area, perimeter and your questions"]
+  P --> PS["wall_sides<br/>the answers that differ from side to side"]
+  P --> PD["doors"]
+  P --> PW["windows"]
+  P --> PB["wall_beams<br/>beams along the wall, and its bands"]
+  R --> RW["walls<br/>which walls the room has, and how long they are in it"]
+  R --> RC["columns"]
+  R --> RB["beams"]
+  R --> RO["objects"]
+```
+
+</EngineDiagram>
+
+Si vous cherchez l’épaisseur ou le matériau d’un mur, allez dans `physical_walls`. Les lignes des `walls` d’une pièce ne font
+qu’y renvoyer, avec l’identifiant et le repère du mur.
+
+## Lire un plan depuis votre code
+
+Si les longs noms vous gênent, laissez form0-core lire le plan à votre place. `exportBuildingPlan()` prend le schéma et
+l’enregistrement, et vous donne les niveaux, les pièces et les murs avec les noms de votre schéma :
+
+```js
+import { exportBuildingPlan } from "form0-core"
+
+const plan = exportBuildingPlan({ schema, record })
+
+for (const floor of plan.floors) {
+  for (const room of floor.rooms) {
+    const [condition] = room.values.room_condition.choice
+    if (condition?.value === "repair") console.log(room.id, condition.label)
+  }
+}
+```
+
+Les réponses données se trouvent dans `values`. Pour un mur, utilisez `properties` : on y trouve aussi ce que le mur tient de
+son niveau ou de sa pièce, comme l’épaisseur.
+
+<Callout type="info" title="Les surfaces et les calculs sont seulement dans l’enregistrement">
+  L’export décrit le dessin : il omet donc les calculs et les mesures que form0 établit, comme
+  `room_area`. Lisez-les dans l’enregistrement.
+</Callout>
+
+C’est aussi le format que lisent les [exportateurs](/fr/exporters/overview) pour produire un fichier IFC ou BOT.
+
+### Comment s’ouvre une porte
+
+Les gens disent comment s’ouvre une porte depuis la pièce où ils sont. L’enregistrement ne le contient qu’une fois, vu d’une
+face du mur, et vous devriez donc savoir laquelle. `buildingPlanDoorSwing(door)` s’en charge. Donnez-lui une porte de l’export,
+et il dit à quelle extrémité du mur sont les charnières (`hinge` : `start` ou `end`) et de quel côté du mur la porte s’ouvre
+(`side` : `1` ou `-1`). Le côté `1` est à votre droite quand vous marchez du début du mur vers sa fin.
+
+`buildingPlanWindowSwing(window)` fait de même pour une fenêtre, et ajoute son `type`.
+
+## Modifier un plan sauvegardé
+
+Pour déplacer un mur ou agrandir une pièce depuis votre code, ouvrez l’enregistrement et utilisez des
+[commandes](/fr/core/building-plans/commands).
+
+<Callout type="caution" title="Changer une mesure dans un enregistrement stocké ne fait rien">
+  form0 dessine le plan à partir de sa propre description, dans les champs qui se terminent par
+  `_model`, `_geometry` et `_vertices`, et réécrit les mesures à la modification suivante.
+</Callout>
+
+Un plan indique avec quelle version du format il a été sauvegardé. Si quelqu’un ouvre un enregistrement d’une version plus
+récente que celle que votre application sait lire, React et React Native affichent un message et l’ouvrent en lecture seule, pour
+que rien ne soit perdu. Dans votre propre code, `exportBuildingPlan()` s’arrête avec le code d’erreur `newer_plan_version`.
+
+## Les noms des champs
+
+Utilisez ces noms dans les calculs, les conditions, les événements et les commandes. Les longueurs sont en mètres et les surfaces
+en mètres carrés, même quand le formulaire affiche des pieds et des pouces.
+
+### Les champs auxquels on répond
+
+| Sur              | Noms                                                                                                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Niveau           | `floor_name`, `floor_upper_number`, `floor_basement_number`, `floor_elevation`, `floor_structural_clear_height`, `floor_interior_wall_thickness`, `floor_exterior_wall_thickness`                  |
+| Niveau, enduit   | `floor_interior_plaster`, `floor_interior_plaster_thickness`, `floor_exterior_plaster`, `floor_exterior_plaster_thickness`                                                                         |
+| Niveau, bandeaux | `floor_ring_beam`, `floor_ring_beam_depth`, `floor_lintel_band`, `floor_lintel_band_underside`, `floor_lintel_band_depth`, `floor_sill_band`, `floor_sill_band_underside`, `floor_sill_band_depth` |
+| Pièce            | `room_name`, `room_elevation`, `room_structural_clear_height`                                                                                                                                      |
+| Mur              | `wall_label`, `wall_height`, `wall_thickness`, `wall_plaster`, `wall_plaster_thickness`, `wall_ring_beam`, `wall_lintel_band`, `wall_sill_band`                                                    |
+| Porte            | `door_label`, `door_offset`, `door_width`, `door_height`, `door_hinge_side`, `door_swing`                                                                                                          |
+| Fenêtre          | `window_label`, `window_offset`, `window_width`, `window_height`, `window_sill_height`, `window_type`, `window_hinge_side`, `window_swing`                                                         |
+| Poutre d’un mur  | `wall_beam_label`, `wall_beam_offset`, `wall_beam_length`, `wall_beam_width`, `wall_beam_depth`, `wall_beam_underside`                                                                             |
+| Poteau           | `column_label`, `column_width`, `column_depth`, `column_height`                                                                                                                                    |
+| Poutre           | `beam_label`, `beam_width`, `beam_depth`, `beam_underside`                                                                                                                                         |
+| Objet            | `object_name`                                                                                                                                                                                      |
+
+### Les champs que form0 remplit
+
+Les gens voient la surface, le périmètre et les longueurs, mais ne peuvent pas les remplacer. Les autres sont seulement dans
+l’enregistrement. Un événement ne peut en modifier aucun.
+
+| Sur               | Noms                                                                           | Ce que c’est                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tous les éléments | `floor_id`, `room_id`, `wall_id`, `door_id`, etc.                              | Son identifiant                                                                                                                                           |
+| Pièce             | `room_area`, `room_perimeter`                                                  | Mesurés à l’intérieur des murs                                                                                                                            |
+| Mur               | `wall_length`                                                                  | Le long du milieu du mur                                                                                                                                  |
+| Mur               | `wall_start_x`, `wall_start_y`, `wall_end_x`, `wall_end_y`                     | Où commence et finit le milieu du mur                                                                                                                     |
+| Mur d’une pièce   | `wall_face_length`                                                             | Sa longueur du côté de cette pièce                                                                                                                        |
+| Mur d’une pièce   | `wall_face_wall_id`, `wall_face_wall_label`                                    | De quel mur il s’agit, dans `physical_walls`                                                                                                              |
+| Porte             | `door_wall_id`, `door_wall_label`                                              | Le mur où elle se trouve. Les fenêtres ont `window_wall_id` et `window_wall_label`, et les poutres d’un mur `wall_beam_wall_id` et `wall_beam_wall_label` |
+| Poutre d’un mur   | `wall_beam_band`                                                               | `ring`, `lintel` ou `sill` si c’est l’un des bandeaux du niveau, et vide si quelqu’un l’a ajoutée                                                         |
+| Poteau            | `column_center_x`, `column_center_y`                                           | Son centre                                                                                                                                                |
+| Poteau            | `column_wall_id`, `column_wall_label`, `column_placement`                      | Le mur qu’il touche, s’il y en a un, et comment : `flush_inside`, `centred`, `flush_far_face` ou `in_wall`                                                |
+| Poteau            | `column_second_wall_id`, `column_second_wall_label`, `column_second_placement` | La même chose pour un second mur, quand il est dans un angle                                                                                              |
+| Poutre            | `beam_length`, `beam_start_x`, `beam_start_y`, `beam_end_x`, `beam_end_y`      | Sa longueur, et où elle commence et finit                                                                                                                 |
+| Objet             | `object_x`, `object_y`                                                         | Sa place                                                                                                                                                  |
+
+Les positions sont en mètres sur la grille du niveau, avec `x` vers la droite et `y` vers le bas.

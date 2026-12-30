@@ -347,6 +347,32 @@
         "title": "Campi meta"
       }
     },
+    "building-plans": {
+      "overview": {
+        "title": "Panoramica"
+      },
+      "add-to-a-form": {
+        "title": "Aggiungere una pianta a un modulo"
+      },
+      "walls-and-rooms": {
+        "title": "Pareti e stanze"
+      },
+      "doors-and-windows": {
+        "title": "Porte e finestre"
+      },
+      "columns-and-beams": {
+        "title": "Pilastri e travi"
+      },
+      "views": {
+        "title": "Plan, Front e 3D"
+      },
+      "commands": {
+        "title": "Comandi"
+      },
+      "saved-record": {
+        "title": "Cosa salva una pianta"
+      }
+    },
     "builtins": {
       "index": {
         "title": "Panoramica dei builtin"
@@ -511,6 +537,58 @@
       "sameFields": "stessi campi, valori separati",
       "parentCopied": "valori del padre copiati nella riga",
       "isolated": "righe isolate tra loro"
+    },
+    "planDefaults": {
+      "ariaLabel": "Un piano risponde Mattoni come materiale tipico delle pareti. Le pareti W1 e W2 ricevono Mattoni dal piano. La parete W3 ha una risposta propria, Telaio in legno, quindi la risposta del piano non la raggiunge.",
+      "caption": "Una sola risposta sul piano compila tutte le sue pareti. Una parete con una risposta propria la conserva.",
+      "floor": "Piano",
+      "question": "Materiale tipico delle pareti",
+      "brick": "Mattoni",
+      "timber": "Telaio in legno",
+      "floorDefault": "Valore del piano",
+      "ownAnswer": "La sua risposta"
+    },
+    "sharedWall": {
+      "ariaLabel": "Quattro disegni di una cucina e di un ingresso con una parete in mezzo. All'inizio la parete è sottile. Se diventa più spessa, cresce verso l'ingresso e la cucina resta uguale. Se la spingi verso l'ingresso, la cucina si allarga e l'ingresso si restringe. Se la allontani dall'ingresso, la parete diventa più spessa e l'ingresso resta uguale.",
+      "caption": "Sei in cucina. La parete condivisa è quella arancione.",
+      "kitchen": "Cucina",
+      "hall": "Ingresso",
+      "start": "All'inizio",
+      "thicker": "Farla più spessa",
+      "push": "Spingerla",
+      "pull": "Tirarla",
+      "startLine1": "Una sola parete",
+      "startLine2": "per due stanze",
+      "thickerLine1": "La cucina resta uguale,",
+      "thickerLine2": "l'ingresso si restringe",
+      "pushLine1": "La cucina si allarga,",
+      "pushLine2": "l'ingresso si restringe",
+      "pullLine1": "L'ingresso resta uguale,",
+      "pullLine2": "la parete è più spessa"
+    },
+    "doorOpenings": {
+      "ariaLabel": "I quattro modi in cui si apre una porta, visti dall'alto da chi si trova nella stanza: cerniere a sinistra o a destra, apertura verso la stanza o fuori dalla stanza.",
+      "caption": "Le stesse due domande, e i valori che form0 salva per ognuna.",
+      "left": "Cerniere a sinistra",
+      "right": "Cerniere a destra",
+      "into": "Si apre verso questa stanza",
+      "away": "Si apre fuori da questa stanza",
+      "you": "tu"
+    },
+    "planRecord": {
+      "ariaLabel": "Le righe salvate da una pianta. I piani contengono pareti fisiche e stanze. Una parete fisica contiene le sue due facce, porte, finestre e travi di parete. Una stanza contiene pilastri, travi, oggetti e un elenco delle sue pareti, che rimanda alle pareti fisiche.",
+      "caption": "Le pareti di una stanza rimandano alle pareti fisiche, dove si trovano spessore, porte e finestre.",
+      "floors": "una riga per ogni piano",
+      "physical_walls": "ogni parete una sola volta, anche se la condividono due stanze",
+      "wall_sides": "le sue due facce, con le risposte che cambiano dall'una all'altra",
+      "doors": "le porte della parete",
+      "windows": "le finestre della parete",
+      "wall_beams": "le travi lungo la parete, e le sue fasce",
+      "rooms": "nome, superficie, perimetro e le tue domande",
+      "walls": "quali pareti ha la stanza, e quanto sono lunghe",
+      "columns": "i pilastri della stanza",
+      "beams": "le travi che attraversano la stanza",
+      "objects": "tutto il resto nella stanza"
     }
   },
   "stackCoverage": {

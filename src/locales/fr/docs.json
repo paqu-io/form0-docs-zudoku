@@ -347,6 +347,32 @@
         "title": "Champs méta"
       }
     },
+    "building-plans": {
+      "overview": {
+        "title": "Vue d’ensemble"
+      },
+      "add-to-a-form": {
+        "title": "Ajouter un plan à un formulaire"
+      },
+      "walls-and-rooms": {
+        "title": "Murs et pièces"
+      },
+      "doors-and-windows": {
+        "title": "Portes et fenêtres"
+      },
+      "columns-and-beams": {
+        "title": "Poteaux et poutres"
+      },
+      "views": {
+        "title": "Plan, Front et 3D"
+      },
+      "commands": {
+        "title": "Commandes"
+      },
+      "saved-record": {
+        "title": "Ce qu’un plan enregistre"
+      }
+    },
     "builtins": {
       "index": {
         "title": "Vue d’ensemble des builtins"
@@ -511,6 +537,58 @@
       "sameFields": "mêmes champs, valeurs distinctes",
       "parentCopied": "valeurs du parent copiées dans la ligne",
       "isolated": "lignes isolées"
+    },
+    "planDefaults": {
+      "ariaLabel": "Un niveau répond Brique pour le matériau habituel des murs. Les murs W1 et W2 reçoivent Brique du niveau. Le mur W3 a sa propre réponse, Ossature bois, donc la réponse du niveau ne l’atteint pas.",
+      "caption": "Une seule réponse sur le niveau remplit tous ses murs. Un mur qui a sa propre réponse la garde.",
+      "floor": "Niveau",
+      "question": "Matériau habituel des murs",
+      "brick": "Brique",
+      "timber": "Ossature bois",
+      "floorDefault": "Valeur du niveau",
+      "ownAnswer": "Sa propre réponse"
+    },
+    "sharedWall": {
+      "ariaLabel": "Quatre dessins d’une cuisine et d’une entrée séparées par un mur. Au départ, le mur est mince. Épaissi, il gagne sur l’entrée et la cuisine garde sa taille. Poussé vers l’entrée, il agrandit la cuisine et réduit l’entrée. Éloigné de l’entrée, le mur s’épaissit et l’entrée garde sa taille.",
+      "caption": "Vous êtes dans la cuisine. Le mur partagé est le mur orange.",
+      "kitchen": "Cuisine",
+      "hall": "Entrée",
+      "start": "Au départ",
+      "thicker": "L’épaissir",
+      "push": "Le pousser",
+      "pull": "Le tirer",
+      "startLine1": "Un seul mur",
+      "startLine2": "pour deux pièces",
+      "thickerLine1": "La cuisine garde sa taille,",
+      "thickerLine2": "l’entrée rétrécit",
+      "pushLine1": "La cuisine s’agrandit,",
+      "pushLine2": "l’entrée rétrécit",
+      "pullLine1": "L’entrée garde sa taille,",
+      "pullLine2": "le mur s’épaissit"
+    },
+    "doorOpenings": {
+      "ariaLabel": "Les quatre façons d’ouvrir une porte, vues de dessus par quelqu’un qui se tient dans la pièce : charnières à gauche ou à droite, ouverture vers la pièce ou hors de la pièce.",
+      "caption": "Les deux mêmes questions, et les valeurs que form0 enregistre pour elles.",
+      "left": "Charnières à gauche",
+      "right": "Charnières à droite",
+      "into": "S’ouvre vers cette pièce",
+      "away": "S’ouvre hors de cette pièce",
+      "you": "vous"
+    },
+    "planRecord": {
+      "ariaLabel": "Les lignes qu’un plan enregistre. Les niveaux contiennent des murs physiques et des pièces. Un mur physique contient ses deux faces, ses portes, ses fenêtres et ses poutres de mur. Une pièce contient des poteaux, des poutres, des objets et une liste de ses murs, qui renvoie aux murs physiques.",
+      "caption": "Les murs d’une pièce renvoient aux murs physiques, où se trouvent l’épaisseur, les portes et les fenêtres.",
+      "floors": "une ligne par niveau",
+      "physical_walls": "chaque mur une seule fois, même partagé par deux pièces",
+      "wall_sides": "ses deux faces, avec les réponses qui changent de l’une à l’autre",
+      "doors": "les portes du mur",
+      "windows": "les fenêtres du mur",
+      "wall_beams": "les poutres le long du mur, et ses bandeaux",
+      "rooms": "nom, surface, périmètre et vos questions",
+      "walls": "les murs de la pièce, et leur longueur dans celle-ci",
+      "columns": "les poteaux de la pièce",
+      "beams": "les poutres qui traversent la pièce",
+      "objects": "tout le reste dans la pièce"
     }
   },
   "stackCoverage": {

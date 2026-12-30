@@ -1,0 +1,111 @@
+---
+title: Planos de edificios
+description: Deja que las personas dibujen un edificio dentro de tu formulario y respondan a preguntas sobre sus habitaciones, muros, puertas y ventanas.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Cuando inspeccionas una casa, no basta con escribir «humedad». Necesitas saber en qué muro y en qué
+habitación. Con un plano, las personas dibujan la casa dentro de tu formulario, tocan una habitación o un
+muro y responden a lo que preguntas sobre él.
+
+![La planta baja de una casa pequeña, dibujada desde arriba: sala de estar, cocina, vestíbulo y aseo, con puertas, ventanas, un pilar y una viga](/core/assets/building-plans/plan.webp)
+
+Esta es la planta baja de una casa pequeña de dos plantas. La usamos en todas estas páginas.
+
+## Tu primer plano
+
+Puedes tener un plano en pantalla en unos minutos. Hay tres formas de empezar.
+
+### Abre la casa de ejemplo
+
+Ejecuta `form0`, escribe `init` y elige la aplicación web o la móvil. La aplicación incluye un formulario
+llamado **Building Condition Survey**, donde ya está dibujada la casa de la imagen. Abre el formulario, ve a
+**Building layout** y prueba cosas: arrastra un muro, añade una ventana, mírala en 3D.
+
+### Añade un plano a tu propio formulario
+
+Un plano es un solo elemento de tu esquema, una `BuildingPlanSection`. Añádela y ya se puede dibujar. La
+página siguiente, [Añadir un plano a un formulario](/es/core/building-plans/add-to-a-form), tiene un formulario
+pequeño que puedes copiar y ejecutar.
+
+### Describe el edificio a una IA
+
+No hace falta dibujar a mano. Abre tu formulario en el modo de IA de la CLI con `form0 ai house-survey.form0.json`,
+escribe `/fill` y di cómo es el edificio:
+
+```ansi
+form0(fill,ai)> The ground floor has a kitchen, 4 by 3 metres, and a hall 1.5 metres wide on its right. There's a door between them, and a window at the top of the kitchen.
+```
+
+El modelo lo dibuja ejecutando comandos, los mismos que puedes escribir tú o enviar desde tu código. Para
+esta casa podrían ser:
+
+```ansi
+add floor floor_name=ground_floor
+add room --rectangle 0 0 4 3 room_name=kitchen
+add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall
+add door #4 --width 0.8
+add window #3 --width 1.2
+```
+
+Ves cada comando y lo que ha cambiado. Para configurar un modelo, consulta
+[Rellenar formularios con IA](/es/cli/ai-authoring/fill-in-forms).
+
+<Callout type="tip" title="Prueba sin miedo">
+  Si el resultado no es lo que querías, `/undo` deshace la petición entera. No se guarda nada hasta
+  que lo guardas tú.
+</Callout>
+
+## Qué se puede dibujar
+
+| Elemento                                              | Conviene saber                                                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Planta                                                | Tiene su propia cota y contiene las habitaciones.                                                                             |
+| Habitación                                            | Puede tener cualquier forma de lados rectos. Sus muros se dibujan con ella.                                                   |
+| Muro                                                  | Dos habitaciones contiguas comparten el muro que las separa, así que solo lo describes una vez.                               |
+| Muro libre                                            | Está dentro de una habitación, como el tabique corto de la cocina de arriba.                                                  |
+| Puerta y ventana                                      | Van en un muro. Una puerta entre dos habitaciones es de las dos.                                                              |
+| Pilar y viga                                          | Van en una habitación. Una viga también puede seguir un muro.                                                                 |
+| Zuncho perimetral, bandas de dinteles y de alféizares | Vigas que recorren todos los muros de una planta.                                                                             |
+| Objeto                                                | Cualquier otra cosa de una habitación por la que quieras preguntar, como una caldera. Aparece en la lista, pero no se dibuja. |
+
+<Callout type="info" title="Escaleras, cubiertas y muros curvos">
+  Los muros siempre son rectos, y no hay ningún elemento para escaleras ni cubiertas inclinadas.
+  Para una escalera, dibuja el espacio que ocupa como parte del vestíbulo.
+</Callout>
+
+## Tres formas de verlo
+
+Se dibuja en **Plan**, que muestra una planta desde arriba. **Front** muestra un muro como lo verías de pie en
+la habitación, y ayuda con las alturas: un antepecho, la parte alta de una puerta, una viga. **3D** muestra
+una planta entera encima de las que tiene debajo.
+
+![La misma casa en 3D: la planta superior, apoyada en la planta baja](/core/assets/building-plans/3d.webp)
+
+React y React Native tienen las tres. En React Native, 3D necesita un componente más de tu aplicación. La
+vista previa de la CLI solo tiene Plan. Cómo dibujar, con el ratón o con los dedos, está en
+[Trabajar en el lienzo](/es/core/fields/containers#trabajar-en-el-lienzo).
+
+## Qué puedes hacer con el dibujo
+
+Un plano se guarda como parte del registro. Ahí están todas las habitaciones, muros, puertas y ventanas, con
+sus respuestas y sus medidas reales, para que el resto de tu formulario las use:
+
+- calcula cuánto suelo pedir [a partir de la superficie de una habitación](/es/core/building-plans/add-to-a-form#usa-la-superficie-de-una-habitación-en-un-cálculo)
+- [ejecuta un evento](/es/core/builtins/events-overview#eventos-en-un-plano-de-construcción) cuando alguien cambia la anchura de una puerta
+- [exporta la casa](/es/exporters/overview) a IFC, para abrirla en un programa BIM, o a BOT, para datos enlazados
+
+## Cómo seguir
+
+| Si quieres                                                          | Lee                                                                      |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Poner un plano en tu formulario y hacer tus propias preguntas       | [Añadir un plano a un formulario](/es/core/building-plans/add-to-a-form) |
+| Saber qué pasa con un muro entre dos habitaciones                   | [Muros y habitaciones](/es/core/building-plans/walls-and-rooms)          |
+| Indicar hacia dónde abre una puerta o a qué altura está una ventana | [Puertas y ventanas](/es/core/building-plans/doors-and-windows)          |
+| Describir la estructura: pilares, vigas, zunchos                    | [Pilares y vigas](/es/core/building-plans/columns-and-beams)             |
+| Ver qué muestra cada vista                                          | [Plan, Front y 3D](/es/core/building-plans/views)                        |
+| Dibujar desde un script, la terminal o una IA                       | [Comandos](/es/core/building-plans/commands)                             |
+| Leer las habitaciones y sus medidas en un registro guardado         | [Qué guarda un plano](/es/core/building-plans/saved-record)              |

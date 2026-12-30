@@ -159,6 +159,17 @@ Guides show the finished result with screenshots. Keep them few and easy to main
   guide files under `assets/`: a folder named like a guide would sit beside that page in the build.
 - Retake them when the renderer UI changes noticeably.
 
+## Pictures of building plans
+
+The [Building plans](pages/core/building-plans/overview.mdx) pages show what a plan looks like, so
+they have more pictures than a guide:
+
+- Give each element one close-up, beside the text about it. Show only the drawing, without the form
+  or the toolbar around it.
+- Use the same small house in every picture, in English and in the light theme.
+- Save them as WebP under `public/core/assets/building-plans/`. All locales share them. Translate
+  only the alt text, which says what the picture shows.
+
 ## Writing style
 
 - Lead with the task or outcome the reader is trying to achieve.

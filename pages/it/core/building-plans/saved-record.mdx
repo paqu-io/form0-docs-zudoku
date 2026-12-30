@@ -1,0 +1,173 @@
+---
+title: Cosa salva una pianta
+description: Dove si trovano stanze, pareti e risposte di una pianta in un record salvato, come leggerle, e i nomi di tutti i campi.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Una pianta viene salvata dentro il [record](/it/core/output-records) del modulo, insieme alle altre risposte. Non c'è un file di disegno
+separato: piani, stanze, pareti, porte e finestre sono righe, come quelle di una
+[`RepeatableSection`](/it/core/fields/containers#repeatablesection), e le misure sono campi di quelle righe.
+
+Quello che c'è qui ti serve, per esempio, per mandare le superfici in un foglio di calcolo o per trovare tutte le stanze da riparare.
+
+## Che aspetto ha
+
+Questa è una cucina di 4 metri per 3, dal modulo di
+[Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form). Abbiamo omesso le date, i campi vuoti e gli altri piani e
+pareti:
+
+```json
+{
+  "form_values": {
+    "~bp_floors_a8a05900": [
+      {
+        "form_values": {
+          "~bp_floor_elevation_72475761": 0,
+          "~bp_rooms_a2ace402": [
+            {
+              "form_values": {
+                "~bp_room_name_7fdf6556": {
+                  "choice_value": [{ "value": "kitchen", "label": "Kitchen" }],
+                  "other_value": []
+                },
+                "~bp_room_area_2b2a3114": 12,
+                "~bp_room_perimeter_4cc6a524": 14,
+                "~room_condition_4b7aead9": {
+                  "choice_value": [{ "value": "good", "label": "Good" }],
+                  "other_value": []
+                },
+                "~flooring_to_order_a946a399": 13.2
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+I nomi sono più lunghi che nel tuo schema. I campi di form0 cominciano con `~bp_`, i tuoi con `~`, e tutti finiscono con un codice. Il
+codice distingue i nomi quando un modulo ha due piante. Non cambia da un record all'altro, né quando aggiorni form0, quindi
+un'esportazione o una query al database può farci affidamento.
+
+Queste sono le righe, e che cosa contiene ognuna:
+
+<EngineDiagram name="plan-record">
+
+```mermaid
+flowchart LR
+  F["floors"] --> P["physical_walls<br/>every wall once, also when two rooms share it"]
+  F --> R["rooms<br/>name, area, perimeter and your questions"]
+  P --> PS["wall_sides<br/>the answers that differ from side to side"]
+  P --> PD["doors"]
+  P --> PW["windows"]
+  P --> PB["wall_beams<br/>beams along the wall, and its bands"]
+  R --> RW["walls<br/>which walls the room has, and how long they are in it"]
+  R --> RC["columns"]
+  R --> RB["beams"]
+  R --> RO["objects"]
+```
+
+</EngineDiagram>
+
+Se cerchi lo spessore o il materiale di una parete, vai a `physical_walls`. Le righe dei `walls` di una stanza rimandano solo lì, con
+l'ID e l'etichetta della parete.
+
+## Leggere una pianta dal tuo codice
+
+Se i nomi lunghi ti danno fastidio, lascia che form0-core legga la pianta per te. `exportBuildingPlan()` prende lo schema e il record
+salvato, e ti dà piani, stanze e pareti con i nomi del tuo schema:
+
+```js
+import { exportBuildingPlan } from "form0-core"
+
+const plan = exportBuildingPlan({ schema, record })
+
+for (const floor of plan.floors) {
+  for (const room of floor.rooms) {
+    const [condition] = room.values.room_condition.choice
+    if (condition?.value === "repair") console.log(room.id, condition.label)
+  }
+}
+```
+
+Le risposte date dalle persone sono in `values`. Per una parete, usa `properties`: contiene anche ciò che la parete prende dal suo piano
+o dalla sua stanza, come lo spessore.
+
+<Callout type="info" title="Superfici e calcoli sono solo nel record">
+  L'esportazione descrive il disegno, quindi omette i calcoli e le misure ricavate da form0, come
+  `room_area`. Leggile dal record.
+</Callout>
+
+È anche il formato che leggono gli [esportatori](/it/exporters/overview) per creare un file IFC o BOT.
+
+### Come si apre una porta
+
+Le persone dicono come si apre una porta dalla stanza in cui si trovano. Il record lo contiene una volta sola, visto da un lato della
+parete, quindi dovresti sapere quale. `buildingPlanDoorSwing(door)` lo ricava per te. Dagli una porta dell'esportazione, e ti dice a
+quale estremità della parete sono le cerniere (`hinge`: `start` o `end`) e verso quale lato della parete si apre la porta (`side`: `1` o
+`-1`). Il lato `1` è alla tua destra quando cammini dall'inizio della parete alla sua fine.
+
+`buildingPlanWindowSwing(window)` fa lo stesso per una finestra, e aggiunge il suo `type`.
+
+## Modificare una pianta salvata
+
+Per spostare una parete o ingrandire una stanza dal codice, apri il record e usa i
+[comandi](/it/core/building-plans/commands).
+
+<Callout type="caution" title="Cambiare una misura in un record salvato non ha effetto">
+  form0 disegna la pianta dalla propria descrizione, nei campi che finiscono in `_model`,
+  `_geometry` e `_vertices`, e riscrive le misure alla modifica successiva.
+</Callout>
+
+Una pianta indica con quale versione del formato è stata salvata. Se qualcuno apre un record di una versione più recente di quella che la
+tua applicazione sa leggere, React e React Native mostrano un messaggio e lo aprono in sola lettura, così non si perde nulla. Nel tuo
+codice, `exportBuildingPlan()` si ferma con il codice di errore `newer_plan_version`.
+
+## I nomi dei campi
+
+Usa questi nomi in calcoli, condizioni, eventi e comandi. Le lunghezze sono in metri e le superfici in metri quadrati, anche quando il
+modulo mostra piedi e pollici.
+
+### Campi a cui rispondono le persone
+
+| Su                  | Nomi                                                                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Piano               | `floor_name`, `floor_upper_number`, `floor_basement_number`, `floor_elevation`, `floor_structural_clear_height`, `floor_interior_wall_thickness`, `floor_exterior_wall_thickness`                  |
+| Piano, intonaco     | `floor_interior_plaster`, `floor_interior_plaster_thickness`, `floor_exterior_plaster`, `floor_exterior_plaster_thickness`                                                                         |
+| Piano, fasce        | `floor_ring_beam`, `floor_ring_beam_depth`, `floor_lintel_band`, `floor_lintel_band_underside`, `floor_lintel_band_depth`, `floor_sill_band`, `floor_sill_band_underside`, `floor_sill_band_depth` |
+| Stanza              | `room_name`, `room_elevation`, `room_structural_clear_height`                                                                                                                                      |
+| Parete              | `wall_label`, `wall_height`, `wall_thickness`, `wall_plaster`, `wall_plaster_thickness`, `wall_ring_beam`, `wall_lintel_band`, `wall_sill_band`                                                    |
+| Porta               | `door_label`, `door_offset`, `door_width`, `door_height`, `door_hinge_side`, `door_swing`                                                                                                          |
+| Finestra            | `window_label`, `window_offset`, `window_width`, `window_height`, `window_sill_height`, `window_type`, `window_hinge_side`, `window_swing`                                                         |
+| Trave di una parete | `wall_beam_label`, `wall_beam_offset`, `wall_beam_length`, `wall_beam_width`, `wall_beam_depth`, `wall_beam_underside`                                                                             |
+| Pilastro            | `column_label`, `column_width`, `column_depth`, `column_height`                                                                                                                                    |
+| Trave               | `beam_label`, `beam_width`, `beam_depth`, `beam_underside`                                                                                                                                         |
+| Oggetto             | `object_name`                                                                                                                                                                                      |
+
+### Campi compilati da form0
+
+Le persone vedono la superficie, il perimetro e le lunghezze, ma non possono sovrascriverli. Gli altri sono solo nel record. Un evento non
+può impostarne nessuno.
+
+| Su                   | Nomi                                                                           | Che cos'è                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ogni elemento        | `floor_id`, `room_id`, `wall_id`, `door_id` e così via                         | Il suo ID                                                                                                                                                  |
+| Stanza               | `room_area`, `room_perimeter`                                                  | Misurati all'interno delle pareti                                                                                                                          |
+| Parete               | `wall_length`                                                                  | Lungo il centro della parete                                                                                                                               |
+| Parete               | `wall_start_x`, `wall_start_y`, `wall_end_x`, `wall_end_y`                     | Dove comincia e finisce il centro della parete                                                                                                             |
+| Parete di una stanza | `wall_face_length`                                                             | Quanto è lunga dal lato di quella stanza                                                                                                                   |
+| Parete di una stanza | `wall_face_wall_id`, `wall_face_wall_label`                                    | Quale parete è, in `physical_walls`                                                                                                                        |
+| Porta                | `door_wall_id`, `door_wall_label`                                              | La parete su cui si trova. Le finestre hanno `window_wall_id` e `window_wall_label`, e le travi di una parete `wall_beam_wall_id` e `wall_beam_wall_label` |
+| Trave di una parete  | `wall_beam_band`                                                               | `ring`, `lintel` o `sill` se è una delle fasce del piano, e vuoto se l'ha aggiunta qualcuno                                                                |
+| Pilastro             | `column_center_x`, `column_center_y`                                           | Il suo centro                                                                                                                                              |
+| Pilastro             | `column_wall_id`, `column_wall_label`, `column_placement`                      | La parete che tocca, se ce n'è una, e come: `flush_inside`, `centred`, `flush_far_face` o `in_wall`                                                        |
+| Pilastro             | `column_second_wall_id`, `column_second_wall_label`, `column_second_placement` | Lo stesso per una seconda parete, quando sta in un angolo                                                                                                  |
+| Trave                | `beam_length`, `beam_start_x`, `beam_start_y`, `beam_end_x`, `beam_end_y`      | La sua lunghezza, e dove comincia e finisce                                                                                                                |
+| Oggetto              | `object_x`, `object_y`                                                         | La sua posizione                                                                                                                                           |
+
+Le posizioni sono in metri sulla griglia del piano, con `x` verso destra e `y` verso il basso.

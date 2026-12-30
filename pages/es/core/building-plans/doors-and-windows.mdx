@@ -1,0 +1,122 @@
+---
+title: Puertas y ventanas
+description: Coloca puertas y ventanas en un muro, indica hacia dónde abren y usa sus medidas en tu formulario.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Una puerta o una ventana va siempre en un muro, así que primero seleccionas el muro y después la añades. form0
+la coloca con unas medidas habituales, y desde ahí la mueves y le cambias el tamaño:
+
+| Medida al añadirla    | Puerta | Ventana |
+| --------------------- | ------ | ------- |
+| Anchura               | 0,9 m  | 1,2 m   |
+| Altura                | 2 m    | 1,2 m   |
+| Altura sobre el suelo | 0      | 0,9 m   |
+
+Las puertas y las ventanas no pueden solaparse, ni ser más largas o más altas que su muro. form0 rechaza un
+cambio así y deja el plano como estaba.
+
+## En qué punto del muro está
+
+**Distancia desde el inicio del muro** se mide desde el extremo izquierdo del muro, tal como lo ves de pie en
+la habitación, mirando al muro. Eso importa en una puerta entre dos habitaciones, porque cada una la ve desde
+su lado. En nuestra casa, la puerta entre la sala de estar y la cocina está a 2,2 m del extremo izquierdo
+cuando estás en la sala de estar, y a 1,4 m cuando estás en la cocina.
+
+## Hacia dónde abre una puerta
+
+![Una puerta en el muro entre dos habitaciones: una línea para la puerta abierta y un arco para su recorrido](/core/assets/building-plans/door.webp)
+
+La línea recta es la puerta abierta, y el arco muestra su recorrido. Lo deciden dos preguntas, que se
+responden desde la habitación en la que estás, mirando a la puerta: ¿en qué lado están las bisagras? ¿Abre
+hacia mí?
+
+<EngineDiagram name="door-openings">
+
+```mermaid
+flowchart TB
+  Y["You stand in the room, facing the door"]
+  Y --> A["Hinges on the left,<br/>opens into this room"]
+  Y --> B["Hinges on the right,<br/>opens into this room"]
+  Y --> C["Hinges on the left,<br/>opens away from this room"]
+  Y --> D["Hinges on the right,<br/>opens away from this room"]
+```
+
+</EngineDiagram>
+
+La puerta de la imagen abre hacia la cocina, a la derecha. Cada habitación la describe a su manera:
+
+| Campo                    | En la cocina          | En la sala de estar      |
+| ------------------------ | --------------------- | ------------------------ |
+| **Lado de las bisagras** | Derecha               | Izquierda                |
+| **Abre**                 | Hacia esta habitación | Fuera de esta habitación |
+
+Es una sola puerta, así que cuando alguien la cambia en una habitación, la otra también muestra el cambio. Una
+puerta nueva tiene las bisagras a la derecha y abre hacia la habitación desde la que la añadiste.
+
+[Front](/es/core/building-plans/views#front) también lo muestra. Aquí estás en la sala de estar:
+
+![La misma puerta vista desde la sala de estar, con dos líneas discontinuas que se unen en su lado izquierdo](/core/assets/building-plans/front.webp)
+
+Las dos líneas de la puerta se unen en las bisagras. Son discontinuas porque la puerta abre alejándose de ti.
+Si abriera hacia ti, serían continuas.
+
+## Ventanas
+
+![Una esquina de la cocina con dos ventanas; la de arriba tiene una línea en el centro](/core/assets/building-plans/window.webp)
+
+Una ventana tiene las mismas dos preguntas que una puerta, más un **Tipo**. **Una hoja** tiene una sola parte
+que abre, como la ventana de la derecha. **Dos hojas** tiene dos que se juntan en el centro, como la de arriba,
+que se dibuja con una línea en ese punto. Tiene bisagras a los dos lados, así que form0 no pregunta en cuál
+están.
+
+Una ventana tiene además una **Altura del antepecho**: a qué distancia del suelo está su borde inferior. Puedes
+comprobarla en **Front**:
+
+![Un muro visto desde dentro de la habitación, con una ventana a 0,90 m del suelo y de 1,40 m de alto](/core/assets/building-plans/window-front.webp)
+
+<Callout type="info" title="Hacia dónde abre una ventana, en el plano">
+  El plano solo lo dibuja si tu aplicación lo activa. En React es la propiedad
+  [`buildingPlanWindowSwing`](/es/bindings/react/form-renderer), y la vista previa de la CLI tiene
+  un ajuste para ello. React Native no lo dibuja.
+</Callout>
+
+## Usa el tamaño de una ventana
+
+Puedes leer los campos de una ventana en los cálculos, como cualquier otro campo. Este calcula la superficie
+de cada ventana. Va en `windows`, dentro de `node_overrides`:
+
+```json
+"windows": {
+  "extra_elements": [
+    {
+      "type": "CalculatedField",
+      "key": "window_area",
+      "data_name": "window_area",
+      "label": "Window area (m²)",
+      "calculate": "SETRESULT(ROUND($window_width * $window_height, 2))"
+    }
+  ]
+}
+```
+
+Como en las otras páginas, hemos omitido los atributos que necesita todo campo. Hay un formulario completo en
+[Añadir un plano a un formulario](/es/core/building-plans/add-to-a-form#haz-tus-propias-preguntas).
+
+## Valores para tus condiciones
+
+Las personas ven **Hacia esta habitación**, pero el valor con el que comparas en una condición es `inward`:
+
+| Campo               | Valores                              |
+| ------------------- | ------------------------------------ |
+| `door_hinge_side`   | `left`, `right`                      |
+| `door_swing`        | `inward`, `outward`                  |
+| `window_type`       | `single_casement`, `double_casement` |
+| `window_hinge_side` | `left`, `right`                      |
+| `window_swing`      | `inward`, `outward`                  |
+
+Los demás campos, como `door_width` y `window_sill_height`, son números en metros. Están todos en
+[Qué guarda un plano](/es/core/building-plans/saved-record#los-nombres-de-los-campos).

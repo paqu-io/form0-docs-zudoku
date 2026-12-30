@@ -1,0 +1,83 @@
+---
+title: Poteaux et poutres
+description: Ajoutez des poteaux, des poutres à travers une pièce ou le long d’un mur, et les bandeaux qui font le tour d’un niveau entier.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Beaucoup de relevés n’ont pas besoin de cette page : si vous voulez seulement savoir quelles pièces sont humides, les
+murs et les pièces suffisent. Les poteaux et les poutres servent quand la structure compte, ou quand il y a un poteau au
+milieu du séjour et que le plan semblerait faux sans lui.
+
+## Poteaux
+
+![Un poteau dans le séjour, sélectionné, avec sa distance aux deux murs les plus proches](/core/assets/building-plans/column.webp)
+
+Un poteau que vous ajoutez fait 30 cm sur 30 et a la hauteur de la pièce. Faites-le glisser à sa place, ou saisissez sa
+distance aux murs. Il peut être isolé, contre un mur ou à l’intérieur d’un mur. form0 retient le mur qu’il touche, et
+l’enregistre avec le poteau.
+
+Un poteau ne peut pas sortir de sa pièce ni se superposer à un autre poteau.
+
+## Poutres à travers une pièce
+
+![Une poutre à travers le séjour, sélectionnée, dessinée en traits interrompus](/core/assets/building-plans/beam.webp)
+
+Une poutre est dessinée en traits interrompus parce qu’elle est au-dessus de votre tête. On la trace d’un point à un
+autre. À l’ajout, elle fait 15 cm de large et 30 cm de haut, et son dessus est à la hauteur de la pièce.
+
+Le champ à regarder est **Sous-face depuis le sol**, l’espace qui reste pour passer dessous. Dans une pièce de 2,7 m de
+haut, une poutre que vous venez d’ajouter vous laisse 2,4 m.
+
+## Poutres le long d’un mur
+
+![Un mur vu de l’intérieur de la pièce, avec une courte poutre au-dessus de la porte](/core/assets/building-plans/wall-beam.webp)
+
+Une poutre peut aussi faire partie d’un mur, comme celle qui est au-dessus de cette porte. Ouvrez le mur et ajoutez-la à
+ses **Poutres**. Au départ, elle est aussi longue et aussi large que le mur, haute de 30 cm, avec son dessus en haut du
+mur. Ici, **B2** a été raccourcie à 1,4 m pour ne couvrir que la porte. Le petit carré à côté, **B1**, est la poutre qui
+traverse le séjour. Vous voyez son extrémité, là où elle rejoint le mur.
+
+## Des bandeaux autour d’un niveau entier
+
+![Un mur avec un chaînage en haut, un bandeau de linteau au-dessus de la fenêtre et un bandeau d’allège en dessous](/core/assets/building-plans/bands.webp)
+
+Dans les maisons en maçonnerie, surtout là où il y a des séismes, des bandeaux en béton armé font souvent le tour du
+niveau et relient les murs entre eux. Une maison peut en avoir trois sortes :
+
+| Bandeau                | Où il se trouve                            | Ce que form0 demande                             |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------ |
+| **Chaînage**           | En haut des murs                           | Sa hauteur                                       |
+| **Bandeau de linteau** | Juste au-dessus des portes et des fenêtres | La hauteur de sa sous-face, et sa propre hauteur |
+| **Bandeau d’allège**   | Juste sous les fenêtres                    | La hauteur de sa sous-face, et sa propre hauteur |
+
+Personne n’a envie de les ajouter mur par mur : form0 pose donc la question une seule fois, sur le niveau. Choisissez
+**Tous les murs ont un chaînage**, indiquez sa hauteur, et tous les murs en ont un, y compris ceux que vous dessinerez
+plus tard.
+
+Si un mur est différent, ouvrez ce mur et répondez **Non**, ou trouvez le bandeau dans les **Poutres** du mur et
+donnez-lui là ses propres dimensions.
+
+### Bandeaux, portes et fenêtres
+
+Les portes et les fenêtres que vous ajoutez se logent entre les bandeaux : une porte monte jusqu’au bandeau de linteau,
+et une fenêtre va du bandeau d’allège au bandeau de linteau. Quand un bandeau et une fenêtre veulent la même place, voici
+ce qui se passe :
+
+| Quand                                                                           | Ce qui se passe                                                                                                         |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Vous ajoutez un bandeau de linteau à un niveau, et il heurte certaines fenêtres | form0 demande. **Ajuster les ouvertures** abaisse les fenêtres. Vous pouvez aussi les garder et les corriger vous-même. |
+| Vous rendez plus tard une fenêtre plus haute                                    | Le bandeau de linteau au-dessus d’elle monte, sur ce mur seulement.                                                     |
+| Une porte ou une fenêtre coupe le bandeau d’allège                              | Le bandeau s’arrête d’un côté et reprend de l’autre.                                                                    |
+
+<Callout type="caution" title="Le chaînage ne bouge pas">
+  Si une porte ou une fenêtre atteint le chaînage, c’est à vous de corriger. Dans React et React
+  Native, le niveau ne peut pas être enregistré tant que ce n’est pas fait.
+</Callout>
+
+<Callout type="tip" title="Vous ne voyez pas les bandeaux sur le plan ?">
+  Ils n’y sont pas dessinés au départ, car ils couvriraient tous les murs. Vous pouvez les afficher
+  dans le menu **Show**. [Front et 3D](/fr/core/building-plans/views) les montrent toujours.
+</Callout>

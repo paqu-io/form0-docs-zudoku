@@ -1,0 +1,276 @@
+---
+title: Comandi
+description: Disegna una pianta senza schermo, dal terminale, da uno script o con un'IA. Come funzionano i comandi, e l'elenco completo.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+Non ti serve uno schermo per disegnare una pianta. Uno script può costruirla da misure che hai già in un foglio di calcolo, e un'IA
+può disegnarla da una descrizione. Entrambi usano i comandi di questa pagina. Puoi anche scriverli tu nel terminale, ed è il modo più
+facile per conoscerli.
+
+## Provalo
+
+Ti serve [form0-cli](/it/cli/install-update).
+
+<Stepper toc={false}>
+
+1. Scarica il modulo da [Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form) e aprilo:
+
+   ```bash
+   curl -O https://docs.form0.dev/examples/house-survey.form0.json
+   form0 form fill house-survey.form0.json
+   ```
+
+1. Aggiungi un piano, una cucina e, alla sua destra, un ingresso:
+
+   ```ansi
+   form> add floor floor_name=ground_floor
+   form> add room --rectangle 0 0 4 3 room_name=kitchen
+   form> add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall
+   ```
+
+   I quattro numeri sono il punto in cui comincia la stanza (`x` e `y`), la sua larghezza e la sua altezza sulla pianta, in metri.
+   `--attach` mette l'ingresso contro la cucina, così condividono una parete.
+
+1. Guarda che cosa hai disegnato:
+
+   ```text
+   form> draw
+   floor #1 Ground floor
+   +------------------#3-------------------+ +------#8------+
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |#6            Kitchen #2             #4| |#11 Hall #7 #9|
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   |                                       | |              |
+   +------------------#5-------------------+ +------#10-----+
+   one character is 0.1 m wide, one line 0.2 m high
+   Shared wall W2: Kitchen #2 ↔ Hall #7; 200 mm
+   Room-facing sides: #4, #11.
+   ```
+
+1. Aggiungi una porta tra le due stanze e una finestra in alto nella cucina:
+
+   ```ansi
+   form> add door #4 --width 0.8
+   form> add window #3 --width 1.2
+   ```
+
+1. Scrivi di nuovo `draw`, e le vedrai sulle loro pareti. `draw #3` mostra di fronte la parete con la finestra.
+
+</Stepper>
+
+<Callout type="tip" title="Hai sbagliato?">
+  `undo` annulla l'ultima modifica al disegno, e `redo` la ripristina.
+</Callout>
+
+## Dire di quale parete si tratta
+
+Tutto quello che c'è nella pianta ha un ID. Nel terminale è corto, come `#3`, e lo trovi nel disegno e in quello che stampa
+`inspect`.
+
+Una parete tra due stanze ha due ID, uno per stanza. Qui sopra, `#4` e `#11` sono entrambi **W2**: `#4` è come la vede la cucina, e
+`#11` come la vede l'ingresso. Puoi usare l'uno o l'altro. Usa quello della stanza a cui stai pensando, perché è il lato da cui guardi
+quando dici "a 0,5 m da sinistra".
+
+Per una porta o una finestra in una parete così, aggiungi la stanza. La porta che hai aggiunto è `#12`, e questo la fa aprire
+allontanandosi dalla cucina:
+
+```ansi
+form> set #12 door_swing outward --room #2
+```
+
+## Lunghezze e posizioni
+
+- `x` va verso destra e `y` verso il basso, in metri. La prima stanza spesso comincia a `0 0`.
+- Una stanza si misura all'interno delle sue pareti.
+- Un `offset` si misura dall'estremità sinistra della parete, come la vedi dall'interno della stanza.
+- Puoi scrivere una lunghezza con la sua unità, come `50cm` o `"12 ft 6 in"`. Senza unità, è in metri. Nel terminale, uno spessore
+  senza unità è in millimetri.
+
+## Inviarli dal tuo codice
+
+In JavaScript, un comando è un oggetto. Il suo nome si scrive con i trattini bassi, e i suoi argomenti stanno accanto:
+
+<CodeTabs>
+
+```ansi title="Terminal"
+add window #3 --offset 0.5 --width 1.2 --height 1.4
+```
+
+```js title="JavaScript"
+await commands.run({
+  command: "add_window",
+  wall: wallId,
+  offset: 0.5,
+  width: 1.2,
+  height: 1.4,
+})
+```
+
+</CodeTabs>
+
+Questo codice disegna la stessa cucina con la sua finestra e salva il record in un file:
+
+```js
+import { readFile, writeFile } from "node:fs/promises"
+import { createFormSession, createRecordCommands, expandBuildingPlanSchema } from "form0-core"
+
+const authored = JSON.parse(await readFile("house-survey.form0.json", "utf8"))
+const { schema } = expandBuildingPlanSchema(authored)
+
+const commands = createRecordCommands({
+  schema,
+  session: await createFormSession({ schema }),
+  store: { write: (record) => writeFile("record.json", JSON.stringify(record, null, 2)) },
+})
+await commands.open()
+
+await commands.run({
+  command: "add_floor",
+  values: {
+    floor_name: "ground_floor",
+    floor_elevation: 0,
+    floor_structural_clear_height: 2.7,
+    floor_interior_wall_thickness: 0.12,
+    floor_exterior_wall_thickness: 0.3,
+  },
+})
+const kitchen = await commands.run({
+  command: "add_room",
+  rectangle: { x: 0, y: 0, width: 4, height: 3 },
+  values: { room_name: "kitchen", room_condition: "good" },
+})
+const top = kitchen.created.find(({ name }) => name === "W1")
+await commands.run({ command: "add_window", wall: top.id, width: 1.2 })
+await commands.run({ command: "save" })
+```
+
+<Callout type="caution" title="Nel codice, anche uno spessore è in metri">
+  Una parete interna di 120 mm qui è `0.12`. Nel terminale scriveresti `120`.
+</Callout>
+
+Gli ID sono lunghi, e li ottieni dalle risposte: qui `created` elenca la stanza e le sue quattro pareti. Per una scelta che non è
+nell'elenco, scrivi `{ other: "Hall" }`.
+
+[Comandi per le applicazioni](/it/core/form-commands) spiega la sessione e il resto della risposta.
+
+## Leggere la risposta
+
+Un comando che non si può eseguire non genera un errore. Guarda lo `status` della risposta:
+
+| Stato          | Che cosa significa                                                       |
+| -------------- | ------------------------------------------------------------------------ |
+| `applied`      | È fatto. `created`, `changed` e `removed` dicono che cosa è diverso ora. |
+| `unchanged`    | Non c'era nulla da cambiare.                                             |
+| `refused`      | Non si può fare, e la pianta è rimasta com'era. `issues` dice perché.    |
+| `needs_answer` | form0 ha prima una domanda, e non ha ancora cambiato nulla.              |
+
+Ricevi una domanda quando con la modifica si perderebbe qualcosa. Se riduci la parete qui sopra a solo 1 m, la sua finestra non ci sta
+più, quindi la risposta contiene una `question` con le sue `choices`. Scegline una con il suo ID:
+
+```js
+const answer = await commands.run({ command: "set_length", element: top.id, length: 1 })
+
+if (answer.question) {
+  // "Window 1 no longer in the plan": remove-openings, or cancel
+  await commands.run({ command: "answer", choice: "cancel" })
+}
+```
+
+Finché non rispondi, l'unico altro comando che funziona è `inspect`.
+
+## Tutti i comandi
+
+Questi sono tutti i comandi di un modulo con una pianta. Nel terminale, scrivi il nome con uno spazio (`add door`), e
+`help add door` per vedere come si scrivono i suoi argomenti. Un argomento è sotto **Obbligatori** quando il comando non può farne a
+meno.
+
+### Guardare la pianta
+
+| Comando   | Che cosa fa                                                                                                          | Obbligatori | Facoltativi            |
+| --------- | -------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------- |
+| `draw`    | Disegna in caratteri un piano o una stanza dall'alto, o una parete di fronte.                                        |             | `element`              |
+| `inspect` | Legge il modulo, la pianta o un elemento, con misure esatte. `what: "problems"` elenca che cosa resta da correggere. |             | `what`, `name`, `room` |
+
+`what` può essere `outline`, `problems`, `last`, `plan`, `fields`, `floors`, `rooms`, `walls`, `doors`, `windows`, `columns` o
+`beams`. Con `fields` vedi i nomi dei campi di un elemento e le loro risposte.
+
+### Aggiungere qualcosa
+
+| Comando         | Che cosa fa                                                                                                                 | Obbligatori             | Facoltativi                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------- |
+| `add_floor`     | Aggiunge un piano.                                                                                                          |                         | `values`                                          |
+| `add_room`      | Aggiunge una stanza, da un `rectangle` o dai suoi `corners`. Con `attach`, si accosta a una stanza che dista meno di 25 cm. | `rectangle` o `corners` | `floor`, `attach`, `values`                       |
+| `add_door`      | Aggiunge una porta, al centro della parete se ometti `offset`.                                                              | `wall`                  | `offset`, `width`, `height`                       |
+| `add_window`    | Aggiunge una finestra, allo stesso modo.                                                                                    | `wall`                  | `offset`, `width`, `height`, `sill`               |
+| `add_column`    | Aggiunge un pilastro, con il centro in un punto (`at`) di una stanza, o contro una parete a una certa distanza (`offset`).  | `room` e `at`, o `wall` | `offset`, `width`, `depth`                        |
+| `add_beam`      | Aggiunge una trave che attraversa una stanza.                                                                               | `room`, `start`, `end`  | `width`, `depth`                                  |
+| `add_wall_beam` | Aggiunge una trave lungo una parete. È lunga quanto la parete se ometti `length`.                                           | `wall`                  | `offset`, `length`, `width`, `depth`, `underside` |
+| `add_free_wall` | Aggiunge una parete dentro una stanza.                                                                                      | `room`, `start`, `end`  |                                                   |
+
+`floor` serve solo quando la pianta ha più di un piano.
+
+### Spostare e ridimensionare
+
+| Comando        | Che cosa fa                                                                                                                                      | Obbligatori                   | Facoltativi                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | ----------------------------------- |
+| `move`         | Sposta una stanza con tutto ciò che contiene, un pilastro, una trave o una parete libera. Solo un pilastro si può spostare in un punto con `to`. | `element`, `by` o `to`        | `attach`                            |
+| `move_wall`    | Sposta una parete verso l'esterno della stanza, o verso l'interno con un numero negativo.                                                        | `wall`, `by`                  | `shared_wall`                       |
+| `move_corner`  | Sposta un angolo, con le due pareti che vi si incontrano. `end` è `left` o `right`.                                                              | `wall`, `end`, `by` o `to`    |                                     |
+| `move_end`     | Sposta un'estremità di una trave o di una parete libera. `end` è `start` o `end`.                                                                | `element`, `end`, `by` o `to` |                                     |
+| `resize_room`  | Dà a una stanza un'altra posizione e un'altra dimensione.                                                                                        | `room`, `rectangle`           |                                     |
+| `set_length`   | Dà a una parete, una trave o una parete libera la lunghezza che indichi. `keep` è l'estremità che resta ferma.                                   | `element`, `length`           | `keep`, `whole_side`, `shared_wall` |
+| `set_distance` | Mette qualcosa a una distanza da ciò che nomini in `from`: un'estremità della parete, un'altra porta o finestra, o una parete della stanza.      | `element`, `from`, `length`   | `room`                              |
+| `split_wall`   | Divide una parete in due.                                                                                                                        | `wall`, `offset`              |                                     |
+| `rejoin_wall`  | Riunisce le due in una sola parete. `cut` è l'ID della divisione, dato da `inspect`.                                                             | `cut`                         |                                     |
+
+`shared_wall` riguarda il caso in cui allontani una parete condivisa dalla stanza vicina. Di norma la parete
+[diventa più spessa](/it/core/building-plans/walls-and-rooms#due-stanze-una-sola-parete). Con `move_wall` si sposta l'intera parete e l'altra
+stanza si allarga.
+
+### Rispondere ai campi
+
+| Comando | Che cosa fa                                                                           | Obbligatori        | Facoltativi                 |
+| ------- | ------------------------------------------------------------------------------------- | ------------------ | --------------------------- |
+| `set`   | Risponde a uno o più campi di un elemento, o del modulo se ometti `element`.          | `values`           | `element`, `anchor`, `room` |
+| `clear` | Svuota un campo.                                                                      | `field`            | `element`, `room`           |
+| `reset` | Toglie la risposta propria di un elemento, così torna a seguire il piano o la stanza. | `element`, `field` | `anchor`                    |
+
+`anchor` riguarda lo spessore di una parete. La faccia della tua stanza resta dov'è, a meno che tu non chieda `midline`: allora la
+parete cresce da entrambi i lati.
+
+### Eliminare e annullare
+
+| Comando  | Che cosa fa                                                                                                   | Obbligatori | Facoltativi |
+| -------- | ------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
+| `remove` | Elimina un elemento e tutto ciò che contiene. Una parete condivisa con un'altra stanza resta a quella stanza. | `element`   |             |
+| `undo`   | Annulla l'ultima modifica al disegno. Le risposte alle tue domande restano.                                   |             |             |
+| `redo`   | Rifà ciò che `undo` ha annullato.                                                                             |             |             |
+
+### Righe e salvataggio
+
+Questi agiscono su tutto il modulo, non solo sulla pianta.
+
+| Comando      | Che cosa fa                                                                                                                   | Obbligatori | Facoltativi         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
+| `add_row`    | Aggiunge una riga a un elenco. Se l'elenco è nella pianta, come i difetti di una stanza, indica l'`element` a cui appartiene. | `list`      | `element`, `values` |
+| `open_row`   | Apre una riga del modulo per modificarla.                                                                                     | `row`       |                     |
+| `save_row`   | Controlla la riga aperta e la mette nel modulo.                                                                               |             |                     |
+| `cancel_row` | Chiude la riga aperta senza conservare le modifiche.                                                                          |             |                     |
+| `remove_row` | Elimina una riga e le righe al suo interno.                                                                                   | `row`       |                     |
+| `answer`     | Risponde alla domanda fatta da form0.                                                                                         | `choice`    | `text`, `question`  |
+| `save`       | Controlla il modulo e salva il record. Con `draft`, salva un lavoro non finito.                                               |             | `draft`             |

@@ -1,0 +1,319 @@
+---
+title: Add a plan to a form
+description: Put a building plan in your schema, ask your own questions about rooms and walls, and use its measures in calculations.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+import { Stepper } from "zudoku/ui/Stepper"
+
+We'll start with a form that has nothing but a plan, then add a question to each room and a calculation
+that uses its area. After that come the options for walls.
+
+## Start with one element
+
+Add a `BuildingPlanSection` to the `elements` of your form:
+
+```json
+{
+  "type": "BuildingPlanSection",
+  "key": "house_plan",
+  "data_name": "house_plan",
+  "label": "House plan",
+  "description": null,
+  "description_mode": null,
+  "visible": true,
+  "visible_conditions": null,
+  "read_only": false,
+  "read_only_conditions": null,
+  "node_overrides": null
+}
+```
+
+That's a working plan. People can draw floors, rooms, walls, doors, windows, columns and beams, and form0
+already asks the basic questions about each one: the name of a room, the thickness of a wall, the width of
+a door. You'll find [the whole list](#what-form0-already-asks) further down.
+
+## Ask your own questions
+
+Your questions go in `node_overrides`, under the kind of element they're about. This form asks what
+condition each room is in, and works out how much flooring to order for it:
+
+```json title="house-survey.form0.json"
+{
+  "form": {
+    "name": "House survey",
+    "elements": [
+      {
+        "type": "BuildingPlanSection",
+        "key": "house_plan",
+        "data_name": "house_plan",
+        "label": "House plan",
+        "description": null,
+        "description_mode": null,
+        "visible": true,
+        "visible_conditions": null,
+        "read_only": false,
+        "read_only_conditions": null,
+        "node_overrides": {
+          "rooms": {
+            "extra_elements": [
+              {
+                "type": "SingleChoiceField",
+                "key": "room_condition",
+                "data_name": "room_condition",
+                "label": "Condition",
+                "display": "default",
+                "description": null,
+                "description_mode": null,
+                "required": true,
+                "required_conditions": null,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": false,
+                "read_only_conditions": null,
+                "default_value": null,
+                "allow_other": false,
+                "choices": [
+                  {
+                    "value": "good",
+                    "label": "Good"
+                  },
+                  {
+                    "value": "repair",
+                    "label": "Needs repair"
+                  }
+                ],
+                "is_searchable": false,
+                "is_searchable_mode": null,
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              },
+              {
+                "type": "CalculatedField",
+                "key": "flooring_to_order",
+                "data_name": "flooring_to_order",
+                "label": "Flooring to order (m²)",
+                "display": {
+                  "style": "numeric"
+                },
+                "description": null,
+                "description_mode": null,
+                "required": false,
+                "visible": true,
+                "visible_conditions": null,
+                "read_only": true,
+                "calculate": "SETRESULT(ROUND($room_area * 1.1, 1))",
+                "supporting_image": false,
+                "supporting_image_path": null,
+                "supporting_image_display": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+These are normal fields, so everything you know from the rest of the form works here too: conditions,
+defaults, choices, sections. You can also add a `RepeatableSection`, for example to list the defects found
+in a room.
+
+### Try it
+
+You need [form0-cli](/cli/install-update).
+
+<Stepper toc={false}>
+
+1. Download the form and start the preview:
+
+   ```bash
+   curl -O https://docs.form0.dev/examples/house-survey.form0.json
+   form0 serve house-survey.form0.json
+   ```
+
+1. Open `http://localhost:3030` and click **Add Floors**.
+
+1. Click **Draw Room**, and drag a rectangle on the grid.
+
+1. Find the room under **Rooms**, and click **Edit**. **Condition** is the question you added. **Flooring to
+   order (m²)** is the area of your room plus 10%.
+
+</Stepper>
+
+## Use a room's area in a calculation
+
+The flooring in the form above comes from this line:
+
+```js
+SETRESULT(ROUND($room_area * 1.1, 1))
+```
+
+`room_area` is one of the fields form0 fills in from the drawing. You read it by its name, like any other
+field, and it changes when someone moves a wall.
+
+<Callout type="info" title="Feet and inches">
+  To show the plan in feet and inches, set
+  [`measurement_system`](/core/schema/form-attributes#measurement_system) to `imperial` on the form.
+  In calculations and in the record, areas are still in square metres and lengths in metres.
+</Callout>
+
+A field on a room can read the room it's on and the floor that room is on, as with any
+[row inside another](/core/engine/parent-child-scopes). The names of all the fields are in
+[What a plan saves](/core/building-plans/saved-record).
+
+## Ask about walls
+
+A wall has two sides, and often a different room on each. So for every question about walls, decide if you
+want one answer for the wall or one for each side:
+
+| You ask about          | How many answers       | `scope`         |
+| ---------------------- | ---------------------- | --------------- |
+| Material or insulation | One for the whole wall | `physical_wall` |
+| Paint, tiles, damp     | One for each side      | `wall_face`     |
+
+What the wall is made of is the same from both rooms. Set `scope` to `physical_wall`, and both rooms show
+the same answer:
+
+```json
+"walls": {
+  "extra_elements": [
+    {
+      "type": "SingleChoiceField",
+      "key": "wall_material",
+      "data_name": "wall_material",
+      "label": "Material",
+      "choices": [
+        { "value": "brick", "label": "Brick" },
+        { "value": "timber_frame", "label": "Timber frame" }
+      ],
+      "building_plan": { "scope": "physical_wall" }
+    }
+  ]
+}
+```
+
+<Callout type="note" title="Shorter examples">
+  From here on, the examples leave out the attributes that every field needs, such as `required`.
+  The form at the top of the page has them all.
+</Callout>
+
+Paint or damp can be different on each side. That's `wall_face`, and it's also what you get if you leave
+`scope` out: each side has its own answer. On an outside wall there's no second room, so form0 adds a second field for the outside.
+It has the name of yours plus `_outside`, for example `wall_finish_outside`.
+
+### Fill in a whole floor at once
+
+In most houses nearly all the walls are the same, and nobody wants to answer the same question twenty
+times. Ask it once on the floor, and pass the answer down to the walls:
+
+```json
+"floors": {
+  "extra_elements": [
+    {
+      "type": "SingleChoiceField",
+      "key": "typical_wall_material",
+      "data_name": "typical_wall_material",
+      "label": "Typical wall material",
+      "choices": [
+        { "value": "brick", "label": "Brick" },
+        { "value": "timber_frame", "label": "Timber frame" }
+      ],
+      "building_plan": {
+        "property": "wall_material",
+        "scope": "physical_wall",
+        "inherit_to": "walls"
+      }
+    }
+  ]
+}
+```
+
+`inherit_to` says where the answer goes, and `property` which field receives it. Now every wall starts as
+brick, marked **Floor default**. If one of them is timber, you change that wall only, and **Reset** brings
+it back to the floor's answer.
+
+<EngineDiagram name="plan-defaults">
+
+```mermaid
+flowchart LR
+  F["Floor<br/>Typical wall material: Brick"]
+  F -->|floor default| W1["W1: Brick"]
+  F -->|floor default| W2["W2: Brick"]
+  F -.- W3["W3: Timber frame<br/>its own answer"]
+```
+
+</EngineDiagram>
+
+<Callout type="caution" title="The two fields must match">
+  Same type, same choices, same `scope`. If they don't match, form0 refuses the schema and tells
+  you.
+</Callout>
+
+A few more things to know:
+
+- You can leave out the field on the walls. form0 then adds one like the floor's.
+- A room can pass answers down too, and wins over its floor.
+- It works for text, numbers, yes/no, choices, dates and times, but not for fields inside a list.
+
+### Ask only about outside walls
+
+Insulation usually matters on outside walls only. `applies_to` hides the question everywhere else:
+
+```json
+"building_plan": {
+  "scope": "physical_wall",
+  "applies_to": { "exposure": "exterior" }
+}
+```
+
+You don't have to say which walls are outside. form0 works it out from the drawing: if there's a room on
+one side only, it's an outside wall. Draw another room against it, and it becomes an inside wall.
+
+## What form0 already asks
+
+These fields are always there, translated into the languages form0 supports. You can't remove or change
+them. The names on the left are the ones to use in `node_overrides`.
+
+| Name         | Fields                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `floors`     | Name, number, elevation, clear height, usual thickness of inside and outside walls, plaster, ring beam, lintel band, sill band |
+| `rooms`      | Name, elevation, clear height, area, perimeter                                                                                 |
+| `walls`      | Label, length, height, thickness, plaster, ring beam, lintel band, sill band                                                   |
+| `doors`      | Label, distance from the start of the wall, width, height, hinge side, which way it opens                                      |
+| `windows`    | Same as a door, plus the sill height and the type                                                                              |
+| `wall_beams` | Label, distance from the start of the wall, length, width, depth, height of the underside                                      |
+| `columns`    | Label, width, depth, height                                                                                                    |
+| `beams`      | Label, length, width, depth, height of the underside                                                                           |
+| `objects`    | Name                                                                                                                           |
+
+The floor's answers here work as defaults too: set the wall thickness once, and all its walls follow. Areas
+and lengths come from the drawing, so nobody types them.
+
+## All the options
+
+Under each name in `node_overrides`:
+
+| Option               | What it's for                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `extra_elements`     | Your fields, sections and lists, in the order you want them.                                               |
+| `property_overrides` | Changes the label, the conditions or the position of a field that form0 added to receive an answer.        |
+| `system_bindings`    | Passes one of form0's own fields down from a floor, a room or a wall, the way `inherit_to` does for yours. |
+
+In a field's `building_plan`:
+
+| Option       | Values                                                                                                                          | If you leave it out         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `scope`      | `wall_face` or `physical_wall`                                                                                                  | `wall_face`                 |
+| `property`   | The field that receives the answer                                                                                              | The field's own `data_name` |
+| `inherit_to` | The elements that receive the answer                                                                                            | Nothing is passed down      |
+| `applies_to` | `exposure`: `interior` or `exterior`. `surface`: `room` or `outside`. `conditions` on fields of the element or of what it is in | It shows everywhere         |
+| `on_split`   | `copy` or `confirm`                                                                                                             | `confirm`                   |
+
+`on_split` is for when someone cuts a wall in two. In React and React Native apps, both parts always keep
+the answer. When a plan is edited with [commands](/core/building-plans/commands), `copy` does the same,
+and `confirm` asks first.

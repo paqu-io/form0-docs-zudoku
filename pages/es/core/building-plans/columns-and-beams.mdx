@@ -1,0 +1,82 @@
+---
+title: Pilares y vigas
+description: Añade pilares, vigas que cruzan una habitación o siguen un muro, y las bandas que rodean una planta entera.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Muchas inspecciones no necesitan esta página: si solo quieres saber qué habitaciones tienen humedad, bastan los
+muros y las habitaciones. Los pilares y las vigas son para cuando importa la estructura, o cuando hay un pilar
+en medio de la sala de estar y el plano quedaría mal sin él.
+
+## Pilares
+
+![Un pilar en la sala de estar, seleccionado, con su distancia a los dos muros más cercanos](/core/assets/building-plans/column.webp)
+
+Un pilar nuevo mide 30 por 30 cm y es tan alto como la habitación. Arrástralo a su sitio o escribe a qué
+distancia está de los muros. Puede estar aislado, contra un muro o dentro de uno. form0 lleva la cuenta del
+muro que toca, y lo guarda con el pilar.
+
+Un pilar no puede salir de su habitación ni ponerse encima de otro pilar.
+
+## Vigas que cruzan una habitación
+
+![Una viga que cruza la sala de estar, seleccionada, dibujada con líneas discontinuas](/core/assets/building-plans/beam.webp)
+
+Una viga se dibuja con líneas discontinuas porque está por encima de tu cabeza. Se dibuja de un punto a otro.
+Una nueva mide 15 cm de ancho y 30 cm de canto, con la parte de arriba a la altura de la habitación.
+
+El campo que conviene mirar es **Cara inferior desde el suelo**, el espacio que queda para pasar por debajo. En
+una habitación de 2,7 m de alto, una viga nueva te deja 2,4 m.
+
+## Vigas a lo largo de un muro
+
+![Un muro visto desde dentro de la habitación, con una viga corta encima de la puerta](/core/assets/building-plans/wall-beam.webp)
+
+Una viga también puede ser parte de un muro, como la que hay sobre esta puerta. Abre el muro y añádela a sus
+**Vigas**. Empieza siendo tan larga y tan ancha como el muro, con 30 cm de canto y la parte de arriba en lo alto
+del muro. Aquí, **B2** se acortó a 1,4 m para que cubra solo la puerta. El cuadrado pequeño de al lado, **B1**,
+es la viga que cruza la sala de estar. Ves su extremo, donde llega al muro.
+
+## Bandas alrededor de una planta entera
+
+![Un muro con un zuncho en lo alto, una banda de dinteles sobre la ventana y una banda de alféizares debajo](/core/assets/building-plans/bands.webp)
+
+En las casas de fábrica, sobre todo donde hay terremotos, es habitual que unas bandas de hormigón armado
+recorran toda la planta y aten los muros. Una casa puede tener tres tipos:
+
+| Banda                   | Dónde está                         | Qué pregunta form0                                    |
+| ----------------------- | ---------------------------------- | ----------------------------------------------------- |
+| **Zuncho perimetral**   | En lo alto de los muros            | Qué canto tiene                                       |
+| **Banda de dinteles**   | Justo encima de puertas y ventanas | A qué altura está su cara inferior, y qué canto tiene |
+| **Banda de alféizares** | Justo debajo de las ventanas       | A qué altura está su cara inferior, y qué canto tiene |
+
+Nadie quiere añadirlas muro por muro, así que form0 pregunta una sola vez, en la planta. Elige **Todos los
+muros tienen zuncho perimetral**, indica su canto y lo tendrán todos los muros, también los que dibujes después.
+
+Si un muro es distinto, ábrelo y responde **No**, o busca la banda en las **Vigas** del muro y dale ahí sus
+propias medidas.
+
+### Bandas, puertas y ventanas
+
+Las puertas y las ventanas nuevas encajan entre las bandas: una puerta llega hasta la banda de dinteles, y una
+ventana va de la banda de alféizares a la de dinteles. Cuando una banda y una ventana quieren el mismo sitio,
+pasa esto:
+
+| Cuando                                                                 | Qué pasa                                                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Añades una banda de dinteles a una planta y choca con algunas ventanas | form0 pregunta. **Ajustar las aberturas** baja las ventanas. También puedes dejarlas y corregirlas tú. |
+| Más tarde haces una ventana más alta                                   | La banda de dinteles que tiene encima sube, solo en ese muro.                                          |
+| Una puerta o una ventana cruza la banda de alféizares                  | La banda se detiene a un lado y sigue al otro.                                                         |
+
+<Callout type="caution" title="El zuncho no se mueve">
+  Si una puerta o una ventana llega al zuncho, tienes que corregirlo tú. En React y React Native, la
+  planta no se puede guardar hasta que lo hagas.
+</Callout>
+
+<Callout type="tip" title="¿No ves las bandas en el plano?">
+  Al principio no se dibujan ahí, porque taparían todos los muros. Puedes activarlas en el menú
+  **Show**. [Front y 3D](/es/core/building-plans/views) las muestran siempre.
+</Callout>

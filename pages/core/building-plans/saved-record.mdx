@@ -1,0 +1,175 @@
+---
+title: What a plan saves
+description: Where the rooms, walls and answers of a building plan are in a saved record, how to read them, and the names of all the fields.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+A plan is saved inside the form's [record](/core/output-records), together with the other answers. There's
+no separate drawing file: floors, rooms, walls, doors and windows are rows, like the rows of a
+[`RepeatableSection`](/core/fields/containers#repeatablesection), and the measures are fields in those rows.
+
+You'd use what's in here to send the areas to a spreadsheet, for example, or to find every room that needs
+repair.
+
+## What it looks like
+
+This is a kitchen of 4 by 3 metres, from the form in
+[Add a plan to a form](/core/building-plans/add-to-a-form). We left out dates, empty fields and the
+other floors and walls:
+
+```json
+{
+  "form_values": {
+    "~bp_floors_a8a05900": [
+      {
+        "form_values": {
+          "~bp_floor_elevation_72475761": 0,
+          "~bp_rooms_a2ace402": [
+            {
+              "form_values": {
+                "~bp_room_name_7fdf6556": {
+                  "choice_value": [{ "value": "kitchen", "label": "Kitchen" }],
+                  "other_value": []
+                },
+                "~bp_room_area_2b2a3114": 12,
+                "~bp_room_perimeter_4cc6a524": 14,
+                "~room_condition_4b7aead9": {
+                  "choice_value": [{ "value": "good", "label": "Good" }],
+                  "other_value": []
+                },
+                "~flooring_to_order_a946a399": 13.2
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+The names are longer here than in your schema. form0's own fields start with `~bp_`, your fields with `~`,
+and all of them end with a code. The code keeps the names apart when a form has two plans. It doesn't change
+from one record to the next, or when you update form0, so an export or a database query can rely on it.
+
+These are the rows, and what's inside each one:
+
+<EngineDiagram name="plan-record">
+
+```mermaid
+flowchart LR
+  F["floors"] --> P["physical_walls<br/>every wall once, also when two rooms share it"]
+  F --> R["rooms<br/>name, area, perimeter and your questions"]
+  P --> PS["wall_sides<br/>the answers that differ from side to side"]
+  P --> PD["doors"]
+  P --> PW["windows"]
+  P --> PB["wall_beams<br/>beams along the wall, and its bands"]
+  R --> RW["walls<br/>which walls the room has, and how long they are in it"]
+  R --> RC["columns"]
+  R --> RB["beams"]
+  R --> RO["objects"]
+```
+
+</EngineDiagram>
+
+If you're looking for a wall's thickness or material, go to `physical_walls`. The rows in a room's `walls`
+only point there, with the wall's id and label.
+
+## Read a plan from your code
+
+If the long names get in your way, let form0-core read the plan for you. `exportBuildingPlan()` takes the
+schema and the saved record, and gives you floors, rooms and walls with the names from your schema:
+
+```js
+import { exportBuildingPlan } from "form0-core"
+
+const plan = exportBuildingPlan({ schema, record })
+
+for (const floor of plan.floors) {
+  for (const room of floor.rooms) {
+    const [condition] = room.values.room_condition.choice
+    if (condition?.value === "repair") console.log(room.id, condition.label)
+  }
+}
+```
+
+The answers people gave are in `values`. For a wall, use `properties`: it also has what the wall takes from
+its floor or room, such as the thickness.
+
+<Callout type="info" title="Areas and calculations are in the record only">
+  The export describes the drawing, so it leaves out calculations and the measures form0 works out,
+  such as `room_area`. Read those from the record.
+</Callout>
+
+It's also the format that the [exporters](/exporters/overview) read, to make an IFC or a BOT file.
+
+### How a door opens
+
+People say how a door opens from the room they're in. The record has it once, seen from one side of the wall,
+so you'd have to know which side that is. `buildingPlanDoorSwing(door)` works it out for you. Give it a door
+from the export, and it says at which end of the wall the hinges are (`hinge`: `start` or `end`) and to which
+side of the wall the door opens (`side`: `1` or `-1`). Side `1` is on your right when you walk from the
+start of the wall to its end.
+
+`buildingPlanWindowSwing(window)` does the same for a window, and adds its `type`.
+
+## Change a saved plan
+
+To move a wall or make a room larger from code, open the record and use
+[commands](/core/building-plans/commands).
+
+<Callout type="caution" title="Changing a measure in a stored record does nothing">
+  form0 draws the plan from its own description of it, in the fields that end in `_model`,
+  `_geometry` and `_vertices`, and writes the measures again at the next change.
+</Callout>
+
+A plan says which version of the format it was saved with. If someone opens a record from a newer version
+than your application can read, React and React Native show a message and open it read-only, so nothing is
+lost. In your own code, `exportBuildingPlan()` stops with the error code `newer_plan_version`.
+
+## The names of the fields
+
+Use these names in calculations, conditions, events and commands. Lengths are in metres and areas in square
+metres, also when the form shows feet and inches.
+
+### Fields people answer
+
+| On             | Names                                                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Floor          | `floor_name`, `floor_upper_number`, `floor_basement_number`, `floor_elevation`, `floor_structural_clear_height`, `floor_interior_wall_thickness`, `floor_exterior_wall_thickness`                  |
+| Floor, plaster | `floor_interior_plaster`, `floor_interior_plaster_thickness`, `floor_exterior_plaster`, `floor_exterior_plaster_thickness`                                                                         |
+| Floor, bands   | `floor_ring_beam`, `floor_ring_beam_depth`, `floor_lintel_band`, `floor_lintel_band_underside`, `floor_lintel_band_depth`, `floor_sill_band`, `floor_sill_band_underside`, `floor_sill_band_depth` |
+| Room           | `room_name`, `room_elevation`, `room_structural_clear_height`                                                                                                                                      |
+| Wall           | `wall_label`, `wall_height`, `wall_thickness`, `wall_plaster`, `wall_plaster_thickness`, `wall_ring_beam`, `wall_lintel_band`, `wall_sill_band`                                                    |
+| Door           | `door_label`, `door_offset`, `door_width`, `door_height`, `door_hinge_side`, `door_swing`                                                                                                          |
+| Window         | `window_label`, `window_offset`, `window_width`, `window_height`, `window_sill_height`, `window_type`, `window_hinge_side`, `window_swing`                                                         |
+| Beam on a wall | `wall_beam_label`, `wall_beam_offset`, `wall_beam_length`, `wall_beam_width`, `wall_beam_depth`, `wall_beam_underside`                                                                             |
+| Column         | `column_label`, `column_width`, `column_depth`, `column_height`                                                                                                                                    |
+| Beam           | `beam_label`, `beam_width`, `beam_depth`, `beam_underside`                                                                                                                                         |
+| Object         | `object_name`                                                                                                                                                                                      |
+
+### Fields form0 fills in
+
+People see the area, the perimeter and the lengths, but can't type over them. The others are only in the
+record. An event can't set any of them.
+
+| On             | Names                                                                          | What it is                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every element  | `floor_id`, `room_id`, `wall_id`, `door_id` and so on                          | Its id                                                                                                                                      |
+| Room           | `room_area`, `room_perimeter`                                                  | Measured inside the walls                                                                                                                   |
+| Wall           | `wall_length`                                                                  | Along the middle of the wall                                                                                                                |
+| Wall           | `wall_start_x`, `wall_start_y`, `wall_end_x`, `wall_end_y`                     | Where the middle of the wall starts and ends                                                                                                |
+| Wall in a room | `wall_face_length`                                                             | How long it is on that room's side                                                                                                          |
+| Wall in a room | `wall_face_wall_id`, `wall_face_wall_label`                                    | The wall it is, in `physical_walls`                                                                                                         |
+| Door           | `door_wall_id`, `door_wall_label`                                              | The wall it's on. Windows have `window_wall_id` and `window_wall_label`, and beams on a wall `wall_beam_wall_id` and `wall_beam_wall_label` |
+| Beam on a wall | `wall_beam_band`                                                               | `ring`, `lintel` or `sill` if it's one of the floor's bands, and empty if someone added it                                                  |
+| Column         | `column_center_x`, `column_center_y`                                           | Its centre                                                                                                                                  |
+| Column         | `column_wall_id`, `column_wall_label`, `column_placement`                      | The wall it touches, if there's one, and how: `flush_inside`, `centred`, `flush_far_face` or `in_wall`                                      |
+| Column         | `column_second_wall_id`, `column_second_wall_label`, `column_second_placement` | The same for a second wall, when it stands in a corner                                                                                      |
+| Beam           | `beam_length`, `beam_start_x`, `beam_start_y`, `beam_end_x`, `beam_end_y`      | Its length, and where it starts and ends                                                                                                    |
+| Object         | `object_x`, `object_y`                                                         | Its place                                                                                                                                   |
+
+Places are in metres on the floor's own grid, with `x` to the right and `y` down.

@@ -347,6 +347,32 @@
         "title": "Meta fields"
       }
     },
+    "building-plans": {
+      "overview": {
+        "title": "Overview"
+      },
+      "add-to-a-form": {
+        "title": "Add a plan to a form"
+      },
+      "walls-and-rooms": {
+        "title": "Walls and rooms"
+      },
+      "doors-and-windows": {
+        "title": "Doors and windows"
+      },
+      "columns-and-beams": {
+        "title": "Columns and beams"
+      },
+      "views": {
+        "title": "Plan, Front and 3D"
+      },
+      "commands": {
+        "title": "Commands"
+      },
+      "saved-record": {
+        "title": "What a plan saves"
+      }
+    },
     "builtins": {
       "index": {
         "title": "Builtins overview"
@@ -511,6 +537,58 @@
       "sameFields": "same fields, separate values",
       "parentCopied": "parent values copied in",
       "isolated": "rows can't see each other"
+    },
+    "planDefaults": {
+      "ariaLabel": "A floor answers Brick for the typical wall material. Walls W1 and W2 receive Brick from the floor. Wall W3 has its own answer, Timber frame, so the floor's answer doesn't reach it.",
+      "caption": "One answer on the floor fills in all its walls. A wall with its own answer keeps it.",
+      "floor": "Floor",
+      "question": "Typical wall material",
+      "brick": "Brick",
+      "timber": "Timber frame",
+      "floorDefault": "Floor default",
+      "ownAnswer": "Its own answer"
+    },
+    "sharedWall": {
+      "ariaLabel": "Four drawings of a kitchen and a hall with one wall between them. At first, the wall is thin. Made thicker, it grows into the hall, and the kitchen keeps its size. Pushed into the hall, the kitchen gets larger and the hall smaller. Pulled away from the hall, the wall gets thicker and the hall keeps its size.",
+      "caption": "You're in the kitchen. The shared wall is the orange one.",
+      "kitchen": "Kitchen",
+      "hall": "Hall",
+      "start": "At first",
+      "thicker": "Make it thicker",
+      "push": "Push it",
+      "pull": "Pull it",
+      "startLine1": "One wall,",
+      "startLine2": "shared by two rooms",
+      "thickerLine1": "The kitchen keeps its size,",
+      "thickerLine2": "the hall gets smaller",
+      "pushLine1": "The kitchen gets larger,",
+      "pushLine2": "the hall gets smaller",
+      "pullLine1": "The hall keeps its size,",
+      "pullLine2": "the wall gets thicker"
+    },
+    "doorOpenings": {
+      "ariaLabel": "The four ways a door can open, seen from above by someone standing in the room: hinges on the left or on the right, opening into the room or away from it.",
+      "caption": "The same two questions, and the values form0 saves for them.",
+      "left": "Hinges on the left",
+      "right": "Hinges on the right",
+      "into": "Opens into this room",
+      "away": "Opens away from this room",
+      "you": "you"
+    },
+    "planRecord": {
+      "ariaLabel": "The rows a plan saves. Floors hold physical walls and rooms. A physical wall holds its two sides, doors, windows and wall beams. A room holds columns, beams, objects, and a list of its walls, which points to the physical walls.",
+      "caption": "A room's walls point to the physical walls, where thickness, doors and windows are.",
+      "floors": "one row for each floor",
+      "physical_walls": "every wall once, also when two rooms share it",
+      "wall_sides": "its two sides, with the answers that differ from side to side",
+      "doors": "the doors in it",
+      "windows": "the windows in it",
+      "wall_beams": "beams along the wall, and its bands",
+      "rooms": "name, area, perimeter and your questions",
+      "walls": "which walls the room has, and how long they are in it",
+      "columns": "the columns in the room",
+      "beams": "the beams across the room",
+      "objects": "anything else in the room"
     }
   },
   "stackCoverage": {

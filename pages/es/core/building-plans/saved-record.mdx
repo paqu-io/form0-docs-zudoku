@@ -1,0 +1,177 @@
+---
+title: Qué guarda un plano
+description: Dónde están las habitaciones, los muros y las respuestas de un plano en un registro guardado, cómo leerlos y los nombres de todos los campos.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un plano se guarda dentro del [registro](/es/core/output-records) del formulario, junto con las demás respuestas. No
+hay un archivo de dibujo aparte: las plantas, habitaciones, muros, puertas y ventanas son filas, como las de una
+[`RepeatableSection`](/es/core/fields/containers#repeatablesection), y las medidas son campos de esas filas.
+
+Lo que hay aquí te sirve, por ejemplo, para pasar las superficies a una hoja de cálculo o para encontrar todas
+las habitaciones que necesitan reparación.
+
+## Qué aspecto tiene
+
+Esta es una cocina de 4 por 3 metros, del formulario de
+[Añadir un plano a un formulario](/es/core/building-plans/add-to-a-form). Hemos omitido las fechas, los campos vacíos
+y las demás plantas y muros:
+
+```json
+{
+  "form_values": {
+    "~bp_floors_a8a05900": [
+      {
+        "form_values": {
+          "~bp_floor_elevation_72475761": 0,
+          "~bp_rooms_a2ace402": [
+            {
+              "form_values": {
+                "~bp_room_name_7fdf6556": {
+                  "choice_value": [{ "value": "kitchen", "label": "Kitchen" }],
+                  "other_value": []
+                },
+                "~bp_room_area_2b2a3114": 12,
+                "~bp_room_perimeter_4cc6a524": 14,
+                "~room_condition_4b7aead9": {
+                  "choice_value": [{ "value": "good", "label": "Good" }],
+                  "other_value": []
+                },
+                "~flooring_to_order_a946a399": 13.2
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+Los nombres son más largos que en tu esquema. Los campos de form0 empiezan por `~bp_`, los tuyos por `~`, y todos
+terminan con un código. El código distingue los nombres cuando un formulario tiene dos planos. No cambia de un
+registro a otro ni al actualizar form0, así que una exportación o una consulta a la base de datos puede contar con
+él.
+
+Estas son las filas y lo que contiene cada una:
+
+<EngineDiagram name="plan-record">
+
+```mermaid
+flowchart LR
+  F["floors"] --> P["physical_walls<br/>every wall once, also when two rooms share it"]
+  F --> R["rooms<br/>name, area, perimeter and your questions"]
+  P --> PS["wall_sides<br/>the answers that differ from side to side"]
+  P --> PD["doors"]
+  P --> PW["windows"]
+  P --> PB["wall_beams<br/>beams along the wall, and its bands"]
+  R --> RW["walls<br/>which walls the room has, and how long they are in it"]
+  R --> RC["columns"]
+  R --> RB["beams"]
+  R --> RO["objects"]
+```
+
+</EngineDiagram>
+
+Si buscas el espesor o el material de un muro, ve a `physical_walls`. Las filas de los `walls` de una habitación
+solo remiten allí, con el identificador y la etiqueta del muro.
+
+## Lee un plano desde tu código
+
+Si los nombres largos te estorban, deja que form0-core lea el plano por ti. `exportBuildingPlan()` recibe el
+esquema y el registro guardado, y te da plantas, habitaciones y muros con los nombres de tu esquema:
+
+```js
+import { exportBuildingPlan } from "form0-core"
+
+const plan = exportBuildingPlan({ schema, record })
+
+for (const floor of plan.floors) {
+  for (const room of floor.rooms) {
+    const [condition] = room.values.room_condition.choice
+    if (condition?.value === "repair") console.log(room.id, condition.label)
+  }
+}
+```
+
+Las respuestas de las personas están en `values`. En un muro, usa `properties`: incluye también lo que el muro toma
+de su planta o de su habitación, como el espesor.
+
+<Callout type="info" title="Las superficies y los cálculos solo están en el registro">
+  La exportación describe el dibujo, así que omite los cálculos y las medidas que calcula form0,
+  como `room_area`. Léelos en el registro.
+</Callout>
+
+También es el formato que leen los [exportadores](/es/exporters/overview) para crear un archivo IFC o BOT.
+
+### Cómo abre una puerta
+
+Las personas dicen cómo abre una puerta desde la habitación en la que están. El registro lo guarda una sola vez,
+visto desde una cara del muro, así que tendrías que saber cuál es. `buildingPlanDoorSwing(door)` lo resuelve por
+ti. Dale una puerta de la exportación, y te dice en qué extremo del muro están las bisagras (`hinge`: `start` o
+`end`) y hacia qué lado del muro abre la puerta (`side`: `1` o `-1`). El lado `1` queda a tu derecha cuando caminas
+desde el inicio del muro hasta su final.
+
+`buildingPlanWindowSwing(window)` hace lo mismo con una ventana, y añade su `type`.
+
+## Cambia un plano guardado
+
+Para mover un muro o ampliar una habitación desde tu código, abre el registro y usa
+[comandos](/es/core/building-plans/commands).
+
+<Callout type="caution" title="Cambiar una medida en un registro guardado no hace nada">
+  form0 dibuja el plano a partir de su propia descripción, en los campos que terminan en `_model`,
+  `_geometry` y `_vertices`, y vuelve a escribir las medidas con el siguiente cambio.
+</Callout>
+
+Un plano indica con qué versión del formato se guardó. Si alguien abre un registro de una versión más reciente que
+la que puede leer tu aplicación, React y React Native muestran un mensaje y lo abren en modo de solo lectura, para
+que no se pierda nada. En tu propio código, `exportBuildingPlan()` se detiene con el código de error
+`newer_plan_version`.
+
+## Los nombres de los campos
+
+Usa estos nombres en cálculos, condiciones, eventos y comandos. Las longitudes van en metros y las superficies en
+metros cuadrados, también cuando el formulario muestra pies y pulgadas.
+
+### Campos que responden las personas
+
+| En               | Nombres                                                                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Planta           | `floor_name`, `floor_upper_number`, `floor_basement_number`, `floor_elevation`, `floor_structural_clear_height`, `floor_interior_wall_thickness`, `floor_exterior_wall_thickness`                  |
+| Planta, enlucido | `floor_interior_plaster`, `floor_interior_plaster_thickness`, `floor_exterior_plaster`, `floor_exterior_plaster_thickness`                                                                         |
+| Planta, bandas   | `floor_ring_beam`, `floor_ring_beam_depth`, `floor_lintel_band`, `floor_lintel_band_underside`, `floor_lintel_band_depth`, `floor_sill_band`, `floor_sill_band_underside`, `floor_sill_band_depth` |
+| Habitación       | `room_name`, `room_elevation`, `room_structural_clear_height`                                                                                                                                      |
+| Muro             | `wall_label`, `wall_height`, `wall_thickness`, `wall_plaster`, `wall_plaster_thickness`, `wall_ring_beam`, `wall_lintel_band`, `wall_sill_band`                                                    |
+| Puerta           | `door_label`, `door_offset`, `door_width`, `door_height`, `door_hinge_side`, `door_swing`                                                                                                          |
+| Ventana          | `window_label`, `window_offset`, `window_width`, `window_height`, `window_sill_height`, `window_type`, `window_hinge_side`, `window_swing`                                                         |
+| Viga de un muro  | `wall_beam_label`, `wall_beam_offset`, `wall_beam_length`, `wall_beam_width`, `wall_beam_depth`, `wall_beam_underside`                                                                             |
+| Pilar            | `column_label`, `column_width`, `column_depth`, `column_height`                                                                                                                                    |
+| Viga             | `beam_label`, `beam_width`, `beam_depth`, `beam_underside`                                                                                                                                         |
+| Objeto           | `object_name`                                                                                                                                                                                      |
+
+### Campos que rellena form0
+
+Las personas ven la superficie, el perímetro y las longitudes, pero no pueden escribir encima. Los demás solo están
+en el registro. Un evento no puede cambiar ninguno.
+
+| En                     | Nombres                                                                        | Qué es                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Todos los elementos    | `floor_id`, `room_id`, `wall_id`, `door_id`, etc.                              | Su identificador                                                                                                                                         |
+| Habitación             | `room_area`, `room_perimeter`                                                  | Medidos por dentro de los muros                                                                                                                          |
+| Muro                   | `wall_length`                                                                  | Por el centro del muro                                                                                                                                   |
+| Muro                   | `wall_start_x`, `wall_start_y`, `wall_end_x`, `wall_end_y`                     | Dónde empieza y termina el centro del muro                                                                                                               |
+| Muro de una habitación | `wall_face_length`                                                             | Cuánto mide por el lado de esa habitación                                                                                                                |
+| Muro de una habitación | `wall_face_wall_id`, `wall_face_wall_label`                                    | Qué muro es, en `physical_walls`                                                                                                                         |
+| Puerta                 | `door_wall_id`, `door_wall_label`                                              | El muro en el que está. Las ventanas tienen `window_wall_id` y `window_wall_label`, y las vigas de un muro, `wall_beam_wall_id` y `wall_beam_wall_label` |
+| Viga de un muro        | `wall_beam_band`                                                               | `ring`, `lintel` o `sill` si es una de las bandas de la planta, y vacío si la añadió alguien                                                             |
+| Pilar                  | `column_center_x`, `column_center_y`                                           | Su centro                                                                                                                                                |
+| Pilar                  | `column_wall_id`, `column_wall_label`, `column_placement`                      | El muro que toca, si hay uno, y cómo: `flush_inside`, `centred`, `flush_far_face` o `in_wall`                                                            |
+| Pilar                  | `column_second_wall_id`, `column_second_wall_label`, `column_second_placement` | Lo mismo para un segundo muro, cuando está en una esquina                                                                                                |
+| Viga                   | `beam_length`, `beam_start_x`, `beam_start_y`, `beam_end_x`, `beam_end_y`      | Su longitud, y dónde empieza y termina                                                                                                                   |
+| Objeto                 | `object_x`, `object_y`                                                         | Su sitio                                                                                                                                                 |
+
+Las posiciones van en metros sobre la cuadrícula de la planta, con `x` hacia la derecha e `y` hacia abajo.

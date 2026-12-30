@@ -58,7 +58,7 @@ the same arguments.
 ## Doors
 
 A door's hand comes from its **Hinge side** and **Opens** fields (see
-[Doors](/core/fields/containers#doors-hinge-side-and-the-side-it-opens-to)). IFC opens a door's
+[Doors and windows](/core/building-plans/doors-and-windows#which-way-a-door-opens)). IFC opens a door's
 leaf toward the positive Y axis of its placement and names its hand looking along that axis, from
 the side the door opens away from. So the exporter turns each door to open to its side, and a door
 that opens into the room its fields are read from gets the other hand:
@@ -77,7 +77,7 @@ operation type on a door: each hand used gets one `IfcDoorStyle`, shared by its 
 ## Windows
 
 A window's type and hand come from its **Type**, **Hinge side** and **Opens** fields (see
-[Windows](/core/fields/containers#windows-type-hinge-side-and-the-side-it-opens-to)). IFC opens a window's panels toward the positive Y axis of its placement, as it opens a door's leaf, so the exporter turns each window to open to its side. A single casement is `SINGLE_PANEL`, with one `MIDDLE` panel whose hand follows the doors' table:
+[Doors and windows](/core/building-plans/doors-and-windows#windows)). IFC opens a window's panels toward the positive Y axis of its placement, as it opens a door's leaf, so the exporter turns each window to open to its side. A single casement is `SINGLE_PANEL`, with one `MIDDLE` panel whose hand follows the doors' table:
 
 | Seen from the room                 | IFC panel operation |
 | ---------------------------------- | ------------------- |

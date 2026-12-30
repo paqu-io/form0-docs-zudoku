@@ -1,0 +1,111 @@
+---
+title: Piante di edifici
+description: Permetti alle persone di disegnare un edificio nel tuo modulo e di rispondere a domande su stanze, pareti, porte e finestre.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Quando ispezioni una casa, scrivere "umidità" non basta. Devi sapere su quale parete, e in quale stanza. Con una
+pianta, le persone disegnano la casa nel tuo modulo, poi toccano una stanza o una parete e rispondono alle domande che
+fai su di essa.
+
+![Il piano terra di una piccola casa, disegnato dall'alto: soggiorno, cucina, ingresso e bagno, con porte, finestre, un pilastro e una trave](/core/assets/building-plans/plan.webp)
+
+Questo è il piano terra di una piccola casa a due piani. La usiamo in tutte queste pagine.
+
+## La tua prima pianta
+
+Puoi avere una pianta sullo schermo in pochi minuti. Ci sono tre modi per cominciare.
+
+### Aprire la casa di esempio
+
+Esegui `form0`, scrivi `init` e scegli l'app web o quella mobile. L'app contiene un modulo chiamato **Building
+Condition Survey**, con la casa dell'immagine già disegnata. Apri il modulo, vai a **Building layout** e fai qualche
+prova: trascina una parete, aggiungi una finestra, guardala in 3D.
+
+### Aggiungere una pianta al tuo modulo
+
+Una pianta è un solo elemento del tuo schema, una `BuildingPlanSection`. Aggiungila, e si può disegnare. La pagina
+seguente, [Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form), contiene un piccolo modulo da copiare
+ed eseguire.
+
+### Descrivere l'edificio a un'IA
+
+Non sei obbligato a disegnare a mano. Apri il tuo modulo nella modalità IA della CLI con `form0 ai house-survey.form0.json`,
+scrivi `/fill` e descrivi l'edificio:
+
+```ansi
+form0(fill,ai)> The ground floor has a kitchen, 4 by 3 metres, and a hall 1.5 metres wide on its right. There's a door between them, and a window at the top of the kitchen.
+```
+
+Il modello lo disegna eseguendo comandi, gli stessi che puoi scrivere tu o inviare dal tuo codice. Per questa casa
+potrebbero essere:
+
+```ansi
+add floor floor_name=ground_floor
+add room --rectangle 0 0 4 3 room_name=kitchen
+add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall
+add door #4 --width 0.8
+add window #3 --width 1.2
+```
+
+Vedi ogni comando e che cosa ha cambiato. Per configurare un modello, vedi
+[Compilare i moduli con l'IA](/it/cli/ai-authoring/fill-in-forms).
+
+<Callout type="tip" title="Prova senza timore">
+  Se il risultato non è quello che volevi, `/undo` annulla l'intera richiesta. Non viene salvato
+  nulla finché non salvi tu.
+</Callout>
+
+## Che cosa si può disegnare
+
+| Elemento                                      | Buono a sapersi                                                                                                       |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Piano                                         | Ha la sua quota e contiene le stanze.                                                                                 |
+| Stanza                                        | Può avere qualsiasi forma con lati dritti. Le sue pareti vengono disegnate con lei.                                   |
+| Parete                                        | Due stanze vicine condividono la parete che le separa, quindi la descrivi una volta sola.                             |
+| Parete libera                                 | Sta dentro una stanza, come il tramezzo corto della cucina qui sopra.                                                 |
+| Porta e finestra                              | Stanno su una parete. Una porta tra due stanze appartiene a entrambe.                                                 |
+| Pilastro e trave                              | Stanno in una stanza. Una trave può anche seguire una parete.                                                         |
+| Cordolo, fascia architravi e fascia davanzali | Travi che corrono lungo tutte le pareti di un piano.                                                                  |
+| Oggetto                                       | Qualsiasi altra cosa in una stanza su cui vuoi fare domande, come una caldaia. È nell'elenco, ma non viene disegnata. |
+
+<Callout type="info" title="Scale, tetti e pareti curve">
+  Le pareti sono sempre dritte, e non c'è un elemento per le scale o per i tetti inclinati. Per una
+  scala, disegna lo spazio che occupa come parte dell'ingresso.
+</Callout>
+
+## Tre modi di guardarla
+
+Si disegna in **Plan**, che mostra un piano dall'alto. **Front** mostra una parete come la vedresti stando nella stanza,
+e aiuta con le altezze: un davanzale, la parte alta di una porta, una trave. **3D** mostra un piano intero sopra quelli
+sottostanti.
+
+![La stessa casa in 3D: il piano superiore, appoggiato sul piano terra](/core/assets/building-plans/3d.webp)
+
+React e React Native hanno tutte e tre le viste. In React Native, il 3D richiede un componente in più dalla tua app.
+L'anteprima della CLI ha solo Plan. Come disegnare, con il mouse o con le dita, è spiegato in
+[Lavorare sul canvas](/it/core/fields/containers#lavorare-sul-canvas).
+
+## Che cosa puoi fare con il disegno
+
+Una pianta viene salvata come parte del record. Ci sono tutte le stanze, le pareti, le porte e le finestre, con le loro
+risposte e le loro misure reali, e il resto del modulo può usarle:
+
+- calcola quanto pavimento ordinare [a partire dalla superficie di una stanza](/it/core/building-plans/add-to-a-form#usare-la-superficie-di-una-stanza-in-un-calcolo)
+- [esegui un evento](/it/core/builtins/events-overview#eventi-in-un-piano-di-costruzione) quando qualcuno cambia la larghezza di una porta
+- [esporta la casa](/it/exporters/overview) in IFC, per aprirla in un software BIM, o in BOT, per i dati collegati
+
+## Dove continuare
+
+| Se vuoi                                                             | Leggi                                                                      |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Mettere una pianta nel tuo modulo e fare le tue domande             | [Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form) |
+| Sapere che cosa succede a una parete tra due stanze                 | [Pareti e stanze](/it/core/building-plans/walls-and-rooms)                 |
+| Dire da che parte si apre una porta, o a che altezza è una finestra | [Porte e finestre](/it/core/building-plans/doors-and-windows)              |
+| Descrivere la struttura: pilastri, travi, cordoli                   | [Pilastri e travi](/it/core/building-plans/columns-and-beams)              |
+| Vedere che cosa mostra ogni vista                                   | [Plan, Front e 3D](/it/core/building-plans/views)                          |
+| Disegnare da uno script, dal terminale o con un'IA                  | [Comandi](/it/core/building-plans/commands)                                |
+| Leggere le stanze e le loro misure da un record salvato             | [Cosa salva una pianta](/it/core/building-plans/saved-record)              |

@@ -1,0 +1,122 @@
+---
+title: Doors and windows
+description: Place doors and windows on a wall, say which way they open, and use their sizes in your form.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+A door or a window is always on a wall, so you select the wall first and then add it. form0 puts it on the
+wall in a common size, and you move it and change its size from there:
+
+| Size when you add it   | Door  | Window |
+| ---------------------- | ----- | ------ |
+| Width                  | 0.9 m | 1.2 m  |
+| Height                 | 2 m   | 1.2 m  |
+| Height above the floor | 0     | 0.9 m  |
+
+Doors and windows can't overlap, and they can't be longer or higher than their wall. form0 refuses a change
+like that and leaves the plan as it was.
+
+## Where it is on the wall
+
+**Distance from wall start** is measured from the left end of the wall, as you see it when you stand in the
+room and look at the wall. That matters for a door between two rooms, because each room sees it from its
+own side. In our house, the door between the living room and the kitchen is 2.2 m from the left end of the
+wall when you're in the living room, and 1.4 m when you're in the kitchen.
+
+## Which way a door opens
+
+![A door in the wall between two rooms: a line for the door standing open, and an arc for the way it swings](/core/assets/building-plans/door.webp)
+
+The straight line is the door standing open, and the arc shows how it swings. Two questions decide this,
+and people answer them from the room they're in, facing the door: on which side are the hinges, and does it
+open towards me?
+
+<EngineDiagram name="door-openings">
+
+```mermaid
+flowchart TB
+  Y["You stand in the room, facing the door"]
+  Y --> A["Hinges on the left,<br/>opens into this room"]
+  Y --> B["Hinges on the right,<br/>opens into this room"]
+  Y --> C["Hinges on the left,<br/>opens away from this room"]
+  Y --> D["Hinges on the right,<br/>opens away from this room"]
+```
+
+</EngineDiagram>
+
+The door in the picture opens into the kitchen, on the right. Each room gives its own description of it:
+
+| Field          | In the kitchen | In the living room  |
+| -------------- | -------------- | ------------------- |
+| **Hinge side** | Right          | Left                |
+| **Opens**      | Into this room | Away from this room |
+
+It's one door, so when someone changes it in one room, the other room shows the change too. A new door has
+its hinges on the right and opens into the room you added it from.
+
+[Front](/core/building-plans/views#front) shows it as well. Here you're standing in the living room:
+
+![The same door seen from the living room, with two dashed lines that meet at its left side](/core/assets/building-plans/front.webp)
+
+The two lines on the door meet at the hinges. They're dashed because the door opens away from you. If it
+opened towards you, they'd be solid.
+
+## Windows
+
+![A corner of the kitchen with two windows; the one at the top has a line across its middle](/core/assets/building-plans/window.webp)
+
+A window has the same two questions as a door, plus a **Type**. A **Single casement** has one part that
+opens, like the window on the right. A **Double casement** has two that meet in the middle, like the one at
+the top, which is drawn with a line there. It has hinges on both sides, so form0 doesn't ask for its hinge
+side.
+
+A window also has a **Sill height**: how far its bottom edge is from the floor. You can check it in
+**Front**:
+
+![A wall seen from inside the room, with a window 0.90 m above the floor and 1.40 m high](/core/assets/building-plans/window-front.webp)
+
+<Callout type="info" title="Which way a window opens, on the plan">
+  The plan only draws it if your application turns that on. In React it's the
+  [`buildingPlanWindowSwing`](/bindings/react/form-renderer) prop, and the CLI preview has a setting
+  for it. React Native doesn't draw it.
+</Callout>
+
+## Use the size of a window
+
+You can read a window's fields in calculations, like any other field. This one works out the area of each
+window. It goes under `windows` in `node_overrides`:
+
+```json
+"windows": {
+  "extra_elements": [
+    {
+      "type": "CalculatedField",
+      "key": "window_area",
+      "data_name": "window_area",
+      "label": "Window area (m²)",
+      "calculate": "SETRESULT(ROUND($window_width * $window_height, 2))"
+    }
+  ]
+}
+```
+
+As on the other pages, we left out the attributes that every field needs. There's a complete form in
+[Add a plan to a form](/core/building-plans/add-to-a-form#ask-your-own-questions).
+
+## Values for your conditions
+
+People see **Into this room**, but the value you compare with in a condition is `inward`:
+
+| Field               | Values                               |
+| ------------------- | ------------------------------------ |
+| `door_hinge_side`   | `left`, `right`                      |
+| `door_swing`        | `inward`, `outward`                  |
+| `window_type`       | `single_casement`, `double_casement` |
+| `window_hinge_side` | `left`, `right`                      |
+| `window_swing`      | `inward`, `outward`                  |
+
+The other fields, such as `door_width` and `window_sill_height`, are numbers in metres. They're all listed
+in [What a plan saves](/core/building-plans/saved-record#the-names-of-the-fields).

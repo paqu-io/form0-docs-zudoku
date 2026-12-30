@@ -1,0 +1,81 @@
+---
+title: Columns and beams
+description: Add columns, beams across a room or along a wall, and the bands that run around a whole floor.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Many surveys don't need this page: if you only want to know which rooms have damp, walls and rooms are
+enough. Columns and beams are for when the structure matters, or when there's a column in the middle of the
+living room and the plan would look wrong without it.
+
+## Columns
+
+![A column in the living room, selected, with its distance from the two nearest walls](/core/assets/building-plans/column.webp)
+
+A new column is 30 by 30 cm and as high as the room. Drag it to its place, or type how far it is from the
+walls. It can stand on its own, against a wall, or inside one. form0 keeps track of the wall it touches, and
+saves that with the column.
+
+A column can't leave its room or stand on top of another column.
+
+## Beams across a room
+
+![A beam across the living room, selected, drawn with dashed lines](/core/assets/building-plans/beam.webp)
+
+A beam is drawn with dashed lines because it's above your head. You draw it from one point to another. A new
+one is 15 cm wide and 30 cm deep, with its top at the height of the room.
+
+The field to look at is **Underside from floor**, the space you have to walk under it. In a room 2.7 m high,
+a new beam leaves you 2.4 m.
+
+## Beams along a wall
+
+![A wall seen from inside the room, with a short beam above the door](/core/assets/building-plans/wall-beam.webp)
+
+A beam can also be part of a wall, like the one over this door. Open the wall and add it to its **Beams**. It
+starts as long and as wide as the wall, 30 cm deep, with its top at the top of the wall. Here, **B2** was
+shortened to 1.4 m so that it only covers the door. The small square next to it, **B1**, is the beam that
+crosses the living room. You see its end, where it meets the wall.
+
+## Bands around a whole floor
+
+![A wall with a ring beam at the top, a lintel band above the window and a sill band below it](/core/assets/building-plans/bands.webp)
+
+In masonry houses, especially where there are earthquakes, bands of reinforced concrete often run around
+the whole floor and tie the walls together. A house can have three kinds:
+
+| Band            | Where it is                      | What form0 asks                               |
+| --------------- | -------------------------------- | --------------------------------------------- |
+| **Ring beam**   | At the top of the walls          | How deep it is                                |
+| **Lintel band** | Just above the doors and windows | How high its underside is, and how deep it is |
+| **Sill band**   | Just below the windows           | How high its underside is, and how deep it is |
+
+Nobody wants to add those wall by wall, so form0 asks once, on the floor. Choose **Every wall has a ring
+beam**, say how deep it is, and all the walls have one, including the walls you draw later.
+
+If one wall is different, open that wall and answer **No**, or find the band in the wall's **Beams** and
+give it its own size there.
+
+### Bands, doors and windows
+
+New doors and windows fit between the bands: a door goes up to the lintel band, and a window goes from the
+sill band to the lintel band. When a band and a window want the same place, this is what happens:
+
+| When                                                            | What happens                                                                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| You add a lintel band to a floor, and it runs into some windows | form0 asks. **Fit the openings** makes the windows lower. You can also keep them and fix them yourself. |
+| You make a window higher later                                  | The lintel band above it moves up, on that wall only.                                                   |
+| A door or a window crosses the sill band                        | The band stops on one side of it and goes on at the other.                                              |
+
+<Callout type="caution" title="The ring beam doesn't move">
+  If a door or a window reaches the ring beam, you have to fix it yourself. In React and React
+  Native, the floor can't be saved until you do.
+</Callout>
+
+<Callout type="tip" title="You don't see the bands on the plan?">
+  They aren't drawn there at first, because they'd cover every wall. You can turn them on in the
+  **Show** menu. [Front and 3D](/core/building-plans/views) always have them.
+</Callout>

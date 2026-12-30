@@ -347,6 +347,32 @@
         "title": "Campos meta"
       }
     },
+    "building-plans": {
+      "overview": {
+        "title": "Visión general"
+      },
+      "add-to-a-form": {
+        "title": "Añadir un plano a un formulario"
+      },
+      "walls-and-rooms": {
+        "title": "Muros y habitaciones"
+      },
+      "doors-and-windows": {
+        "title": "Puertas y ventanas"
+      },
+      "columns-and-beams": {
+        "title": "Pilares y vigas"
+      },
+      "views": {
+        "title": "Plan, Front y 3D"
+      },
+      "commands": {
+        "title": "Comandos"
+      },
+      "saved-record": {
+        "title": "Qué guarda un plano"
+      }
+    },
     "builtins": {
       "index": {
         "title": "Visión general de los builtins"
@@ -511,6 +537,58 @@
       "sameFields": "mismos campos, valores separados",
       "parentCopied": "valores del padre copiados en la fila",
       "isolated": "filas aisladas entre sí"
+    },
+    "planDefaults": {
+      "ariaLabel": "Una planta responde Ladrillo como material habitual de los muros. Los muros W1 y W2 reciben Ladrillo de la planta. El muro W3 tiene su propia respuesta, Entramado de madera, así que la respuesta de la planta no le llega.",
+      "caption": "Una respuesta en la planta rellena todos sus muros. Un muro con su propia respuesta la conserva.",
+      "floor": "Planta",
+      "question": "Material habitual de los muros",
+      "brick": "Ladrillo",
+      "timber": "Entramado de madera",
+      "floorDefault": "Valor de la planta",
+      "ownAnswer": "Su propia respuesta"
+    },
+    "sharedWall": {
+      "ariaLabel": "Cuatro dibujos de una cocina y un vestíbulo con un muro entre ellos. Al principio, el muro es fino. Si se hace más grueso, crece hacia el vestíbulo y la cocina conserva su tamaño. Si se empuja hacia el vestíbulo, la cocina crece y el vestíbulo se reduce. Si se aleja del vestíbulo, el muro se hace más grueso y el vestíbulo conserva su tamaño.",
+      "caption": "Estás en la cocina. El muro compartido es el naranja.",
+      "kitchen": "Cocina",
+      "hall": "Vestíbulo",
+      "start": "Al principio",
+      "thicker": "Hacerlo más grueso",
+      "push": "Empujarlo",
+      "pull": "Tirar de él",
+      "startLine1": "Un solo muro",
+      "startLine2": "para dos habitaciones",
+      "thickerLine1": "La cocina no cambia,",
+      "thickerLine2": "el vestíbulo se reduce",
+      "pushLine1": "La cocina crece,",
+      "pushLine2": "el vestíbulo se reduce",
+      "pullLine1": "El vestíbulo no cambia,",
+      "pullLine2": "el muro es más grueso"
+    },
+    "doorOpenings": {
+      "ariaLabel": "Las cuatro formas de abrir una puerta, vistas desde arriba por alguien que está en la habitación: con las bisagras a la izquierda o a la derecha, y abriendo hacia la habitación o hacia fuera de ella.",
+      "caption": "Las mismas dos preguntas, y los valores que form0 guarda para ellas.",
+      "left": "Bisagras a la izquierda",
+      "right": "Bisagras a la derecha",
+      "into": "Abre hacia esta habitación",
+      "away": "Abre hacia fuera",
+      "you": "tú"
+    },
+    "planRecord": {
+      "ariaLabel": "Las filas que guarda un plano. Las plantas contienen muros físicos y habitaciones. Un muro físico contiene sus dos caras, puertas, ventanas y vigas de muro. Una habitación contiene pilares, vigas, objetos y una lista de sus muros, que remite a los muros físicos.",
+      "caption": "Los muros de una habitación remiten a los muros físicos, donde están el espesor, las puertas y las ventanas.",
+      "floors": "una fila por cada planta",
+      "physical_walls": "cada muro una vez, aunque lo compartan dos habitaciones",
+      "wall_sides": "sus dos caras, con las respuestas que cambian de una a otra",
+      "doors": "las puertas que tiene",
+      "windows": "las ventanas que tiene",
+      "wall_beams": "vigas a lo largo del muro, y sus bandas",
+      "rooms": "nombre, superficie, perímetro y tus preguntas",
+      "walls": "qué muros tiene la habitación, y cuánto miden en ella",
+      "columns": "los pilares de la habitación",
+      "beams": "las vigas que cruzan la habitación",
+      "objects": "cualquier otra cosa de la habitación"
     }
   },
   "stackCoverage": {

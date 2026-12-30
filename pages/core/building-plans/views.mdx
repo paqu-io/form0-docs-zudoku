@@ -1,0 +1,66 @@
+---
+title: Plan, Front and 3D
+description: The three ways to look at a building plan, what each one shows, and where you can use them.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+A plan seen from above tells you where a window is, but not how high it is. That's why there's a switch over
+the drawing with three views: **Plan**, **Front** and **3D**. You draw in Plan. The other two are for
+looking, and they're a good way to notice a mistake, like a beam that runs right in front of a window.
+
+## Plan
+
+![The upper floor from above; thin grey lines show the walls and the column of the floor below](/core/assets/building-plans/upper-floor.webp)
+
+This is one floor seen from above, and it's where people add rooms, move walls and type lengths. The thin
+grey lines are the walls and the column of the floor below, so you can draw the upstairs walls right on top
+of the ones downstairs.
+
+What's drawn can be a lot, so the **Show** menu lets people turn some of it off:
+
+| In the menu     | What it is                                                                                                              | At first |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- | -------- |
+| **Lengths**     | The lengths of the selected room                                                                                        | On       |
+| **Plaster**     | A thin band on walls that have plaster                                                                                  | On       |
+| **Floor below** | The thin grey lines in the picture above                                                                                | On       |
+| **Beams**       | Beams across a room and along a wall                                                                                    | On       |
+| **Bands**       | [Ring beams, lintel and sill bands](/core/building-plans/columns-and-beams#bands-around-a-whole-floor) on all the walls | Off      |
+
+## Front
+
+![A wall of the living room seen from inside, with its door, the heights on the left and the widths below](/core/assets/building-plans/front.webp)
+
+In Front you stand inside a room and look at one of its walls. The heights from the floor are on the left,
+and the widths are below. Two arrows take you to the next wall, as if you were turning around in the room.
+
+Front needs to know which wall you mean. It works once you've opened a room, a wall, or something that's on
+a wall: a door, a window or a beam. A wall whose height nobody has filled in can't be drawn.
+
+## 3D
+
+![The house in 3D: the upper floor, standing on the ground floor](/core/assets/building-plans/3d.webp)
+
+3D puts everything at its real height: walls, doors, windows, columns, beams and bands. You can turn the
+house around, and the walls between you and the rooms fade so that you can see inside.
+
+The floors below the one you're looking at are there too, each at its story elevation. You can hide them in
+the **Show** menu.
+
+<Callout type="info" title="Something is missing in 3D?">
+  Without its height, 3D can't place an element, so it leaves it out, and a line on the drawing says
+  which one. The same goes for a floor without a story elevation.
+</Callout>
+
+## Where you can use them
+
+|              | Plan | Front | 3D                                                                                                                         |
+| ------------ | ---- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| React        | Yes  | Yes   | Yes, in browsers with WebGL                                                                                                |
+| React Native | Yes  | Yes   | Yes, once your application [passes the component that draws it](/bindings/react-native/install-render#draw-building-plans) |
+| CLI preview  | Yes  | No    | No                                                                                                                         |
+
+How to move around in each view, with a mouse or with your fingers, is in
+[Work on the canvas](/core/fields/containers#work-on-the-canvas).

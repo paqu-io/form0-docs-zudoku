@@ -1,0 +1,120 @@
+---
+title: Portes et fenêtres
+description: Placez des portes et des fenêtres sur un mur, indiquez dans quel sens elles s’ouvrent et utilisez leurs dimensions dans votre formulaire.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Une porte ou une fenêtre est toujours sur un mur : vous sélectionnez donc d’abord le mur, puis vous l’ajoutez. form0
+lui donne des dimensions courantes, et vous la déplacez et la redimensionnez à partir de là :
+
+| Dimension à l’ajout      | Porte | Fenêtre |
+| ------------------------ | ----- | ------- |
+| Largeur                  | 0,9 m | 1,2 m   |
+| Hauteur                  | 2 m   | 1,2 m   |
+| Hauteur au-dessus du sol | 0     | 0,9 m   |
+
+Les portes et les fenêtres ne peuvent pas se chevaucher, ni être plus longues ou plus hautes que leur mur. form0
+refuse une telle modification et laisse le plan tel qu’il était.
+
+## Sa place sur le mur
+
+**Distance depuis le début du mur** se mesure depuis l’extrémité gauche du mur, tel que vous le voyez debout dans la
+pièce, face au mur. Cela compte pour une porte entre deux pièces, car chacune la voit de son côté. Dans notre maison,
+la porte entre le séjour et la cuisine est à 2,2 m de l’extrémité gauche du mur quand vous êtes dans le séjour, et à
+1,4 m quand vous êtes dans la cuisine.
+
+## Dans quel sens s’ouvre une porte
+
+![Une porte dans le mur entre deux pièces : un trait pour la porte ouverte et un arc pour son mouvement](/core/assets/building-plans/door.webp)
+
+Le trait droit est la porte ouverte, et l’arc montre son mouvement. Deux questions le déterminent, et on y répond
+depuis la pièce où l’on est, face à la porte : de quel côté sont les charnières, et s’ouvre-t-elle vers moi ?
+
+<EngineDiagram name="door-openings">
+
+```mermaid
+flowchart TB
+  Y["You stand in the room, facing the door"]
+  Y --> A["Hinges on the left,<br/>opens into this room"]
+  Y --> B["Hinges on the right,<br/>opens into this room"]
+  Y --> C["Hinges on the left,<br/>opens away from this room"]
+  Y --> D["Hinges on the right,<br/>opens away from this room"]
+```
+
+</EngineDiagram>
+
+La porte de l’image s’ouvre vers la cuisine, à droite. Chaque pièce la décrit à sa façon :
+
+| Champ                   | Dans la cuisine  | Dans le séjour      |
+| ----------------------- | ---------------- | ------------------- |
+| **Côté des charnières** | Droite           | Gauche              |
+| **S’ouvre**             | Vers cette pièce | Hors de cette pièce |
+
+C’est une seule porte : quand quelqu’un la modifie dans une pièce, l’autre pièce montre aussi le changement. Une porte
+que vous venez d’ajouter a ses charnières à droite et s’ouvre vers la pièce depuis laquelle vous l’avez ajoutée.
+
+[Front](/fr/core/building-plans/views#front) le montre aussi. Ici, vous êtes dans le séjour :
+
+![La même porte vue du séjour, avec deux traits interrompus qui se rejoignent sur son côté gauche](/core/assets/building-plans/front.webp)
+
+Les deux traits de la porte se rejoignent aux charnières. Ils sont interrompus parce que la porte s’ouvre à l’opposé de
+vous. Si elle s’ouvrait vers vous, ils seraient continus.
+
+## Fenêtres
+
+![Un angle de la cuisine avec deux fenêtres ; celle du haut a un trait en son milieu](/core/assets/building-plans/window.webp)
+
+Une fenêtre a les deux mêmes questions qu’une porte, plus un **Type**. **Un vantail** a une seule partie qui s’ouvre,
+comme la fenêtre de droite. **Deux vantaux** en a deux qui se rejoignent au milieu, comme celle du haut, dessinée avec
+un trait à cet endroit. Elle a des charnières des deux côtés, donc form0 ne demande pas de quel côté elles sont.
+
+Une fenêtre a aussi une **Hauteur d’allège** : la distance entre son bord inférieur et le sol. Vous pouvez la vérifier
+dans **Front** :
+
+![Un mur vu de l’intérieur de la pièce, avec une fenêtre à 0,90 m du sol et haute de 1,40 m](/core/assets/building-plans/window-front.webp)
+
+<Callout type="info" title="Le sens d’ouverture d’une fenêtre, sur le plan">
+  Le plan ne le dessine que si votre application l’active. Dans React, c’est la prop
+  [`buildingPlanWindowSwing`](/fr/bindings/react/form-renderer), et l’aperçu de la CLI a un réglage
+  pour cela. React Native ne le dessine pas.
+</Callout>
+
+## Utiliser les dimensions d’une fenêtre
+
+Vous pouvez lire les champs d’une fenêtre dans les calculs, comme tout autre champ. Celui-ci calcule la surface de
+chaque fenêtre. Il va sous `windows` dans `node_overrides` :
+
+```json
+"windows": {
+  "extra_elements": [
+    {
+      "type": "CalculatedField",
+      "key": "window_area",
+      "data_name": "window_area",
+      "label": "Window area (m²)",
+      "calculate": "SETRESULT(ROUND($window_width * $window_height, 2))"
+    }
+  ]
+}
+```
+
+Comme dans les autres pages, nous avons omis les attributs dont tout champ a besoin. Un formulaire complet se trouve
+dans [Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form#poser-vos-propres-questions).
+
+## Les valeurs pour vos conditions
+
+Les gens voient **Vers cette pièce**, mais la valeur à comparer dans une condition est `inward` :
+
+| Champ               | Valeurs                              |
+| ------------------- | ------------------------------------ |
+| `door_hinge_side`   | `left`, `right`                      |
+| `door_swing`        | `inward`, `outward`                  |
+| `window_type`       | `single_casement`, `double_casement` |
+| `window_hinge_side` | `left`, `right`                      |
+| `window_swing`      | `inward`, `outward`                  |
+
+Les autres champs, comme `door_width` et `window_sill_height`, sont des nombres en mètres. Ils sont tous listés dans
+[Ce qu’un plan enregistre](/fr/core/building-plans/saved-record#les-noms-des-champs).

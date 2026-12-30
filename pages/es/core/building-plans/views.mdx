@@ -1,0 +1,68 @@
+---
+title: Plan, Front y 3D
+description: Las tres formas de ver un plano, qué muestra cada una y dónde puedes usarlas.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un plano visto desde arriba te dice dónde está una ventana, pero no a qué altura. Por eso hay un selector sobre
+el dibujo con tres vistas: **Plan**, **Front** y **3D**. Se dibuja en Plan. Las otras dos son para mirar, y
+ayudan a descubrir un error, como una viga que pasa justo por delante de una ventana.
+
+## Plan
+
+![La planta superior vista desde arriba; unas líneas grises finas muestran los muros y el pilar de la planta de abajo](/core/assets/building-plans/upper-floor.webp)
+
+Es una planta vista desde arriba, y aquí es donde se añaden habitaciones, se mueven muros y se escriben
+longitudes. Las líneas grises finas son los muros y el pilar de la planta de abajo, para que puedas dibujar los
+muros de arriba justo encima de los de abajo.
+
+Lo dibujado puede ser mucho, así que el menú **Show** permite ocultar una parte:
+
+| En el menú      | Qué es                                                                                                                                             | Al principio |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| **Lengths**     | Las longitudes de la habitación seleccionada                                                                                                       | Visible      |
+| **Plaster**     | Una banda fina en los muros con enlucido                                                                                                           | Visible      |
+| **Floor below** | Las líneas grises finas de la imagen de arriba                                                                                                     | Visible      |
+| **Beams**       | Las vigas que cruzan una habitación y las que siguen un muro                                                                                       | Visible      |
+| **Bands**       | [Zunchos y bandas de dinteles y de alféizares](/es/core/building-plans/columns-and-beams#bandas-alrededor-de-una-planta-entera) en todos los muros | Oculto       |
+
+## Front
+
+![Un muro de la sala de estar visto desde dentro, con su puerta, las alturas a la izquierda y las anchuras debajo](/core/assets/building-plans/front.webp)
+
+En Front estás dentro de una habitación y miras uno de sus muros. Las alturas desde el suelo están a la
+izquierda, y las anchuras, debajo. Dos flechas te llevan al muro siguiente, como si giraras sobre ti en la
+habitación.
+
+Front necesita saber a qué muro te refieres. Funciona cuando has abierto una habitación, un muro o algo que
+está en un muro: una puerta, una ventana o una viga. Un muro cuya altura no ha indicado nadie no se puede
+dibujar.
+
+## 3D
+
+![La casa en 3D: la planta superior, apoyada en la planta baja](/core/assets/building-plans/3d.webp)
+
+3D coloca todo a su altura real: muros, puertas, ventanas, pilares, vigas y bandas. Puedes girar la casa, y los
+muros que quedan entre tú y las habitaciones se atenúan para que veas el interior.
+
+También están las plantas que hay debajo de la que miras, cada una a su cota. Puedes ocultarlas en el menú
+**Show**.
+
+<Callout type="info" title="¿Falta algo en 3D?">
+  Sin su altura, 3D no puede colocar un elemento, así que lo omite, y una línea en el dibujo dice
+  cuál es. Lo mismo pasa con una planta sin cota.
+</Callout>
+
+## Dónde puedes usarlas
+
+|                        | Plan | Front | 3D                                                                                                                                   |
+| ---------------------- | ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| React                  | Sí   | Sí    | Sí, en navegadores con WebGL                                                                                                         |
+| React Native           | Sí   | Sí    | Sí, cuando tu aplicación [pasa el componente que lo dibuja](/es/bindings/react-native/install-render#dibuja-los-planos-de-edificios) |
+| Vista previa de la CLI | Sí   | No    | No                                                                                                                                   |
+
+Cómo moverte en cada vista, con el ratón o con los dedos, está en
+[Trabajar en el lienzo](/es/core/fields/containers#trabajar-en-el-lienzo).

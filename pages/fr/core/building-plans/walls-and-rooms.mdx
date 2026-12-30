@@ -1,0 +1,131 @@
+---
+title: Murs et pièces
+description: Comment les niveaux, les pièces et les murs s’assemblent dans un plan, et ce que devient un mur partagé par deux pièces.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Une maison se dessine pièce par pièce : d’abord le séjour, puis la cuisine à côté. Vous ne dessinez pas les murs,
+car chaque pièce apporte les siens. Cette page explique ce que form0 fait de ces murs, ce qui vous aide à décider
+[quoi demander à leur sujet](/fr/core/building-plans/add-to-a-form#poser-des-questions-sur-les-murs).
+
+## Commencer par un niveau
+
+Chaque pièce appartient à un niveau : on commence donc par en ajouter un. form0 demande son nom, comme
+**Rez-de-chaussée** ou **Sous-sol**, et quelques mesures qui sont en général les mêmes sur tout le niveau :
+
+| Champ                                          | Que saisir                                                                                                                         | Par exemple                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Altitude du niveau**                         | À quelle hauteur se trouve le niveau. La [vue 3D](/fr/core/building-plans/views#3d) en a besoin pour poser un niveau sur un autre. | 0 pour le rez-de-chaussée, 3 m pour celui du dessus, -2,5 m pour un sous-sol |
+| **Hauteur libre sous structure**               | Du sol fini à la structure au-dessus, sans tenir compte d’un faux plafond.                                                         | 2,7 m                                                                        |
+| **Épaisseur prédominante des murs intérieurs** | L’épaisseur de la plupart des murs intérieurs.                                                                                     | 120 mm                                                                       |
+| **Épaisseur prédominante des murs extérieurs** | L’épaisseur de la plupart des murs extérieurs.                                                                                     | 300 mm                                                                       |
+
+<Callout type="tip" title="Ce ne sont que des points de départ">
+  Si une pièce est plus basse que les autres, changez sa hauteur, et les murs qui l’entourent
+  suivent. Si un mur est plus épais, changez ce mur. Un bouton **Réinitialiser** rétablit la valeur
+  du niveau.
+</Callout>
+
+## Dessiner une pièce
+
+![Le séjour, sélectionné, avec la longueur de chaque mur inscrite à l’intérieur](/core/assets/building-plans/room.webp)
+
+Tracez un rectangle, et vous avez une pièce. Les longueurs affichées sont intérieures, de mur à mur, celles que vous
+liriez sur un mètre ruban. La surface est elle aussi ce qui se trouve entre les murs. Un poteau ou un petit mur dans
+la pièce n’en est pas déduit.
+
+Les pièces ne sont pas forcément rectangulaires. Le séjour ci-dessus a un angle coupé. Pour obtenir cette forme,
+divisez le mur du haut là où la coupe commence, puis faites glisser l’angle vers le bas le long de l’autre mur : le
+mur se plie là où vous l’avez divisé.
+
+Deux pièces ne peuvent pas se chevaucher. Entre elles, il y a soit un mur qu’elles partagent, soit assez de place
+pour que chacune ait le sien. Sinon, form0 refuse la modification et dit pourquoi.
+
+## Deux pièces, un seul mur
+
+![Le mur entre le séjour et la cuisine, sélectionné depuis le séjour](/core/assets/building-plans/shared-wall.webp)
+
+Quand vous dessinez une pièce contre une autre, leurs deux murs n’en font plus qu’un. Celui de l’image s’appelle
+**W2**, et il figure dans la liste des murs du séjour comme dans celle de la cuisine. C’est toujours un seul mur : si
+quelqu’un l’épaissit dans la cuisine, il est aussi plus épais dans le séjour.
+
+form0 nomme les murs dans l’ordre où ils sont dessinés : W1, W2, W3. On peut remplacer un nom par un autre plus
+parlant, comme « Mur nord ».
+
+Un mur extérieur a l’épaisseur extérieure du niveau. Dès qu’il y a une pièce de l’autre côté, c’est un mur intérieur,
+et il prend l’épaisseur intérieure.
+
+Ce qui se passe quand vous modifiez un mur partagé dépend de ce que vous faites. Ici, vous êtes dans la cuisine, et
+l’entrée est la pièce derrière le mur :
+
+<EngineDiagram name="shared-wall">
+
+```mermaid
+flowchart LR
+  A["At first<br/>Kitchen | wall | Hall"]
+  A -->|make it thicker| B["The kitchen keeps its size,<br/>the hall gets smaller"]
+  A -->|push it into the hall| C["The kitchen gets larger,<br/>the hall gets smaller"]
+  A -->|pull it away from the hall| D["The hall keeps its size,<br/>the wall gets thicker"]
+```
+
+</EngineDiagram>
+
+| Ce que vous faites      | Votre pièce     | L’autre pièce   | Le mur                                                                            |
+| ----------------------- | --------------- | --------------- | --------------------------------------------------------------------------------- |
+| L’épaissir              | Garde sa taille | Rétrécit        | Gagne sur l’autre pièce                                                           |
+| Le pousser              | S’agrandit      | Rétrécit        | Garde son épaisseur                                                               |
+| Le tirer                | Rétrécit        | Garde sa taille | S’épaissit, jusqu’à 70 cm. Si vous tirez davantage, chaque pièce a son propre mur |
+| Supprimer l’autre pièce | Garde sa taille | Disparaît       | Reste, avec ses portes et ses fenêtres, et redevient un mur extérieur             |
+
+<Callout type="note" title="Deux pièces de hauteurs différentes">
+  Si la cuisine fait 2,4 m de haut et la chambre 2,7 m, form0 demande quelle hauteur est la bonne
+  pour le mur qui les sépare.
+</Callout>
+
+### Quand une partie seulement est partagée
+
+Imaginez un couloir de 6 m, et une salle de bains de 2 m de large dessinée contre le milieu de son long mur. La
+partie centrale du mur est maintenant à l’intérieur de la maison, et les deux extrémités donnent toujours sur le
+jardin. form0 le divise donc en trois murs, **W3**, **W3.1** et **W3.2**, chacun avec son épaisseur et ses réponses.
+Si vous posez une question sur l’isolation des murs extérieurs seulement, elle apparaît pour les deux extrémités et
+pas pour le milieu.
+
+Si vous éloignez de nouveau la salle de bains, les trois redeviennent un seul mur, tant que personne ne leur a donné
+entre-temps des réponses différentes.
+
+## Diviser un mur soi-même
+
+Un mur peut changer en cours de route : en brique jusqu’à un point, puis en bois. **Split** coupe le mur en deux à cet
+endroit, et chaque partie a ses propres réponses. **Rejoin** en refait un seul mur. Pour cela, les deux parties doivent
+avoir les mêmes réponses. Sinon, form0 vous dit ce qui diffère.
+
+<Callout type="info" title="Les portes et les fenêtres restent entières">
+  Vous ne pouvez pas diviser un mur au milieu d’une porte ou d’une fenêtre.
+</Callout>
+
+## Un mur dans une pièce
+
+![La cuisine, avec un petit mur qui part du mur extérieur et s’arrête dans la pièce](/core/assets/building-plans/free-wall.webp)
+
+La cuisine a une petite cloison qui n’atteint pas l’autre côté : c’est donc toujours une seule pièce. On appelle cela
+un mur libre. Il peut se trouver n’importe où dans une pièce, toucher ou non les autres murs, et avoir des portes et
+des fenêtres. Ses deux faces donnent sur la même pièce, et le formulaire les appelle donc **Ce côté** et **Autre
+côté**.
+
+## Enduit
+
+![L’angle d’une maison avec une mince couche d’enduit à l’intérieur et à l’extérieur des murs](/core/assets/building-plans/plaster.webp)
+
+Si l’enduit vous intéresse, indiquez sur le niveau si les murs en ont et quelle est son épaisseur, une fois pour
+l’intérieur et une fois pour l’extérieur. Chaque mur peut être différent. L’enduit est dessiné comme une mince bande
+sur le mur. Les longueurs et les surfaces sont toujours mesurées jusqu’au mur nu : elles ne changent donc pas quand
+vous l’ajoutez.
+
+## Quand quelque chose ne tient plus
+
+Il arrive qu’une modification ne laisse plus de place à ce qui était déjà là. Si vous raccourcissez un mur au point que
+sa fenêtre ne tient plus, form0 demande avant de faire quoi que ce soit : retirer la fenêtre, ou garder le plan tel
+qu’il était. Il demande aussi quand un mur qui a ses propres réponses est sur le point de disparaître.

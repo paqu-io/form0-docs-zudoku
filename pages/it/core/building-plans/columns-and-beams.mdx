@@ -1,0 +1,81 @@
+---
+title: Pilastri e travi
+description: Aggiungi pilastri, travi che attraversano una stanza o seguono una parete, e le fasce che girano intorno a un intero piano.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Molti rilievi non hanno bisogno di questa pagina: se vuoi solo sapere quali stanze hanno umidità, bastano pareti e stanze.
+Pilastri e travi servono quando conta la struttura, o quando c'è un pilastro in mezzo al soggiorno e senza di esso la pianta
+sembrerebbe sbagliata.
+
+## Pilastri
+
+![Un pilastro nel soggiorno, selezionato, con la sua distanza dalle due pareti più vicine](/core/assets/building-plans/column.webp)
+
+Un pilastro appena aggiunto misura 30 per 30 cm ed è alto quanto la stanza. Trascinalo al suo posto, o scrivi quanto dista
+dalle pareti. Può stare da solo, contro una parete o dentro una parete. form0 tiene conto della parete che tocca, e la salva con
+il pilastro.
+
+Un pilastro non può uscire dalla sua stanza né stare sopra un altro pilastro.
+
+## Travi che attraversano una stanza
+
+![Una trave che attraversa il soggiorno, selezionata, disegnata con linee tratteggiate](/core/assets/building-plans/beam.webp)
+
+Una trave è disegnata con linee tratteggiate perché sta sopra la tua testa. Si disegna da un punto a un altro. Appena aggiunta è
+larga 15 cm e alta 30 cm, con la parte superiore all'altezza della stanza.
+
+Il campo da guardare è **Intradosso dal pavimento**, lo spazio che resta per passarci sotto. In una stanza alta 2,7 m, una trave
+appena aggiunta ti lascia 2,4 m.
+
+## Travi lungo una parete
+
+![Una parete vista dall'interno della stanza, con una trave corta sopra la porta](/core/assets/building-plans/wall-beam.webp)
+
+Una trave può anche far parte di una parete, come quella sopra questa porta. Apri la parete e aggiungila alle sue **Travi**. All'inizio
+è lunga e larga quanto la parete, alta 30 cm, con la parte superiore in cima alla parete. Qui **B2** è stata accorciata a 1,4 m per
+coprire solo la porta. Il quadratino accanto, **B1**, è la trave che attraversa il soggiorno. Ne vedi l'estremità, dove incontra la
+parete.
+
+## Fasce intorno a un intero piano
+
+![Una parete con un cordolo in alto, una fascia architravi sopra la finestra e una fascia davanzali sotto](/core/assets/building-plans/bands.webp)
+
+Nelle case in muratura, soprattutto dove ci sono terremoti, spesso delle fasce di cemento armato corrono intorno a tutto il piano e
+legano insieme le pareti. Una casa può averne di tre tipi:
+
+| Fascia                | Dove si trova                 | Che cosa chiede form0                              |
+| --------------------- | ----------------------------- | -------------------------------------------------- |
+| **Cordolo**           | In cima alle pareti           | Quanto è alto                                      |
+| **Fascia architravi** | Appena sopra porte e finestre | A che altezza è il suo intradosso, e quanto è alta |
+| **Fascia davanzali**  | Appena sotto le finestre      | A che altezza è il suo intradosso, e quanto è alta |
+
+Nessuno vuole aggiungerle parete per parete, quindi form0 lo chiede una volta sola, sul piano. Scegli **Tutti i muri hanno un
+cordolo**, indica quanto è alto, e tutte le pareti ce l'hanno, comprese quelle che disegnerai dopo.
+
+Se una parete è diversa, apri quella parete e rispondi **No**, oppure trova la fascia tra le **Travi** della parete e dalle lì le
+sue misure.
+
+### Fasce, porte e finestre
+
+Le porte e le finestre che aggiungi si adattano allo spazio tra le fasce: una porta arriva fino alla fascia architravi, e una finestra
+va dalla fascia davanzali alla fascia architravi. Quando una fascia e una finestra vogliono lo stesso posto, succede questo:
+
+| Quando                                                                      | Che cosa succede                                                                                      |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Aggiungi una fascia architravi a un piano, e finisce contro alcune finestre | form0 chiede. **Adatta le aperture** abbassa le finestre. Puoi anche lasciarle così e correggerle tu. |
+| Più tardi rendi più alta una finestra                                       | La fascia architravi sopra di essa si alza, solo su quella parete.                                    |
+| Una porta o una finestra attraversa la fascia davanzali                     | La fascia si ferma da un lato e riprende dall'altro.                                                  |
+
+<Callout type="caution" title="Il cordolo non si sposta">
+  Se una porta o una finestra arriva al cordolo, devi correggere tu. In React e React Native, il
+  piano non si può salvare finché non lo fai.
+</Callout>
+
+<Callout type="tip" title="Non vedi le fasce sulla pianta?">
+  All'inizio non sono disegnate lì, perché coprirebbero tutte le pareti. Puoi attivarle nel menu
+  **Show**. [Front e 3D](/it/core/building-plans/views) le mostrano sempre.
+</Callout>
