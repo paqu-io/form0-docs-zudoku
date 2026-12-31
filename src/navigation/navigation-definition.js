@@ -224,12 +224,14 @@ const documentationItems = [
     "Bindings",
     [
       doc("bindings/overview", "Overview"),
+      doc("bindings/values-saving", "Values and saving"),
+      doc("bindings/events", "Events in your application"),
+      doc("bindings/engine-options", "Engine options and diagnostics"),
       category(
         "React",
         [
           doc("bindings/react/install-render", "Install and render"),
           doc("bindings/react/form-renderer", "FormRenderer"),
-          doc("bindings/react/values-snapshots-submission", "Values, snapshots, and submission"),
           category("Field renderers", [
             doc("bindings/react/built-in-renderers", "Built-in renderers"),
             doc("bindings/react/custom-renderers", "Custom renderers"),
@@ -250,10 +252,6 @@ const documentationItems = [
         [
           doc("bindings/react-native/install-render", "Install and render"),
           doc("bindings/react-native/form-renderer", "FormRenderer"),
-          doc(
-            "bindings/react-native/values-snapshots-submission",
-            "Values, snapshots, and submission",
-          ),
           category("Field renderers", [
             doc("bindings/react-native/built-in-renderers", "Built-in renderers"),
             doc("bindings/react-native/custom-renderers", "Custom renderers"),

@@ -194,17 +194,9 @@ fills in something the plan works out by itself, such as the area of a room.
 
 ## Turn events off, or send your own
 
-Your application can turn some events off, with `engineOptions.events`:
-
-| Setting                 | What still runs                                                                                                                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `lifecycle: false`      | In the main form, `load-record`, `edit-record` (for a new record too) and `change` (for a new status too). Everywhere, `focus` and `blur` |
-| `fieldInteractions: []` | Everything but `focus` and `blur`                                                                                                         |
-
-It can also send one, such as `click` from a button of yours. And if it closes a form by itself, without **Cancel**, it
-should send `unload-record` first, because form0 can't know. Both are in
-[React's](/bindings/react/form-renderer#events-and-custom-validation) and
-[React Native's](/bindings/react-native/form-renderer#events-and-custom-validation) pages.
+Your application can turn some events off, or send one itself, such as `click` from a button of yours. And if it closes
+a form by itself, without **Cancel**, it has to say so, because form0 can't know.
+[Events in your application](/bindings/events) shows how, in React and in React Native.
 
 With `form0-core` alone nothing runs by itself: your application sends every event, with
 [`engine.trigger`](/core/engine/events-operations#when-handlers-run).

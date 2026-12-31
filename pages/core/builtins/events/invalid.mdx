@@ -42,6 +42,7 @@ Operation descriptor (used by clients).
 - Validation handlers can only check values. They cannot change values, show alerts, or return
   promises.
 - `INVALID()` does not add to `state.errors`, calculation diagnostics, or the saved record.
+- The message goes away when an answer changes, or when the form or row closes.
 
 With `form0-core` alone, dispatch the event yourself and read `validationIssues`:
 

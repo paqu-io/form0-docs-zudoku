@@ -57,14 +57,3 @@ verticale per tenere conto delle intestazioni o di altri overlay dell'applicazio
 `labelPosition` accetta `top` o `side`; usa `labelWidthPercent` per dimensionare la colonna delle
 etichette nel layout laterale. Mantieni nello schema il comportamento condizionale della navigazione
 invece di duplicarlo nello stato del componente.
-
-## Eventi del record e righe ripetibili
-
-Con `engineOptions.events.lifecycle: true`, l'applicazione specifica `recordKind: "new"` o
-`"existing"` per la radice. L'apertura attende `load-record`; la modifica diretta esegue poi
-`new-record` o `edit-record`. Le righe usano gli eventi `*-repeatable` corrispondenti. Visualizzare
-esegue solo load e conserva i calcoli accettati; condizioni e validazione intrinseca restano attive.
-
-Usa `lifecycle: false` per mantenere solo `load-record`, `edit-record` e `change` per il record
-principale. Vedi il contratto gestito in [FormRenderer](/it/bindings/react-native/form-renderer) e
-[Eventi e operazioni](/it/core/engine/events-operations).

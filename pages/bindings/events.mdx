@@ -1,0 +1,127 @@
+---
+title: Events in your application
+description: Say whether a record is new, send an event from a button of yours, and know when one fails.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+A form runs its own [events](/core/builtins/events-overview): it opens, someone changes an answer, someone submits, and
+the code in the form answers. Your application doesn't have to do much for that. It says whether the record is new,
+and it tells form0 about the things form0 can't see, such as a button of yours. It's the same in React and in React
+Native.
+
+## Say whether the record is new
+
+This is the one thing form0 always asks for:
+
+```jsx
+<FormRenderer schema={schema} engineOptions={{ events: { recordKind: "new" } }} />
+```
+
+| `recordKind` | When                                                         | What runs in the form |
+| ------------ | ------------------------------------------------------------ | --------------------- |
+| `"new"`      | Someone starts from an empty form                            | `new-record`          |
+| `"existing"` | You open something already there: a saved record, or a draft | `edit-record`         |
+
+form0 doesn't guess it from the values, because a new form can start with some answers already in it. A draft counts
+as existing: the code for a new record has run for it once, and would fill in its fields again.
+
+It stays the same while the form is open. For another record, give `FormRenderer` another `key`.
+
+## Send an event
+
+Your page has a **Call the site** button outside the form, and the form has code for it. form0 gives you a controller
+once the form is ready, and you use it to send the event:
+
+```jsx
+import { useRef } from "react"
+
+export function Inspection({ schema }) {
+  const form = useRef(null)
+
+  return (
+    <>
+      <button onClick={() => form.current?.dispatch({ type: "click", fieldKey: "site" })}>
+        Call the site
+      </button>
+      <FormRenderer
+        schema={schema}
+        engineOptions={{
+          events: { recordKind: "new" },
+          onEventController(controller) {
+            form.current = controller
+          },
+        }}
+      />
+    </>
+  )
+}
+```
+
+In the form, `ON("click", "site", ...)` runs. When the form closes, `onEventController` is called again, with `null`.
+
+| In `dispatch`             | What it is                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `type`                    | The event, one of [the 19](/core/builtins/events-overview#all-the-events)                                           |
+| `fieldKey`                | The `data_name` of the field. Leave it out for an event of the whole form                                           |
+| `metadata`                | An object of yours. With `{ who: "Ada" }`, the code reads `event.who`                                               |
+| `instancePath`, `scopeId` | For a row, [which one](/bindings/engine-options#which-row-is-it). It has to be open. A row without an id needs both |
+
+You get a promise back. When it's done, what the event asked for has happened:
+
+| In the answer      | What it is                                               |
+| ------------------ | -------------------------------------------------------- |
+| `status`           | `completed` or `failed`                                  |
+| `operations`       | What the code asked for, such as a field to fill in      |
+| `validationIssues` | The messages of `INVALID`, if you sent `validate-record` |
+| `issues`           | What went wrong, each with a `code` and a `message`      |
+
+The same controller can [prepare a save](/bindings/values-saving#save-from-your-own-button).
+
+## Close the form yourself
+
+When someone presses **Cancel**, form0 runs `cancel-record` and `unload-record` and then asks you to close. If your
+application closes the form in some other way, tell it first:
+
+```js
+const { status } = await form.current.dispatch({ type: "unload-record" })
+if (status === "completed") closeTheScreen()
+```
+
+This also goes for closing after a submit, except in React with
+[`autoCloseOverlayOnSubmit`](/bindings/react/modes-placement-navigation#placement), which does it for you.
+
+## Turn events off
+
+| In `engineOptions.events` | What still runs                                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `lifecycle: false`        | In the main form, `load-record`, `edit-record` (for a new record too) and `change` (for a new status too). Everywhere, `focus` and `blur` |
+| `fieldInteractions: []`   | Everything but `focus` and `blur`                                                                                                         |
+
+With `lifecycle: false`, `recordKind` isn't required.
+
+## When an event fails
+
+Code in a form can be wrong too. If it calls `SETVALUE("rating", 1)` and the choices of `rating` are text, form0 leaves
+the form as it was, goes on, and writes this in the console:
+
+```text
+[form0-react] Event failed. { eventType: 'load-record', fieldKey: null, scope: 'root', issues: [...] }
+```
+
+In React Native it starts with `[form0-react-native]`. There are no answers of the person in it, so you can keep it in
+your logs. An answer that `INVALID` refuses isn't a failure, and isn't written.
+
+If you check what `dispatch` gives back and don't want it in the console as well, turn it off:
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "new" } }}
+  eventDiagnostics={{ failures: false }}
+/>
+```
+
+A save that fails has [a report of its own](/bindings/values-saving#if-saving-fails).

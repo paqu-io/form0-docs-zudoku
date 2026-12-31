@@ -1,0 +1,127 @@
+---
+title: Eventi nella tua applicazione
+description: Indica se un record è nuovo, invia un evento da un tuo pulsante e scopri quando uno non riesce.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un modulo esegue i propri [eventi](/it/core/builtins/events-overview): si apre, qualcuno cambia una risposta, qualcuno lo invia, e il
+codice del modulo risponde. La tua applicazione non deve fare molto per questo. Dice se il record è nuovo, e avvisa form0 di
+quello che form0 non può vedere, come un tuo pulsante. È uguale in React e in React Native.
+
+## Indica se il record è nuovo
+
+È l'unica cosa che form0 chiede sempre:
+
+```jsx
+<FormRenderer schema={schema} engineOptions={{ events: { recordKind: "new" } }} />
+```
+
+| `recordKind` | Quando                                                   | Che cosa viene eseguito nel modulo |
+| ------------ | -------------------------------------------------------- | ---------------------------------- |
+| `"new"`      | Qualcuno parte da un modulo vuoto                        | `new-record`                       |
+| `"existing"` | Apri qualcosa che c'è già: un record salvato o una bozza | `edit-record`                      |
+
+form0 non lo deduce dai valori, perché un nuovo modulo può partire già con qualche risposta. Una bozza conta come esistente: il
+codice per un nuovo record è già stato eseguito una volta per lei, e compilerebbe di nuovo i suoi campi.
+
+Non cambia finché il modulo è aperto. Per un altro record, dai a `FormRenderer` un'altra `key`.
+
+## Inviare un evento
+
+La tua pagina ha un pulsante **Call the site** fuori dal modulo, e il modulo ha del codice per quel pulsante. form0 ti dà un
+controller appena il modulo è pronto, e con quello invii l'evento:
+
+```jsx
+import { useRef } from "react"
+
+export function Inspection({ schema }) {
+  const form = useRef(null)
+
+  return (
+    <>
+      <button onClick={() => form.current?.dispatch({ type: "click", fieldKey: "site" })}>
+        Call the site
+      </button>
+      <FormRenderer
+        schema={schema}
+        engineOptions={{
+          events: { recordKind: "new" },
+          onEventController(controller) {
+            form.current = controller
+          },
+        }}
+      />
+    </>
+  )
+}
+```
+
+Nel modulo viene eseguito `ON("click", "site", ...)`. Quando il modulo si chiude, `onEventController` viene chiamata di nuovo, con
+`null`.
+
+| In `dispatch`             | Che cos'è                                                                                                                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                    | L'evento, uno [dei 19](/it/core/builtins/events-overview#tutti-gli-eventi)                                                               |
+| `fieldKey`                | Il `data_name` del campo. Non metterlo per un evento di tutto il modulo                                                                  |
+| `metadata`                | Un tuo oggetto. Con `{ who: "Ada" }`, il codice legge `event.who`                                                                        |
+| `instancePath`, `scopeId` | Per una riga, [quale](/it/bindings/engine-options#di-quale-riga-si-tratta). Deve essere aperta. Una riga senza id ha bisogno di entrambi |
+
+Ricevi una promise. Quando è completata, quello che chiedeva l'evento è già successo:
+
+| Nella risposta     | Che cos'è                                                           |
+| ------------------ | ------------------------------------------------------------------- |
+| `status`           | `completed` o `failed`                                              |
+| `operations`       | Quello che ha chiesto il codice, come un campo da compilare         |
+| `validationIssues` | I messaggi di `INVALID`, se hai inviato `validate-record`           |
+| `issues`           | Quello che è andato storto, ogni volta con un `code` e un `message` |
+
+Lo stesso controller può [preparare un salvataggio](/it/bindings/values-saving#salvare-da-un-tuo-pulsante).
+
+## Chiudere tu il modulo
+
+Quando qualcuno preme **Cancel**, form0 esegue `cancel-record` e `unload-record`, e poi ti chiede di chiudere. Se la tua
+applicazione chiude il modulo in un altro modo, avvisalo prima:
+
+```js
+const { status } = await form.current.dispatch({ type: "unload-record" })
+if (status === "completed") closeTheScreen()
+```
+
+Vale anche per chiudere dopo un invio, tranne in React con
+[`autoCloseOverlayOnSubmit`](/it/bindings/react/modes-placement-navigation#posizionamento), che lo fa per te.
+
+## Disattivare gli eventi
+
+| In `engineOptions.events` | Che cosa viene ancora eseguito                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lifecycle: false`        | Nel modulo principale, `load-record`, `edit-record` (anche per un nuovo record) e `change` (anche per un nuovo stato). Ovunque, `focus` e `blur` |
+| `fieldInteractions: []`   | Tutto tranne `focus` e `blur`                                                                                                                    |
+
+Con `lifecycle: false`, `recordKind` non è obbligatorio.
+
+## Quando un evento non riesce
+
+Anche il codice di un modulo può essere sbagliato. Se chiama `SETVALUE("rating", 1)` e le scelte di `rating` sono testo, form0 lascia
+il modulo com'era, va avanti, e scrive questo nella console:
+
+```text
+[form0-react] Event failed. { eventType: 'load-record', fieldKey: null, scope: 'root', issues: [...] }
+```
+
+In React Native comincia con `[form0-react-native]`. Non contiene nessuna risposta della persona, quindi puoi tenerlo nei tuoi
+log. Una risposta che `INVALID` rifiuta non è un errore, e non viene scritta.
+
+Se controlli quello che restituisce `dispatch` e non lo vuoi anche nella console, disattivalo:
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "new" } }}
+  eventDiagnostics={{ failures: false }}
+/>
+```
+
+Un salvataggio che non riesce ha [un messaggio tutto suo](/it/bindings/values-saving#se-il-salvataggio-non-riesce).

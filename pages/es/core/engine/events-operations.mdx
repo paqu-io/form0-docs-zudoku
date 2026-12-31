@@ -110,7 +110,8 @@ Los campos que puede leer un manejador dependen del evento:
 
 Cada manejador recibe también un objeto `event` con `type`, `fieldKey` (el `data_name` del campo) y
 `timestamp`, además de cualquier metadato pasado a `trigger()`. Los renderers oficiales añaden el
-nuevo `value` y la definición `field` a los eventos `change`.
+nuevo `value` y la definición `field` a los eventos `change`. Cuando se añade, edita o quita una fila,
+añaden también `action` (`add`, `edit` o `remove`) y `affectedInstancePath`, la ruta de esa fila.
 
 Los manejadores pueden usar los builtins de expresión compartidos, como `IF` y `CHOICEVALUE`, además
 de los builtins de eventos. Los builtins exclusivos de los cálculos, como `SETRESULT`, no están
@@ -159,19 +160,8 @@ De forma predeterminada, los renderers oficiales:
   en la consola. Consulta la [referencia de `SETVALUE`](/es/core/builtins/events/setvalue).
 </Callout>
 
-Los componentes `FormRenderer` de React y React Native permiten que una aplicación gestione las
-operaciones que no son alertas mediante `engineOptions.onOperations`. Cada renderer presenta sus
-operaciones `ALERT` y pasa las demás operaciones a tu callback.
-
-```js
-function onOperations(operations, meta, applyDefault) {
-  // meta is { eventType, fieldKey, metadata }
-  console.log(`${meta.eventType} returned ${operations.length} operations`)
-  applyDefault(operations, meta)
-}
-```
-
-Llama a `applyDefault` con las operaciones que quieras que el binding gestione como de costumbre.
+En React y React Native, tu aplicación puede seguir cada `SETVALUE`, o detenerlo, con
+`engineOptions.onOperations`. Consulta [Sigue lo que hacen los eventos](/es/bindings/engine-options#sigue-lo-que-hacen-los-eventos).
 
 ### Aplicar operaciones sin un renderer
 
@@ -229,7 +219,7 @@ Las funciones que puede llamar un manejador dependen de su evento. Consulta
 `saved-*`. Las aplicaciones se encargan de guardar, de los mensajes de éxito y de cerrar el editor.
 
 Los metadatos de un evento pueden contener objetos simples, listas, fechas, valores simples y
-referencias `File` o `Blob`, que conservan sus metadatos y su contenido. Los demás tipos de objeto
+referencias `File` o `Blob`, que conservan sus metadatos estándar y su contenido, pero no las propiedades que tú les añadas. Los demás tipos de objeto
 se rechazan. Los manejadores del esquema no pueden ser asíncronos.
 
 Consulta el

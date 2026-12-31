@@ -1,0 +1,158 @@
+---
+title: Engine options and diagnostics
+description: Give your form functions of your own, hear about calculations that go wrong, and follow what the engine does.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+A calculation in your form has a typing mistake: `$prise` instead of `$price`. While you're building the form,
+form0 tells you in the console. On a customer's phone, nobody is reading the console. This page is about hearing it
+yourself, and about the other things you can hand to the engine, such as functions of your own.
+
+It all goes in one property of `FormRenderer`, `engineOptions`, and it's the same in React and in React Native:
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{
+    events: { recordKind: "new" },
+    helpers: { withTax: (amount) => amount * 1.22 },
+  }}
+/>
+```
+
+Now a calculation in the form can say `return withTax($price)`.
+
+## What you can set
+
+Only `events.recordKind` is required.
+
+| Option                | What it's for                                                                        | While the form is open |
+| --------------------- | ------------------------------------------------------------------------------------ | ---------------------- |
+| `events`              | Is the record new, and [which events run](/bindings/events)                          | Stays as it was        |
+| `helpers`             | Your own functions, for calculations and events                                      | Stays as it was        |
+| `security`            | [What the code in a form may use](/core/security)                                    | Stays as it was        |
+| `onEventController`   | [Send an event](/bindings/events#send-an-event) or prepare a save from your own code | You can change it      |
+| `onDiagnostics`       | [Hear about calculations that go wrong](#hear-about-problems-yourself)               | You can change it      |
+| `diagnostics.console` | `false` keeps those problems out of the console                                      | You can change it      |
+| `onOperations`        | [Follow what events do](#follow-what-events-do), or stop it                          | You can change it      |
+| `onWarning`           | The engine's warnings one by one. The same one isn't repeated within a second        | You can change it      |
+| `onUpdate`            | A look at the values, the errors and what's visible, each time they change           | You can change it      |
+
+To change one that stays as it was, open the form again: give `FormRenderer` another `key`, such as the id of the
+record.
+
+In React, a form can also run [in a worker](/bindings/react/workers-performance). There, `helpers` can't be functions.
+
+## When a calculation goes wrong
+
+form0 keeps going. The field stays empty, people can still fill in the form and save it, and you find this in the
+console:
+
+```text
+[root] [form0] Calculation diagnostics: 1 error and 1 warning
+[form0] Warning in total: Field 'prise' does not exist in the form schema
+  Code: missing_reference | Source: runtime | Phase: scope
+  Suggestion: Check that field 'prise' exists in the form schema
+[form0] Error in total: $prise is not defined
+  Code: runtime_exception | Source: runtime
+```
+
+It says so once. You hear from it again if the problem changes, goes away or comes back.
+
+### Hear about problems yourself
+
+`onDiagnostics` gets the same problems as data, so you can send them to the tool you use for errors:
+
+```jsx
+const problems = new Map()
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{
+        events: { recordKind: "new" },
+        diagnostics: { console: false },
+        onDiagnostics(found, about) {
+          if (about.kind === "scope-ended") problems.delete(about.scopeId)
+          else problems.set(about.scopeId, found)
+        },
+      }}
+    />
+  )
+}
+```
+
+form0 calls it after every calculation, with everything that's wrong at that moment. So the same problem comes again
+at each change until it's fixed, and an empty list means there are none left. That's why this example keeps only the
+latest list.
+
+| In a problem | What it is                                        |
+| ------------ | ------------------------------------------------- |
+| `fieldName`  | The `data_name` of the field with the calculation |
+| `severity`   | `error`, or `warning`                             |
+| `message`    | What went wrong, in English                       |
+| `code`       | The kind of problem, such as `runtime_exception`  |
+| `suggestion` | What to look at, or `null`                        |
+
+The main form has an engine, and so does every row someone opens. `about` says which one is speaking:
+
+| In `about`     | What it is                                                                      |
+| -------------- | ------------------------------------------------------------------------------- |
+| `scopeId`      | That form or row, for as long as it's open                                      |
+| `instancePath` | [Which row it is](#which-row-is-it). `[]` is the main form                      |
+| `evaluationId` | A number that goes up at each calculation                                       |
+| `kind`         | `evaluation`, or `scope-ended` when that form or row closes, with an empty list |
+
+<Callout type="info" title="It only knows about what's open">
+  A row that's closed isn't calculated, so you don't hear about it. An empty list doesn't promise
+  that every row is fine.
+</Callout>
+
+### Which row is it?
+
+A row can be in a list that's in another row, so its place is a list of steps. This is the first window of a room:
+
+```js
+const instancePath = [
+  { repeatableKey: "rooms", instanceId: "01a1924c-66df", index: 0, identity: "id" },
+  { repeatableKey: "windows", instanceId: "01a1924d-08b3", index: 0, identity: "id" },
+]
+```
+
+`repeatableKey` is the `key` of the repeatable section in the schema, and `instanceId` the id of the row. A row that
+came without an id has `null` there, and `identity: "position"`: then `index` is all there is to go by.
+
+## Follow what events do
+
+An [event](/core/builtins/events-overview) in the form can fill in a field. `onOperations` hears about it first, and
+`applyDefault` lets it happen. This one keeps a list of who changed what:
+
+```jsx
+const history = []
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{
+        events: { recordKind: "new" },
+        onOperations(operations, about, applyDefault) {
+          for (const { params } of operations) {
+            history.push(`${about.eventType} filled in ${params.fieldDataName}`)
+          }
+          return applyDefault(operations, about)
+        },
+      }}
+    />
+  )
+}
+```
+
+Without `applyDefault`, nothing is filled in. You can also pass it only some of the operations. If your function
+returns a promise, form0 waits for it before the next event.
+
+The messages of `ALERT` and the questions of `MESSAGEBOX` don't come here. form0 shows those itself.

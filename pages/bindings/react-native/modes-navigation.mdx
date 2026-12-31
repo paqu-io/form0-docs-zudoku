@@ -52,14 +52,3 @@ for application headers or other overlays.
 `labelPosition` accepts `top` or `side`; use `labelWidthPercent` to size the label column in side
 layout. Keep conditional navigation behavior in the schema instead of duplicating it in component
 state.
-
-## Record events and repeatable rows
-
-With `engineOptions.events.lifecycle: true`, the host must specify `recordKind: "new"` or
-`"existing"` for the root. Opening runs `load-record`; entering editing runs `new-record` or
-`edit-record`. Rows use their actual classification and the corresponding `*-repeatable` events.
-View mode runs load only and preserves accepted calculations; conditions and intrinsic validation still evaluate.
-
-Set `lifecycle: false` to keep only `load-record`, `edit-record`, and `change` for the main record.
-See the managed lifecycle contract in [FormRenderer](/bindings/react-native/form-renderer) and
-[Events and operations](/core/engine/events-operations).

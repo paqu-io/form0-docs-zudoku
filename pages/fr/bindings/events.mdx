@@ -1,0 +1,128 @@
+---
+title: Événements dans votre application
+description: Dites si un enregistrement est nouveau, envoyez un événement depuis un de vos boutons et sachez quand l’un d’eux échoue.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un formulaire exécute ses propres [événements](/fr/core/builtins/events-overview) : il s’ouvre, quelqu’un change une réponse,
+quelqu’un le soumet, et le code du formulaire répond. Votre application n’a pas grand-chose à faire pour cela. Elle dit si
+l’enregistrement est nouveau, et prévient form0 de ce qu’il ne peut pas voir, comme un de vos boutons. C’est pareil dans React et
+dans React Native.
+
+## Dites si l’enregistrement est nouveau
+
+C’est la seule chose que form0 demande toujours :
+
+```jsx
+<FormRenderer schema={schema} engineOptions={{ events: { recordKind: "new" } }} />
+```
+
+| `recordKind` | Quand                                                                                    | Ce qui s’exécute dans le formulaire |
+| ------------ | ---------------------------------------------------------------------------------------- | ----------------------------------- |
+| `"new"`      | Quelqu’un part d’un formulaire vide                                                      | `new-record`                        |
+| `"existing"` | Vous ouvrez quelque chose qui existe déjà : un enregistrement sauvegardé ou un brouillon | `edit-record`                       |
+
+form0 ne le devine pas d’après les valeurs, car un nouveau formulaire peut commencer avec quelques réponses. Un brouillon compte
+comme existant : le code pour un nouvel enregistrement s’est déjà exécuté une fois pour lui, et remplirait de nouveau ses champs.
+
+Cela ne change pas tant que le formulaire est ouvert. Pour un autre enregistrement, donnez à `FormRenderer` une autre `key`.
+
+## Envoyer un événement
+
+Votre page a un bouton **Call the site** en dehors du formulaire, et le formulaire a du code pour lui. form0 vous donne un
+contrôleur dès que le formulaire est prêt, et vous l’utilisez pour envoyer l’événement :
+
+```jsx
+import { useRef } from "react"
+
+export function Inspection({ schema }) {
+  const form = useRef(null)
+
+  return (
+    <>
+      <button onClick={() => form.current?.dispatch({ type: "click", fieldKey: "site" })}>
+        Call the site
+      </button>
+      <FormRenderer
+        schema={schema}
+        engineOptions={{
+          events: { recordKind: "new" },
+          onEventController(controller) {
+            form.current = controller
+          },
+        }}
+      />
+    </>
+  )
+}
+```
+
+Dans le formulaire, `ON("click", "site", ...)` s’exécute. Quand le formulaire se ferme, `onEventController` est appelé de nouveau,
+avec `null`.
+
+| Dans `dispatch`           | Ce que c’est                                                                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                    | L’événement, l’un [des 19](/fr/core/builtins/events-overview#tous-les-événements)                                                              |
+| `fieldKey`                | Le `data_name` du champ. À omettre pour un événement de tout le formulaire                                                                     |
+| `metadata`                | Un objet à vous. Avec `{ who: "Ada" }`, le code lit `event.who`                                                                                |
+| `instancePath`, `scopeId` | Pour une ligne, [laquelle](/fr/bindings/engine-options#de-quelle-ligne-sagit-il-). Elle doit être ouverte. Une ligne sans id a besoin des deux |
+
+Vous recevez une promesse. Quand elle est résolue, ce que l’événement demandait est fait :
+
+| Dans la réponse    | Ce que c’est                                                      |
+| ------------------ | ----------------------------------------------------------------- |
+| `status`           | `completed` ou `failed`                                           |
+| `operations`       | Ce que le code a demandé, comme un champ à remplir                |
+| `validationIssues` | Les messages de `INVALID`, si vous avez envoyé `validate-record`  |
+| `issues`           | Ce qui n’a pas marché, chaque fois avec un `code` et un `message` |
+
+Le même contrôleur peut [préparer une sauvegarde](/fr/bindings/values-saving#sauvegarder-depuis-votre-propre-bouton).
+
+## Fermer vous-même le formulaire
+
+Quand quelqu’un appuie sur **Cancel**, form0 exécute `cancel-record` et `unload-record`, puis vous demande de fermer. Si votre
+application ferme le formulaire autrement, prévenez-le d’abord :
+
+```js
+const { status } = await form.current.dispatch({ type: "unload-record" })
+if (status === "completed") closeTheScreen()
+```
+
+Cela vaut aussi pour une fermeture après une soumission, sauf dans React avec
+[`autoCloseOverlayOnSubmit`](/fr/bindings/react/modes-placement-navigation#emplacement), qui s’en charge pour vous.
+
+## Désactiver des événements
+
+| Dans `engineOptions.events` | Ce qui s’exécute encore                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lifecycle: false`          | Dans le formulaire principal, `load-record`, `edit-record` (pour un nouvel enregistrement aussi) et `change` (pour un nouveau statut aussi). Partout, `focus` et `blur` |
+| `fieldInteractions: []`     | Tout sauf `focus` et `blur`                                                                                                                                             |
+
+Avec `lifecycle: false`, `recordKind` n’est pas obligatoire.
+
+## Quand un événement échoue
+
+Le code d’un formulaire peut aussi être faux. S’il appelle `SETVALUE("rating", 1)` alors que les choix de `rating` sont du texte,
+form0 laisse le formulaire comme il était, continue, et écrit ceci dans la console :
+
+```text
+[form0-react] Event failed. { eventType: 'load-record', fieldKey: null, scope: 'root', issues: [...] }
+```
+
+Dans React Native, cela commence par `[form0-react-native]`. Aucune réponse de la personne n’y figure : vous pouvez donc le garder
+dans vos journaux. Une réponse que `INVALID` refuse n’est pas un échec, et n’est pas écrite.
+
+Si vous vérifiez ce que renvoie `dispatch` et ne le voulez pas en plus dans la console, désactivez-le :
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "new" } }}
+  eventDiagnostics={{ failures: false }}
+/>
+```
+
+Une sauvegarde qui échoue a [son propre message](/fr/bindings/values-saving#si-la-sauvegarde-échoue).

@@ -9,4 +9,36 @@ export const REDIRECTS = [
   { from: "/es/guides/coming-soon", to: "/es/guides/case-intake-form" },
   { from: "/fr/guides/coming-soon", to: "/fr/guides/case-intake-form" },
   { from: "/it/guides/coming-soon", to: "/it/guides/case-intake-form" },
+  {
+    from: "/bindings/react/values-snapshots-submission",
+    to: "/bindings/values-saving",
+  },
+  {
+    from: "/es/bindings/react/values-snapshots-submission",
+    to: "/es/bindings/values-saving",
+  },
+  {
+    from: "/fr/bindings/react/values-snapshots-submission",
+    to: "/fr/bindings/values-saving",
+  },
+  {
+    from: "/it/bindings/react/values-snapshots-submission",
+    to: "/it/bindings/values-saving",
+  },
+  {
+    from: "/bindings/react-native/values-snapshots-submission",
+    to: "/bindings/values-saving",
+  },
+  {
+    from: "/es/bindings/react-native/values-snapshots-submission",
+    to: "/es/bindings/values-saving",
+  },
+  {
+    from: "/fr/bindings/react-native/values-snapshots-submission",
+    to: "/fr/bindings/values-saving",
+  },
+  {
+    from: "/it/bindings/react-native/values-snapshots-submission",
+    to: "/it/bindings/values-saving",
+  },
 ]

@@ -42,6 +42,7 @@ El descriptor de la operación (utilizado por los clientes).
 - Los manejadores de validación solo pueden comprobar valores. No pueden cambiar valores, mostrar
   alertas ni devolver promesas.
 - `INVALID()` no añade nada a `state.errors`, a los diagnósticos de cálculo ni al registro guardado.
+- El mensaje desaparece cuando cambia una respuesta, o cuando se cierra el formulario o la fila.
 
 Solo con `form0-core`, despacha el evento tú mismo y lee `validationIssues`:
 

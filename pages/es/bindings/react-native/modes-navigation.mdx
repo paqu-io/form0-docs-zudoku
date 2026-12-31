@@ -57,15 +57,3 @@ del desplazamiento para tener en cuenta los encabezados u otras capas superpuest
 `labelPosition` acepta `top` o `side`; usa `labelWidthPercent` para dimensionar la columna de
 etiquetas en el diseño lateral. Mantén en el esquema el comportamiento condicional de la navegación
 en lugar de duplicarlo en el estado del componente.
-
-## Eventos de registro y filas repetibles
-
-Con `engineOptions.events.lifecycle: true`, la aplicación debe indicar `recordKind: "new"` o
-`"existing"` para la raíz. La apertura espera `load-record`; la edición directa ejecuta después
-`new-record` o `edit-record`. Las filas usan los eventos `*-repeatable` correspondientes. Visualizar
-ejecuta solo load y conserva los cálculos aceptados; las condiciones y la validación intrínseca siguen activas.
-
-Usa `lifecycle: false` para dejar solo `load-record`, `edit-record` y `change` para el registro
-principal. Consulta el contrato gestionado en
-[FormRenderer](/es/bindings/react-native/form-renderer) y
-[Eventos y operaciones](/es/core/engine/events-operations).

@@ -57,16 +57,3 @@ destination verticale pour tenir compte des en-têtes ou autres superpositions d
 `labelPosition` accepte `top` ou `side` ; utilisez `labelWidthPercent` pour dimensionner la colonne
 des libellés dans la disposition latérale. Gardez le comportement conditionnel de la navigation dans
 le schéma au lieu de le dupliquer dans l’état du composant.
-
-## Événements d’enregistrement et lignes répétables
-
-Avec `engineOptions.events.lifecycle: true`, l'application précise `recordKind: "new"` ou
-`"existing"` pour la racine. L'ouverture attend `load-record` ; la modification directe exécute ensuite
-`new-record` ou `edit-record`. Les lignes utilisent les événements `*-repeatable` correspondants.
-Consulter exécute seulement load et conserve les calculs acceptés ; les conditions et la validation
-intrinsèque restent actives.
-
-Utilisez `lifecycle: false` pour ne garder que `load-record`, `edit-record` et `change` pour
-l'enregistrement principal. Voir le contrat géré dans
-[FormRenderer](/fr/bindings/react-native/form-renderer) et
-[Événements et opérations](/fr/core/engine/events-operations).

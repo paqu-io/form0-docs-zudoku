@@ -1,0 +1,160 @@
+---
+title: Opzioni del motore e diagnostica
+description: Dai al tuo modulo funzioni tue, scopri quali calcoli non funzionano e segui quello che fa il motore.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un calcolo del tuo modulo ha un errore di battitura: `$prise` invece di `$price`. Mentre costruisci il modulo, form0 te lo dice
+nella console. Sul telefono di un cliente, nessuno legge la console. Questa pagina spiega come saperlo tu, e che cos'altro
+puoi dare al motore, per esempio funzioni tue.
+
+Tutto passa da una proprietà di `FormRenderer`, `engineOptions`, ed è uguale in React e in React Native:
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{
+    events: { recordKind: "new" },
+    helpers: { withTax: (amount) => amount * 1.22 },
+  }}
+/>
+```
+
+Ora un calcolo del modulo può dire `return withTax($price)`.
+
+## Che cosa puoi impostare
+
+Solo `events.recordKind` è obbligatorio.
+
+| Opzione               | A che cosa serve                                                                                     | A modulo aperto |
+| --------------------- | ---------------------------------------------------------------------------------------------------- | --------------- |
+| `events`              | Se il record è nuovo, e [quali eventi vengono eseguiti](/it/bindings/events)                         | Resta com'era   |
+| `helpers`             | Le tue funzioni, per calcoli ed eventi                                                               | Resta com'era   |
+| `security`            | [Che cosa può usare il codice di un modulo](/it/core/security)                                       | Resta com'era   |
+| `onEventController`   | [Inviare un evento](/it/bindings/events#inviare-un-evento) o preparare un salvataggio dal tuo codice | Puoi cambiarla  |
+| `onDiagnostics`       | [Sapere quali calcoli non funzionano](#scopri-tu-i-problemi)                                         | Puoi cambiarla  |
+| `diagnostics.console` | `false` tiene quei problemi fuori dalla console                                                      | Puoi cambiarla  |
+| `onOperations`        | [Seguire quello che fanno gli eventi](#seguire-quello-che-fanno-gli-eventi), o fermarlo              | Puoi cambiarla  |
+| `onWarning`           | Gli avvisi del motore, uno per uno. Lo stesso non si ripete prima di un secondo                      | Puoi cambiarla  |
+| `onUpdate`            | Uno sguardo ai valori, agli errori e a ciò che è visibile, ogni volta che cambiano                   | Puoi cambiarla  |
+
+Per cambiare un'opzione che resta com'era, riapri il modulo: dai a `FormRenderer` un'altra `key`, per esempio l'id del
+record.
+
+In React, un modulo può anche essere eseguito [in un worker](/it/bindings/react/workers-performance). Lì, `helpers` non può contenere
+funzioni.
+
+## Quando un calcolo non funziona
+
+form0 va avanti. Il campo resta vuoto, le persone possono continuare a compilare il modulo e salvarlo, e tu trovi questo nella
+console:
+
+```text
+[root] [form0] Calculation diagnostics: 1 error and 1 warning
+[form0] Warning in total: Field 'prise' does not exist in the form schema
+  Code: missing_reference | Source: runtime | Phase: scope
+  Suggestion: Check that field 'prise' exists in the form schema
+[form0] Error in total: $prise is not defined
+  Code: runtime_exception | Source: runtime
+```
+
+Lo dice una volta sola. Ne senti riparlare se il problema cambia, sparisce o ritorna.
+
+### Scopri tu i problemi
+
+`onDiagnostics` riceve gli stessi problemi come dati, quindi puoi inviarli allo strumento che usi per gli errori:
+
+```jsx
+const problems = new Map()
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{
+        events: { recordKind: "new" },
+        diagnostics: { console: false },
+        onDiagnostics(found, about) {
+          if (about.kind === "scope-ended") problems.delete(about.scopeId)
+          else problems.set(about.scopeId, found)
+        },
+      }}
+    />
+  )
+}
+```
+
+form0 la chiama dopo ogni calcolo, con tutto quello che non va in quel momento. Quindi lo stesso problema ritorna a ogni
+modifica finché non viene corretto, e una lista vuota significa che non ne resta nessuno. Per questo l'esempio conserva solo
+l'ultima lista.
+
+| In un problema | Che cos'è                                     |
+| -------------- | --------------------------------------------- |
+| `fieldName`    | Il `data_name` del campo che ha il calcolo    |
+| `severity`     | `error` o `warning`                           |
+| `message`      | Che cosa è andato storto, in inglese          |
+| `code`         | Il tipo di problema, come `runtime_exception` |
+| `suggestion`   | Che cosa guardare, o `null`                   |
+
+Il modulo principale ha un motore, e ce l'ha anche ogni riga che qualcuno apre. `about` dice quale sta parlando:
+
+| In `about`     | Che cos'è                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `scopeId`      | Quel modulo o quella riga, finché resta aperto                                                |
+| `instancePath` | [Di quale riga si tratta](#di-quale-riga-si-tratta). `[]` è il modulo principale              |
+| `evaluationId` | Un numero che sale a ogni calcolo                                                             |
+| `kind`         | `evaluation`, o `scope-ended` quando quel modulo o quella riga si chiude, con una lista vuota |
+
+<Callout type="info" title="Conosce solo quello che è aperto">
+  Una riga chiusa non viene calcolata, quindi non ne sai niente. Una lista vuota non garantisce che
+  tutte le righe vadano bene.
+</Callout>
+
+### Di quale riga si tratta?
+
+Una riga può stare in un elenco che sta a sua volta in un'altra riga, quindi il suo posto è una lista di passi. Questa è la prima
+finestra di una stanza:
+
+```js
+const instancePath = [
+  { repeatableKey: "rooms", instanceId: "01a1924c-66df", index: 0, identity: "id" },
+  { repeatableKey: "windows", instanceId: "01a1924d-08b3", index: 0, identity: "id" },
+]
+```
+
+`repeatableKey` è la `key` della sezione ripetibile nello schema, e `instanceId` l'id della riga. Una riga arrivata senza id
+ha lì `null`, e `identity: "position"`: allora per riconoscerla c'è solo `index`.
+
+## Seguire quello che fanno gli eventi
+
+Un [evento](/it/core/builtins/events-overview) del modulo può compilare un campo. `onOperations` lo sa per prima, e `applyDefault`
+lascia che succeda. Questa tiene un elenco di chi ha cambiato che cosa:
+
+```jsx
+const history = []
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{
+        events: { recordKind: "new" },
+        onOperations(operations, about, applyDefault) {
+          for (const { params } of operations) {
+            history.push(`${about.eventType} filled in ${params.fieldDataName}`)
+          }
+          return applyDefault(operations, about)
+        },
+      }}
+    />
+  )
+}
+```
+
+Senza `applyDefault`, non viene compilato niente. Puoi anche passarle solo alcune delle operazioni. Se la tua funzione restituisce
+una promise, form0 la aspetta prima dell'evento successivo.
+
+I messaggi di `ALERT` e le domande di `MESSAGEBOX` non passano di qui. Quelli li mostra form0.

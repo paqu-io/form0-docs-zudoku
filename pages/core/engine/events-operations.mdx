@@ -106,7 +106,8 @@ Which fields a handler can read depends on the event:
 
 Each handler also receives an `event` object with `type`, `fieldKey` (the field's `data_name`), and
 `timestamp`, plus any metadata passed to `trigger()`. The official renderers add the new `value`
-and the `field` definition to `change` events.
+and the `field` definition to `change` events. For a row that's added, edited, or removed, they also add
+`action` (`add`, `edit`, or `remove`) and `affectedInstancePath`, the path of that row.
 
 Handlers can use the shared expression builtins, such as `IF` and `CHOICEVALUE`, in addition to the
 event builtins. Calculation-only builtins such as `SETRESULT` are not available.
@@ -152,19 +153,8 @@ By default, the official renderers:
   reference](/core/builtins/events/setvalue).
 </Callout>
 
-The React and React Native `FormRenderer` components let an application handle non-alert operations
-through `engineOptions.onOperations`. Each renderer owns `ALERT` presentation and passes the other
-operations to your callback.
-
-```js
-function onOperations(operations, meta, applyDefault) {
-  // meta is { eventType, fieldKey, metadata }
-  console.log(`${meta.eventType} returned ${operations.length} operations`)
-  applyDefault(operations, meta)
-}
-```
-
-Call `applyDefault` with any operations you want the binding to handle as usual.
+In React and React Native, your application can follow each `SETVALUE`, or stop it, with
+`engineOptions.onOperations`. See [Follow what events do](/bindings/engine-options#follow-what-events-do).
 
 ### Applying operations without a renderer
 
@@ -220,7 +210,7 @@ Which functions a handler can call depends on its event. See
 Applications own saving, success messages, and closing the editor.
 
 Event metadata can contain plain objects, arrays, dates, simple values, and `File` or `Blob`
-handles, which keep their metadata and content. Other object types are rejected. Schema handlers
+handles, which keep their standard metadata and content, but not properties you add to them. Other object types are rejected. Schema handlers
 cannot be asynchronous.
 
 See the

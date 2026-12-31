@@ -196,17 +196,9 @@ plano calcula por sí mismo, como la superficie de una habitación.
 
 ## Desactiva eventos, o envía los tuyos
 
-Tu aplicación puede desactivar algunos eventos con `engineOptions.events`:
-
-| Ajuste                  | Qué se sigue ejecutando                                                                                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lifecycle: false`      | En el formulario principal, `load-record`, `edit-record` (también con un registro nuevo) y `change` (también con un estado nuevo). En todas partes, `focus` y `blur` |
-| `fieldInteractions: []` | Todo menos `focus` y `blur`                                                                                                                                          |
-
-También puede enviar uno, como `click` desde un botón tuyo. Y si cierra un formulario por su cuenta, sin **Cancel**, debería
-enviar antes `unload-record`, porque form0 no puede saberlo. Ambas cosas están en las páginas de
-[React](/es/bindings/react/form-renderer#eventos-y-validación-personalizada) y de
-[React Native](/es/bindings/react-native/form-renderer#eventos-y-validación-personalizada).
+Tu aplicación puede desactivar algunos eventos, o enviar uno ella misma, como `click` desde un botón tuyo. Y si cierra un
+formulario por su cuenta, sin **Cancel**, tiene que avisar, porque form0 no puede saberlo.
+[Eventos en tu aplicación](/es/bindings/events) muestra cómo, en React y en React Native.
 
 Con `form0-core` solo, nada se ejecuta por sí mismo: tu aplicación envía todos los eventos con
 [`engine.trigger`](/es/core/engine/events-operations#cuándo-se-ejecutan-los-manejadores).

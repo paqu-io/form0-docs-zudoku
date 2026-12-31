@@ -1,0 +1,308 @@
+---
+title: Valori e salvataggio
+description: Inizia un modulo con qualche risposta, conserva una bozza, invia il record al tuo server e gestisci un salvataggio che non riesce.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Qualcuno è a metà di un'ispezione quando squilla il telefono, e chiude la pagina. Domani vorrà riprendere da lì. form0 tiene le
+risposte finché il modulo è aperto. Prima e dopo, sono tue: questa pagina parla di quello che metti in un modulo, e di quello che
+ne ricavi. È uguale in React e in React Native, tranne dove è indicato.
+
+## Inviare il record
+
+Comincia da qui. `onSubmit` riceve il record finito, e solo quando tutto quello che contiene è valido:
+
+```jsx
+async function saveInspection(record) {
+  const response = await fetch("/api/inspections", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(record),
+  })
+  if (!response.ok) throw new Error(`The server answered ${response.status}`)
+}
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: "new" } }}
+      onSubmit={saveInspection}
+    />
+  )
+}
+```
+
+Quando la tua funzione finisce, form0 considera il record salvato. Quando lancia un errore, no. `fetch` non lancia un errore quando
+il server risponde con un errore, quindi l'ultima riga di `saveInspection` conta.
+
+[Output e record](/it/core/output-records) mostra che cosa c'è nel record. Un secondo argomento ha le stesse risposte nella forma
+propria del modulo, e qualche informazione su di loro:
+
+| In `meta`                 | Che cos'è                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `rawValues`, `repeatable` | Le risposte e le righe, come in [uno snapshot](#conservare-una-bozza)                |
+| `timestamps`              | Quando il record è stato creato e modificato                                         |
+| `validationSummary`       | Quello che form0 ha trovato controllando                                             |
+| `freshness`               | [Le righe che hanno ancora un vecchio calcolo](#righe-da-ricalcolare), se ce ne sono |
+
+## Iniziare con qualche risposta
+
+| Proprietà         | Quando usarla                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialValues`   | Qualche risposta che conosci già, per `data_name`: `{ inspector: "Ada" }`                                                             |
+| `initialSnapshot` | Tutto: risposte, righe e date. Per una bozza o un record salvato. In quel caso `initialValues` non viene usato                        |
+| `overrideValues`  | Valori decisi dalla tua applicazione, come uno stato che arriva dal tuo server. Hanno la precedenza, e il modulo li segue se cambiano |
+
+<Callout type="caution" title="Se cambi questi, il modulo ricomincia">
+  Con un altro `schema`, o altri valori in `initialValues` o `initialSnapshot`, il modulo ricomincia
+  e quello che le persone hanno scritto va perso. Quindi lasciali come sono mentre qualcuno lo
+  compila, e non costruire lo schema dentro il componente che mostra il modulo. `overrideValues` può
+  cambiare in qualsiasi momento.
+</Callout>
+
+Per riaprire un record salvato, trasformalo in uno snapshot con
+[`buildFormRecordSnapshot`](/it/core/output-records#caricare-un-record-salvato).
+
+## Conservare una bozza
+
+`onSnapshotChange` viene chiamata a ogni modifica, con tutto quello che c'è fino a quel momento. Conservalo dove vuoi, e restituiscilo
+come `initialSnapshot`:
+
+```jsx
+import { useState } from "react"
+
+export function Inspection({ schema }) {
+  const [draft] = useState(() => JSON.parse(localStorage.getItem("inspection")))
+
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: draft ? "existing" : "new" } }}
+      initialSnapshot={draft ?? undefined}
+      onSnapshotChange={(snapshot, { dirty }) => {
+        if (dirty) localStorage.setItem("inspection", JSON.stringify(snapshot))
+      }}
+      onSubmit={async (record) => {
+        await saveInspection(record)
+        localStorage.removeItem("inspection")
+      }}
+    />
+  )
+}
+```
+
+`dirty` è `true` appena la persona ha cambiato qualcosa. Mentre il modulo si apre, viene chiamata con
+`{ kind: "seed", dirty: false }`, a volte più di una volta. Una riga conta quando viene salvata nel modulo, non mentre qualcuno la
+sta ancora compilando.
+
+Su un telefono non c'è `localStorage`. Lì usa un archivio come AsyncStorage, e leggi la bozza prima di mostrare il modulo.
+Lo [starter Expo](/it/starter-apps/react-native-expo/local-storage-submissions) mostra un modo di conservare i record sul telefono.
+
+Uno snapshot è fatto così:
+
+```js
+{
+  raw_values: { inspector: "Ada" },
+  repeatable: { rooms: [] },
+  timestamps: {
+    created_at_client: "2026-10-31T14:10:43.043Z",
+    updated_at_client: "2026-10-31T14:12:05.310Z",
+    created_at_server: null,
+    updated_at_server: null,
+  },
+}
+```
+
+<Callout type="info" title="Un pulsante per le bozze in React Native">
+  Su un telefono, il pulsante principale del modulo può essere **Save** invece di **Submit**.
+  Imposta `primaryActionMode="save"` e passa `onSave`, che riceve uno snapshot anche se qualche
+  risposta manca o è sbagliata. Se non riesce, è come per [un invio non
+  riuscito](#se-il-salvataggio-non-riesce).
+</Callout>
+
+## Se il salvataggio non riesce
+
+Non si perde niente: le risposte restano nel modulo, e la persona può premere di nuovo **Submit**. Ma form0 non le dice che non è
+riuscito, perché non sa che cosa dire. Dillo tu, e poi lancia di nuovo l'errore. Se non lo fai, form0 pensa che il record sia
+stato salvato.
+
+```jsx
+async function handleSubmit(record) {
+  try {
+    await saveInspection(record)
+  } catch (error) {
+    setMessage("The inspection wasn't saved. Try again.")
+    throw error
+  }
+}
+```
+
+form0 scrive l'errore anche nella console, per te. `submissionDiagnostics` decide che cosa ci va:
+
+| Impostazione       | Che cosa scrive                                                                         | All'inizio |
+| ------------------ | --------------------------------------------------------------------------------------- | ---------- |
+| `saveFailures`     | `[form0-react] Submit failed during onSubmit.`, con il tuo errore                       | Attivo     |
+| `validationBlocks` | `[form0-react] Submit blocked by validation.`, quando una risposta impedisce di salvare | Disattivo  |
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "new" } }}
+  submissionDiagnostics={{ validationBlocks: true }}
+  onSubmit={handleSubmit}
+/>
+```
+
+Nessuno dei due contiene le risposte della persona, a meno che non le contenga il tuo errore. In React Native cominciano con
+`[form0-react-native]`.
+
+## Che cosa succede a un invio
+
+1. form0 aspetta che arrivino le ultime modifiche.
+1. Ricalcola tutte le righe, e controlla tutte le risposte e quello che dice `validate-record`. Se qualcosa non va, si ferma e
+   mostra dove.
+1. Esegue `save-record`. Se questo cambia una risposta, form0 controlla di nuovo.
+1. Costruisce il record esattamente da quei valori e chiama `onSubmit`.
+
+Per una bozza è lo stesso, tranne che le risposte sbagliate non la fermano, e le righe chiuse tengono i totali che
+avevano. Un calcolo con
+[un problema](/it/bindings/engine-options#quando-un-calcolo-non-funziona) non impedisce mai di salvare.
+
+## Righe da ricalcolare
+
+Un ordine ha uno sconto, e quaranta righe che lo usano. Qualcuno cambia lo sconto. Le righe che non apre tengono i vecchi totali fino
+all'invio, e allora form0 le ricalcola senza chiedere.
+
+Se le persone devono vederlo prima, metti `"repeatable_recalculation": "confirm"` nel modulo, o chiedilo qui. Allora una finestra di
+dialogo mostra i valori vecchi e quelli nuovi:
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  initialSnapshot={saved.snapshot}
+  initialFreshness={saved.freshness}
+  submissionOptions={{ mode: "confirm", allowRetain: true }}
+  onSubmit={(record, meta) => save({ record, freshness: meta.freshness })}
+/>
+```
+
+| In `submissionOptions` | Che cosa fa                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `mode: "confirm"`      | Chiede prima che i nuovi totali entrino nel record. `"automatic"` non può annullare un `"confirm"` del modulo |
+| `allowRetain: true`    | Permette di tenere i vecchi valori, per tutte le righe insieme                                                |
+| `messages`             | Le tue parole per la finestra di dialogo                                                                      |
+
+Se qualcuno tiene i vecchi valori, `freshness` dice di quali righe si tratta. Salvalo con il record e restituiscilo come
+`initialFreshness`, e il modulo saprà ancora che sono vecchi.
+
+## Salvare da un tuo pulsante
+
+Il [controller](/it/bindings/events#inviare-un-evento) può fare tutto fino a `onSubmit`, e lasciare a te il salvataggio. Questo è un
+pulsante **Keep for later**:
+
+```js
+async function keepForLater() {
+  const prepared = await form.current.prepareSave({ intent: "draft" })
+  if (!prepared.eligible) return
+  localStorage.setItem("inspection", JSON.stringify(prepared.payload))
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+Con `intent: "draft"`, `payload` è uno snapshot. Con `intent: "submit"`, è il record. `eligible` è `false` quando qualcosa impedisce
+di salvare, e `validationSummary` e `issues` dicono che cosa. `acknowledgeSave` dice a form0 che lo hai salvato davvero.
+
+Un invio può anche tornare con `status: "requires_decision"`, quando
+[ci sono righe da guardare prima](#righe-da-ricalcolare). Qui form0 non apre la sua finestra di dialogo, quindi chiedi tu:
+
+```js
+async function submit(decision) {
+  const prepared = await form.current.prepareSave({ intent: "submit", decision })
+
+  if (prepared.status === "requires_decision") {
+    const { changes, total } = await form.current.getSaveChanges({
+      preparationId: prepared.preparationId,
+      offset: 0,
+      limit: 50,
+    })
+    const action = await askThePerson(changes, total)
+    return submit({ reviewId: prepared.reviewId, action })
+  }
+
+  if (!prepared.eligible) return
+  await save(prepared.payload, prepared.meta.freshness)
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+`action` è `"refresh"` per i valori nuovi, `"retain"` per quelli vecchi (se lo permetti) o `"cancel"`. Ogni modifica ha la riga, il
+campo, e il suo valore in `before` e in `after`. `getSaveChanges` ne dà al massimo 100 alla volta. Per fermare un salvataggio in corso, passa il
+`signal` di un `AbortController` a `prepareSave`.
+
+## Risposte nascoste
+
+Un campo nascosto tiene la sua risposta, a meno che non abbia
+[`visible_preserve_value: false`](/it/core/fields/common-attributes#cancellare-un-valore-quando-un-campo-viene-nascosto). form0 non controlla le
+risposte nascoste a un invio, perché nessuno può vederle. Se vuoi che lo faccia, imposta
+`submissionOptions={{ validateHiddenValues: true }}`, e fai lo stesso
+[sul tuo server](/it/core/schema/validation#controllare-i-valori-nascosti-su-un-server).
+
+### Risolvere un valore nascosto che non supera la validazione
+
+Ora un valore sbagliato in un campo nascosto ferma l'invio, e la persona non può raggiungere il campo. Con
+`onResolveHiddenValue`, le compare un pulsante **Resolve hidden value**, e tu decidi che cosa fa:
+
+<CodeTabs>
+
+```jsx title="React"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    window.confirm(`Clear the hidden value for ${fieldName}?`) ? { value: null } : null
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+```jsx title="React Native"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    new Promise((resolve) => {
+      Alert.alert("Hidden value", `Clear ${fieldName}?`, [
+        { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
+        { text: "Clear", style: "destructive", onPress: () => resolve({ value: null }) },
+      ])
+    })
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+</CodeTabs>
+
+Per provarlo, usa
+[hidden-value-recovery.form0.json](https://docs.form0.dev/examples/hidden-value-recovery.form0.json) come schema. Il suo
+`legacy_code` è un campo di testo nascosto, e questo codice ci mette un numero. Invia, apri la scheda **Validation**
+(**Issues** su un telefono), risolvi il valore, e invia di nuovo.
+
+| Restituisci            | Che cosa succede                                |
+| ---------------------- | ----------------------------------------------- |
+| `{ value: something }` | Prende il posto del vecchio valore, se è valido |
+| `{ value: null }`      | Il valore viene cancellato                      |
+| `null` o niente        | Non cambia niente                               |
+
+La tua funzione riceve anche il `value`, il `message` e [la riga](/it/bindings/engine-options#di-quale-riga-si-tratta) in cui si trova. Non viene
+eseguito nessun evento, e niente viene salvato finché la persona non invia di nuovo. Se c'è una riga aperta, prima va
+chiusa.

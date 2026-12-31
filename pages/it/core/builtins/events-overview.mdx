@@ -195,17 +195,9 @@ pianta calcola da sola, come la superficie di una stanza.
 
 ## Disattivare eventi, o inviare i tuoi
 
-La tua applicazione può disattivare alcuni eventi con `engineOptions.events`:
-
-| Impostazione            | Che cosa viene ancora eseguito                                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `lifecycle: false`      | Nel modulo principale, `load-record`, `edit-record` (anche per un nuovo record) e `change` (anche per un nuovo stato). Ovunque, `focus` e `blur` |
-| `fieldInteractions: []` | Tutto tranne `focus` e `blur`                                                                                                                    |
-
-Può anche inviarne uno, come `click` da un tuo pulsante. E se chiude un modulo da sola, senza **Cancel**, dovrebbe prima inviare
-`unload-record`, perché form0 non può saperlo. Entrambe le cose sono nelle pagine di
-[React](/it/bindings/react/form-renderer#eventi-e-validazione-personalizzata) e di
-[React Native](/it/bindings/react-native/form-renderer#eventi-e-validazione-personalizzata).
+La tua applicazione può disattivare alcuni eventi, o inviarne uno lei stessa, come `click` da un tuo pulsante. E se chiude
+un modulo da sola, senza **Cancel**, deve dirlo, perché form0 non può saperlo.
+[Eventi nella tua applicazione](/it/bindings/events) mostra come, in React e in React Native.
 
 Con il solo `form0-core` niente viene eseguito da sé: la tua applicazione invia ogni evento con
 [`engine.trigger`](/it/core/engine/events-operations#quando-vengono-eseguiti-i-gestori).

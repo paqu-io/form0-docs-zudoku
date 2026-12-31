@@ -42,6 +42,7 @@ Il descrittore dell’operazione (utilizzato dai client).
 - I gestori di validazione possono solo controllare i valori. Non possono cambiare valori, mostrare
   avvisi o restituire promise.
 - `INVALID()` non aggiunge nulla a `state.errors`, alla diagnostica dei calcoli o al record salvato.
+- Il messaggio scompare quando una risposta cambia, o quando il modulo o la riga si chiude.
 
 Con il solo `form0-core`, attiva tu l'evento e leggi `validationIssues`:
 

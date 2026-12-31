@@ -114,7 +114,8 @@ Les champs qu'un gestionnaire peut lire dépendent de l'événement :
 
 Chaque gestionnaire reçoit aussi un objet `event` avec `type`, `fieldKey` (le `data_name` du champ)
 et `timestamp`, ainsi que les métadonnées éventuellement passées à `trigger()`. Les renderers
-officiels ajoutent la nouvelle `value` et la définition `field` aux événements `change`.
+officiels ajoutent la nouvelle `value` et la définition `field` aux événements `change`. Pour une ligne ajoutée, modifiée ou
+retirée, ils ajoutent aussi `action` (`add`, `edit` ou `remove`) et `affectedInstancePath`, le chemin de cette ligne.
 
 Les gestionnaires peuvent utiliser les builtins d'expression partagés, comme `IF` et `CHOICEVALUE`,
 en plus des builtins d'événement. Les builtins réservés aux calculs, comme `SETRESULT`, ne sont pas
@@ -164,19 +165,8 @@ Par défaut, les renderers officiels :
   la console. Consultez la [référence de `SETVALUE`](/fr/core/builtins/events/setvalue).
 </Callout>
 
-Les composants `FormRenderer` de React et React Native permettent à une application de traiter les
-opérations autres que les alertes via `engineOptions.onOperations`. Chaque renderer présente les
-opérations `ALERT` et transmet les autres opérations à votre callback.
-
-```js
-function onOperations(operations, meta, applyDefault) {
-  // meta is { eventType, fieldKey, metadata }
-  console.log(`${meta.eventType} returned ${operations.length} operations`)
-  applyDefault(operations, meta)
-}
-```
-
-Appelez `applyDefault` avec les opérations que le binding doit traiter comme d'habitude.
+Dans React et React Native, votre application peut suivre chaque `SETVALUE`, ou l'arrêter, avec
+`engineOptions.onOperations`. Voir [Suivre ce que font les événements](/fr/bindings/engine-options#suivre-ce-que-font-les-événements).
 
 ### Appliquer les opérations sans renderer
 
@@ -239,8 +229,8 @@ schéma `saved-*`. Les applications gèrent la sauvegarde, les messages de réus
 l’éditeur.
 
 Les métadonnées d’un événement peuvent contenir des objets simples, des tableaux, des dates, des
-valeurs simples et des références `File` ou `Blob`, qui conservent leurs métadonnées et leur
-contenu. Les autres types d’objets sont rejetés. Les gestionnaires du schéma ne peuvent pas être
+valeurs simples et des références `File` ou `Blob`, qui conservent leurs métadonnées standard et leur
+contenu, mais pas les propriétés que vous leur ajoutez. Les autres types d’objets sont rejetés. Les gestionnaires du schéma ne peuvent pas être
 asynchrones.
 
 Consultez le

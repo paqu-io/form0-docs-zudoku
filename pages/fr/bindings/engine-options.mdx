@@ -1,0 +1,161 @@
+---
+title: Options du moteur et diagnostics
+description: Donnez à votre formulaire vos propres fonctions, soyez prévenu des calculs qui échouent et suivez ce que fait le moteur.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un calcul de votre formulaire contient une faute de frappe : `$prise` au lieu de `$price`. Pendant que vous construisez le
+formulaire, form0 vous le dit dans la console. Sur le téléphone d’un client, personne ne lit la console. Cette page explique
+comment en être prévenu vous-même, et ce que vous pouvez confier d’autre au moteur, par exemple vos propres fonctions.
+
+Tout passe par une propriété de `FormRenderer`, `engineOptions`, et c’est pareil dans React et dans React Native :
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{
+    events: { recordKind: "new" },
+    helpers: { withTax: (amount) => amount * 1.22 },
+  }}
+/>
+```
+
+Un calcul du formulaire peut maintenant dire `return withTax($price)`.
+
+## Ce que vous pouvez régler
+
+Seul `events.recordKind` est obligatoire.
+
+| Option                | À quoi elle sert                                                                                                     | Quand le formulaire est ouvert |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `events`              | Si l’enregistrement est nouveau, et [quels événements s’exécutent](/fr/bindings/events)                              | Reste comme avant              |
+| `helpers`             | Vos propres fonctions, pour les calculs et les événements                                                            | Reste comme avant              |
+| `security`            | [Ce que le code d’un formulaire peut utiliser](/fr/core/security)                                                    | Reste comme avant              |
+| `onEventController`   | [Envoyer un événement](/fr/bindings/events#envoyer-un-événement) ou préparer une sauvegarde depuis votre propre code | Vous pouvez la changer         |
+| `onDiagnostics`       | [Être prévenu des calculs qui échouent](#soyez-prévenu-vous-même-des-problèmes)                                      | Vous pouvez la changer         |
+| `diagnostics.console` | `false` garde ces problèmes hors de la console                                                                       | Vous pouvez la changer         |
+| `onOperations`        | [Suivre ce que font les événements](#suivre-ce-que-font-les-événements), ou l’arrêter                                | Vous pouvez la changer         |
+| `onWarning`           | Les avertissements du moteur, un par un. Le même ne se répète pas avant une seconde                                  | Vous pouvez la changer         |
+| `onUpdate`            | Un regard sur les valeurs, les erreurs et ce qui est visible, à chaque changement                                    | Vous pouvez la changer         |
+
+Pour changer une option qui reste comme avant, rouvrez le formulaire : donnez à `FormRenderer` une autre `key`, par exemple l’id de
+l’enregistrement.
+
+Dans React, un formulaire peut aussi s’exécuter [dans un worker](/fr/bindings/react/workers-performance). Là, `helpers` ne peut pas
+contenir de fonctions.
+
+## Quand un calcul échoue
+
+form0 continue. Le champ reste vide, on peut toujours remplir le formulaire et le sauvegarder, et vous trouvez ceci dans la
+console :
+
+```text
+[root] [form0] Calculation diagnostics: 1 error and 1 warning
+[form0] Warning in total: Field 'prise' does not exist in the form schema
+  Code: missing_reference | Source: runtime | Phase: scope
+  Suggestion: Check that field 'prise' exists in the form schema
+[form0] Error in total: $prise is not defined
+  Code: runtime_exception | Source: runtime
+```
+
+Il ne le dit qu’une fois. Vous en entendez reparler si le problème change, disparaît ou revient.
+
+### Soyez prévenu vous-même des problèmes
+
+`onDiagnostics` reçoit les mêmes problèmes sous forme de données : vous pouvez donc les envoyer à l’outil que vous utilisez pour
+les erreurs :
+
+```jsx
+const problems = new Map()
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{
+        events: { recordKind: "new" },
+        diagnostics: { console: false },
+        onDiagnostics(found, about) {
+          if (about.kind === "scope-ended") problems.delete(about.scopeId)
+          else problems.set(about.scopeId, found)
+        },
+      }}
+    />
+  )
+}
+```
+
+form0 l’appelle après chaque calcul, avec tout ce qui ne va pas à ce moment-là. Le même problème revient donc à chaque
+changement jusqu’à ce qu’il soit corrigé, et une liste vide signifie qu’il n’en reste plus. C’est pourquoi cet exemple ne garde
+que la dernière liste.
+
+| Dans un problème | Ce que c’est                                   |
+| ---------------- | ---------------------------------------------- |
+| `fieldName`      | Le `data_name` du champ qui contient le calcul |
+| `severity`       | `error` ou `warning`                           |
+| `message`        | Ce qui n’a pas marché, en anglais              |
+| `code`           | Le type de problème, comme `runtime_exception` |
+| `suggestion`     | Ce qu’il faut regarder, ou `null`              |
+
+Le formulaire principal a un moteur, et chaque ligne que l’on ouvre en a un aussi. `about` dit lequel parle :
+
+| Dans `about`   | Ce que c’est                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| `scopeId`      | Ce formulaire ou cette ligne, tant qu’il est ouvert                                             |
+| `instancePath` | [De quelle ligne il s’agit](#de-quelle-ligne-sagit-il-). `[]` est le formulaire principal       |
+| `evaluationId` | Un nombre qui augmente à chaque calcul                                                          |
+| `kind`         | `evaluation`, ou `scope-ended` quand ce formulaire ou cette ligne se ferme, avec une liste vide |
+
+<Callout type="info" title="Il ne connaît que ce qui est ouvert">
+  Une ligne fermée n’est pas calculée, vous n’en entendez donc pas parler. Une liste vide ne promet
+  pas que toutes les lignes vont bien.
+</Callout>
+
+### De quelle ligne s’agit-il ?
+
+Une ligne peut être dans une liste qui est elle-même dans une autre ligne : sa place est donc une liste d’étapes. Voici la
+première fenêtre d’une pièce :
+
+```js
+const instancePath = [
+  { repeatableKey: "rooms", instanceId: "01a1924c-66df", index: 0, identity: "id" },
+  { repeatableKey: "windows", instanceId: "01a1924d-08b3", index: 0, identity: "id" },
+]
+```
+
+`repeatableKey` est la `key` de la section répétable dans le schéma, et `instanceId` l’id de la ligne. Une ligne arrivée sans id
+a `null` à cet endroit, et `identity: "position"` : il ne reste alors que `index` pour la reconnaître.
+
+## Suivre ce que font les événements
+
+Un [événement](/fr/core/builtins/events-overview) du formulaire peut remplir un champ. `onOperations` en est prévenu d’abord, et
+`applyDefault` le laisse faire. Celui-ci garde une liste de qui a changé quoi :
+
+```jsx
+const history = []
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{
+        events: { recordKind: "new" },
+        onOperations(operations, about, applyDefault) {
+          for (const { params } of operations) {
+            history.push(`${about.eventType} filled in ${params.fieldDataName}`)
+          }
+          return applyDefault(operations, about)
+        },
+      }}
+    />
+  )
+}
+```
+
+Sans `applyDefault`, rien n’est rempli. Vous pouvez aussi ne lui passer qu’une partie des opérations. Si votre fonction renvoie
+une promesse, form0 l’attend avant l’événement suivant.
+
+Les messages de `ALERT` et les questions de `MESSAGEBOX` ne passent pas par ici. form0 les affiche lui-même.

@@ -46,17 +46,13 @@ available as `form0-react/index.css`.
 
 ## Engine options
 
-`FormRenderer.engineOptions`: `helpers`, `security`, `onWarning`, `onUpdate`,
-`onOperations`, `diagnostics.console`, `onDiagnostics(snapshot, meta)`.
+`FormRenderer.engineOptions` is the same in React and React Native:
 
-[FormRenderer](/bindings/react/form-renderer): `scopeId`, `instancePath`,
-`evaluationId`, `kind: "evaluation" | "scope-ended"`.
+- `events` and `onEventController(controller | null)`: see [Events in your application](/bindings/events).
+- `helpers`, `security`, `diagnostics.console`, `onDiagnostics`, `onOperations`, `onWarning`, and `onUpdate`: see
+  [Engine options and diagnostics](/bindings/engine-options).
 
-## Managed event API
+The controller has `dispatch`, `prepareSave`, `getSaveChanges`, and `acknowledgeSave`. The last three are in
+[Values and saving](/bindings/values-saving#save-from-your-own-button).
 
-See the managed event controller and scope contract in [FormRenderer](/bindings/react/form-renderer).
-
-`engineOptions.events`: `lifecycle` (true), required `recordKind` (new/existing), `fieldInteractions` ([focus, blur, click]). Set `lifecycle: false` to keep only `load-record`, `edit-record`, and `change`, or `fieldInteractions: []` to disable automatic interactions.
-`engineOptions.onEventController(controller | null)`: `dispatch(request)`, `prepareSave(request)`.
-
-Setters reject values in the wrong shape. Initial values and application overrides are more tolerant, including in View, which keeps accepted calculations. [See the value-update contract](/core/engine/value-updates).
+[Value updates and normalization](/core/engine/value-updates) says which values a field takes.

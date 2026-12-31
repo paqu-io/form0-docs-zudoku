@@ -1,4 +1,58 @@
 {
+  "/bindings/engine-options": {
+    "pathname": "/bindings/engine-options",
+    "translationKey": "/bindings/engine-options",
+    "locale": "en",
+    "title": "Engine options and diagnostics",
+    "description": "Give your form functions of your own, hear about calculations that go wrong, and follow what the engine does.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/engine-options"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/engine-options"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/engine-options"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/engine-options"
+      }
+    ]
+  },
+  "/bindings/events": {
+    "pathname": "/bindings/events",
+    "translationKey": "/bindings/events",
+    "locale": "en",
+    "title": "Events in your application",
+    "description": "Say whether a record is new, send an event from a button of yours, and know when one fails.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/events"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/events"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/events"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/events"
+      }
+    ]
+  },
   "/bindings/overview": {
     "pathname": "/bindings/overview",
     "translationKey": "/bindings/overview",
@@ -266,33 +320,6 @@
       {
         "locale": "it",
         "pathname": "/it/bindings/react/troubleshooting"
-      }
-    ]
-  },
-  "/bindings/react/values-snapshots-submission": {
-    "pathname": "/bindings/react/values-snapshots-submission",
-    "translationKey": "/bindings/react/values-snapshots-submission",
-    "locale": "en",
-    "title": "Values, snapshots, and submission",
-    "description": "Seed, observe, restore, and submit form0 React state.",
-    "indexable": true,
-    "status": "published",
-    "alternates": [
-      {
-        "locale": "en",
-        "pathname": "/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "es",
-        "pathname": "/es/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "fr",
-        "pathname": "/fr/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "it",
-        "pathname": "/it/bindings/react/values-snapshots-submission"
       }
     ]
   },
@@ -593,30 +620,30 @@
       }
     ]
   },
-  "/bindings/react-native/values-snapshots-submission": {
-    "pathname": "/bindings/react-native/values-snapshots-submission",
-    "translationKey": "/bindings/react-native/values-snapshots-submission",
+  "/bindings/values-saving": {
+    "pathname": "/bindings/values-saving",
+    "translationKey": "/bindings/values-saving",
     "locale": "en",
-    "title": "Values, snapshots, and submission",
-    "description": "Seed, persist, restore, save, and submit form0 React Native state.",
+    "title": "Values and saving",
+    "description": "Start a form with some answers, keep a draft, send the record to your server, and handle a save that fails.",
     "indexable": true,
     "status": "published",
     "alternates": [
       {
         "locale": "en",
-        "pathname": "/bindings/react-native/values-snapshots-submission"
+        "pathname": "/bindings/values-saving"
       },
       {
         "locale": "es",
-        "pathname": "/es/bindings/react-native/values-snapshots-submission"
+        "pathname": "/es/bindings/values-saving"
       },
       {
         "locale": "fr",
-        "pathname": "/fr/bindings/react-native/values-snapshots-submission"
+        "pathname": "/fr/bindings/values-saving"
       },
       {
         "locale": "it",
-        "pathname": "/it/bindings/react-native/values-snapshots-submission"
+        "pathname": "/it/bindings/values-saving"
       }
     ]
   },
@@ -3374,6 +3401,60 @@
       }
     ]
   },
+  "/es/bindings/engine-options": {
+    "pathname": "/es/bindings/engine-options",
+    "translationKey": "/bindings/engine-options",
+    "locale": "es",
+    "title": "Opciones del motor y diagnósticos",
+    "description": "Da a tu formulario funciones propias, entérate de los cálculos que fallan y sigue lo que hace el motor.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/engine-options"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/engine-options"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/engine-options"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/engine-options"
+      }
+    ]
+  },
+  "/es/bindings/events": {
+    "pathname": "/es/bindings/events",
+    "translationKey": "/bindings/events",
+    "locale": "es",
+    "title": "Eventos en tu aplicación",
+    "description": "Indica si un registro es nuevo, envía un evento desde un botón tuyo y entérate cuando uno falla.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/events"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/events"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/events"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/events"
+      }
+    ]
+  },
   "/es/bindings/overview": {
     "pathname": "/es/bindings/overview",
     "translationKey": "/bindings/overview",
@@ -3641,33 +3722,6 @@
       {
         "locale": "it",
         "pathname": "/it/bindings/react/troubleshooting"
-      }
-    ]
-  },
-  "/es/bindings/react/values-snapshots-submission": {
-    "pathname": "/es/bindings/react/values-snapshots-submission",
-    "translationKey": "/bindings/react/values-snapshots-submission",
-    "locale": "es",
-    "title": "Valores, snapshots y envío",
-    "description": "Inicializa, observa, restaura y envía el estado de form0 en React.",
-    "indexable": true,
-    "status": "published",
-    "alternates": [
-      {
-        "locale": "en",
-        "pathname": "/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "es",
-        "pathname": "/es/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "fr",
-        "pathname": "/fr/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "it",
-        "pathname": "/it/bindings/react/values-snapshots-submission"
       }
     ]
   },
@@ -3968,30 +4022,30 @@
       }
     ]
   },
-  "/es/bindings/react-native/values-snapshots-submission": {
-    "pathname": "/es/bindings/react-native/values-snapshots-submission",
-    "translationKey": "/bindings/react-native/values-snapshots-submission",
+  "/es/bindings/values-saving": {
+    "pathname": "/es/bindings/values-saving",
+    "translationKey": "/bindings/values-saving",
     "locale": "es",
-    "title": "Valores, snapshots y envío",
-    "description": "Inicializa, guarda, restaura y envía el estado de form0 en React Native.",
+    "title": "Valores y guardado",
+    "description": "Empieza un formulario con algunas respuestas, conserva un borrador, envía el registro a tu servidor y resuelve un guardado que falla.",
     "indexable": true,
     "status": "published",
     "alternates": [
       {
         "locale": "en",
-        "pathname": "/bindings/react-native/values-snapshots-submission"
+        "pathname": "/bindings/values-saving"
       },
       {
         "locale": "es",
-        "pathname": "/es/bindings/react-native/values-snapshots-submission"
+        "pathname": "/es/bindings/values-saving"
       },
       {
         "locale": "fr",
-        "pathname": "/fr/bindings/react-native/values-snapshots-submission"
+        "pathname": "/fr/bindings/values-saving"
       },
       {
         "locale": "it",
-        "pathname": "/it/bindings/react-native/values-snapshots-submission"
+        "pathname": "/it/bindings/values-saving"
       }
     ]
   },
@@ -7478,6 +7532,60 @@
       }
     ]
   },
+  "/fr/bindings/engine-options": {
+    "pathname": "/fr/bindings/engine-options",
+    "translationKey": "/bindings/engine-options",
+    "locale": "fr",
+    "title": "Options du moteur et diagnostics",
+    "description": "Donnez à votre formulaire vos propres fonctions, soyez prévenu des calculs qui échouent et suivez ce que fait le moteur.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/engine-options"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/engine-options"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/engine-options"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/engine-options"
+      }
+    ]
+  },
+  "/fr/bindings/events": {
+    "pathname": "/fr/bindings/events",
+    "translationKey": "/bindings/events",
+    "locale": "fr",
+    "title": "Événements dans votre application",
+    "description": "Dites si un enregistrement est nouveau, envoyez un événement depuis un de vos boutons et sachez quand l’un d’eux échoue.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/events"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/events"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/events"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/events"
+      }
+    ]
+  },
   "/fr/bindings/overview": {
     "pathname": "/fr/bindings/overview",
     "translationKey": "/bindings/overview",
@@ -7745,33 +7853,6 @@
       {
         "locale": "it",
         "pathname": "/it/bindings/react/troubleshooting"
-      }
-    ]
-  },
-  "/fr/bindings/react/values-snapshots-submission": {
-    "pathname": "/fr/bindings/react/values-snapshots-submission",
-    "translationKey": "/bindings/react/values-snapshots-submission",
-    "locale": "fr",
-    "title": "Valeurs, snapshots et soumission",
-    "description": "Initialisez, observez, restaurez et soumettez l’état form0 dans React.",
-    "indexable": true,
-    "status": "published",
-    "alternates": [
-      {
-        "locale": "en",
-        "pathname": "/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "es",
-        "pathname": "/es/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "fr",
-        "pathname": "/fr/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "it",
-        "pathname": "/it/bindings/react/values-snapshots-submission"
       }
     ]
   },
@@ -8072,30 +8153,30 @@
       }
     ]
   },
-  "/fr/bindings/react-native/values-snapshots-submission": {
-    "pathname": "/fr/bindings/react-native/values-snapshots-submission",
-    "translationKey": "/bindings/react-native/values-snapshots-submission",
+  "/fr/bindings/values-saving": {
+    "pathname": "/fr/bindings/values-saving",
+    "translationKey": "/bindings/values-saving",
     "locale": "fr",
-    "title": "Valeurs, snapshots et soumission",
-    "description": "Initialisez, persistez, restaurez, enregistrez et soumettez l’état de form0 dans React Native.",
+    "title": "Valeurs et sauvegarde",
+    "description": "Commencez un formulaire avec quelques réponses, gardez un brouillon, envoyez l’enregistrement à votre serveur et gérez une sauvegarde qui échoue.",
     "indexable": true,
     "status": "published",
     "alternates": [
       {
         "locale": "en",
-        "pathname": "/bindings/react-native/values-snapshots-submission"
+        "pathname": "/bindings/values-saving"
       },
       {
         "locale": "es",
-        "pathname": "/es/bindings/react-native/values-snapshots-submission"
+        "pathname": "/es/bindings/values-saving"
       },
       {
         "locale": "fr",
-        "pathname": "/fr/bindings/react-native/values-snapshots-submission"
+        "pathname": "/fr/bindings/values-saving"
       },
       {
         "locale": "it",
-        "pathname": "/it/bindings/react-native/values-snapshots-submission"
+        "pathname": "/it/bindings/values-saving"
       }
     ]
   },
@@ -11717,6 +11798,60 @@
       }
     ]
   },
+  "/it/bindings/engine-options": {
+    "pathname": "/it/bindings/engine-options",
+    "translationKey": "/bindings/engine-options",
+    "locale": "it",
+    "title": "Opzioni del motore e diagnostica",
+    "description": "Dai al tuo modulo funzioni tue, scopri quali calcoli non funzionano e segui quello che fa il motore.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/engine-options"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/engine-options"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/engine-options"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/engine-options"
+      }
+    ]
+  },
+  "/it/bindings/events": {
+    "pathname": "/it/bindings/events",
+    "translationKey": "/bindings/events",
+    "locale": "it",
+    "title": "Eventi nella tua applicazione",
+    "description": "Indica se un record è nuovo, invia un evento da un tuo pulsante e scopri quando uno non riesce.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/bindings/events"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/bindings/events"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/bindings/events"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/bindings/events"
+      }
+    ]
+  },
   "/it/bindings/overview": {
     "pathname": "/it/bindings/overview",
     "translationKey": "/bindings/overview",
@@ -11984,33 +12119,6 @@
       {
         "locale": "it",
         "pathname": "/it/bindings/react/troubleshooting"
-      }
-    ]
-  },
-  "/it/bindings/react/values-snapshots-submission": {
-    "pathname": "/it/bindings/react/values-snapshots-submission",
-    "translationKey": "/bindings/react/values-snapshots-submission",
-    "locale": "it",
-    "title": "Valori, snapshot e invio",
-    "description": "Inizializza, osserva, ripristina e invia lo stato di form0 in React.",
-    "indexable": true,
-    "status": "published",
-    "alternates": [
-      {
-        "locale": "en",
-        "pathname": "/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "es",
-        "pathname": "/es/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "fr",
-        "pathname": "/fr/bindings/react/values-snapshots-submission"
-      },
-      {
-        "locale": "it",
-        "pathname": "/it/bindings/react/values-snapshots-submission"
       }
     ]
   },
@@ -12311,30 +12419,30 @@
       }
     ]
   },
-  "/it/bindings/react-native/values-snapshots-submission": {
-    "pathname": "/it/bindings/react-native/values-snapshots-submission",
-    "translationKey": "/bindings/react-native/values-snapshots-submission",
+  "/it/bindings/values-saving": {
+    "pathname": "/it/bindings/values-saving",
+    "translationKey": "/bindings/values-saving",
     "locale": "it",
-    "title": "Valori, snapshot e invio",
-    "description": "Inizializza, rendi persistente, ripristina, salva e invia lo stato di form0 in React Native.",
+    "title": "Valori e salvataggio",
+    "description": "Inizia un modulo con qualche risposta, conserva una bozza, invia il record al tuo server e gestisci un salvataggio che non riesce.",
     "indexable": true,
     "status": "published",
     "alternates": [
       {
         "locale": "en",
-        "pathname": "/bindings/react-native/values-snapshots-submission"
+        "pathname": "/bindings/values-saving"
       },
       {
         "locale": "es",
-        "pathname": "/es/bindings/react-native/values-snapshots-submission"
+        "pathname": "/es/bindings/values-saving"
       },
       {
         "locale": "fr",
-        "pathname": "/fr/bindings/react-native/values-snapshots-submission"
+        "pathname": "/fr/bindings/values-saving"
       },
       {
         "locale": "it",
-        "pathname": "/it/bindings/react-native/values-snapshots-submission"
+        "pathname": "/it/bindings/values-saving"
       }
     ]
   },

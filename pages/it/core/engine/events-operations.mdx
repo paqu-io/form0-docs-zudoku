@@ -110,7 +110,8 @@ I campi che un gestore può leggere dipendono dall'evento:
 
 Ogni gestore riceve anche un oggetto `event` con `type`, `fieldKey` (il `data_name` del campo) e
 `timestamp`, più gli eventuali metadati passati a `trigger()`. I renderer ufficiali aggiungono il
-nuovo `value` e la definizione `field` agli eventi `change`.
+nuovo `value` e la definizione `field` agli eventi `change`. Per una riga aggiunta, modificata o tolta,
+aggiungono anche `action` (`add`, `edit` o `remove`) e `affectedInstancePath`, il percorso di quella riga.
 
 I gestori possono usare i builtin di espressione condivisi, come `IF` e `CHOICEVALUE`, oltre ai
 builtin per gli eventi. I builtin riservati ai calcoli, come `SETRESULT`, non sono disponibili.
@@ -158,19 +159,8 @@ Per impostazione predefinita, i renderer ufficiali:
   console. Vedi il [riferimento di `SETVALUE`](/it/core/builtins/events/setvalue).
 </Callout>
 
-I componenti `FormRenderer` di React e React Native permettono a un’applicazione di gestire le
-operazioni diverse dagli avvisi tramite `engineOptions.onOperations`. Ogni renderer presenta le
-operazioni `ALERT` e passa le altre operazioni alla tua callback.
-
-```js
-function onOperations(operations, meta, applyDefault) {
-  // meta is { eventType, fieldKey, metadata }
-  console.log(`${meta.eventType} returned ${operations.length} operations`)
-  applyDefault(operations, meta)
-}
-```
-
-Chiama `applyDefault` con le operazioni che vuoi che il binding gestisca nel modo consueto.
+In React e React Native, la tua applicazione può seguire ogni `SETVALUE`, o fermarlo, con
+`engineOptions.onOperations`. Vedi [Seguire quello che fanno gli eventi](/it/bindings/engine-options#seguire-quello-che-fanno-gli-eventi).
 
 ### Applicare le operazioni senza un renderer
 
@@ -229,7 +219,7 @@ schema `saved-*`. Le applicazioni gestiscono il salvataggio, i messaggi di confe
 dell'editor.
 
 I metadati di un evento possono contenere oggetti semplici, array, date, valori semplici e
-riferimenti `File` o `Blob`, che conservano metadati e contenuto. Gli altri tipi di oggetto vengono
+riferimenti `File` o `Blob`, che conservano i metadati standard e il contenuto, ma non le proprietà che aggiungi tu. Gli altri tipi di oggetto vengono
 rifiutati. I gestori dello schema non possono essere asincroni.
 
 Consulta il

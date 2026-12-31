@@ -42,17 +42,13 @@ de envío no son exportaciones públicas.
 
 ## Opciones del motor
 
-`FormRenderer.engineOptions`: `helpers`, `security`, `onWarning`, `onUpdate`,
-`onOperations`, `diagnostics.console`, `onDiagnostics(snapshot, meta)`.
+`FormRenderer.engineOptions` es igual en React y en React Native:
 
-[FormRenderer](/bindings/react-native/form-renderer): `scopeId`, `instancePath`,
-`evaluationId`, `kind: "evaluation" | "scope-ended"`.
+- `events` y `onEventController(controller | null)`: consulta [Eventos en tu aplicación](/es/bindings/events).
+- `helpers`, `security`, `diagnostics.console`, `onDiagnostics`, `onOperations`, `onWarning` y `onUpdate`: consulta
+  [Opciones del motor y diagnósticos](/es/bindings/engine-options).
 
-## API de eventos gestionados
+El controlador tiene `dispatch`, `prepareSave`, `getSaveChanges` y `acknowledgeSave`. Los tres últimos están en
+[Valores y guardado](/es/bindings/values-saving#guarda-desde-tu-propio-botón).
 
-Consulta el controlador de eventos y el contrato de ámbitos en [FormRenderer](/es/bindings/react-native/form-renderer).
-
-`engineOptions.events`: `lifecycle` (true), `recordKind` obligatorio (new/existing), `fieldInteractions` ([focus, blur, click]). Usa `lifecycle: false` para dejar solo `load-record`, `edit-record` y `change`, o `fieldInteractions: []` para desactivar interacciones automáticas.
-`engineOptions.onEventController(controller | null)`: `dispatch(request)`, `prepareSave(request)`.
-
-Los setters rechazan los valores con una forma incorrecta. Los valores iniciales y las sustituciones de la aplicación son más tolerantes, también en la vista, que conserva los cálculos aceptados. [Consulta el contrato de actualización de valores](/es/core/engine/value-updates).
+[Actualización y normalización de valores](/es/core/engine/value-updates) dice qué valores acepta un campo.

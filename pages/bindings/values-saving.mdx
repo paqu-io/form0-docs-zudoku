@@ -1,0 +1,307 @@
+---
+title: Values and saving
+description: Start a form with some answers, keep a draft, send the record to your server, and handle a save that fails.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Someone is halfway through an inspection when the phone rings, and closes the page. Tomorrow they want to go on from
+there. form0 keeps the answers while the form is open. Before and after that, they're yours: this page is about what
+you put into a form, and what you get out of it. It's the same in React and in React Native, except where it says so.
+
+## Send the record
+
+Start here. `onSubmit` gets the finished record, and only when everything in it is valid:
+
+```jsx
+async function saveInspection(record) {
+  const response = await fetch("/api/inspections", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(record),
+  })
+  if (!response.ok) throw new Error(`The server answered ${response.status}`)
+}
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: "new" } }}
+      onSubmit={saveInspection}
+    />
+  )
+}
+```
+
+When your function is done, form0 takes the record as saved. When it throws, it doesn't. `fetch` doesn't throw when
+the server answers with an error, so the last line of `saveInspection` matters.
+
+[Output and records](/core/output-records) shows what's in the record. A second argument has the same answers in the
+form's own shape, and a few things about them:
+
+| In `meta`                 | What it is                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `rawValues`, `repeatable` | The answers and the rows, as [a snapshot](#keep-a-draft) has them                    |
+| `timestamps`              | When the record was created and changed                                              |
+| `validationSummary`       | What form0 found when it checked                                                     |
+| `freshness`               | [Rows that still have an old calculation](#rows-that-need-calculating-again), if any |
+
+## Start with some answers
+
+| Property          | Use it for                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `initialValues`   | A few answers you know already, by `data_name`: `{ inspector: "Ada" }`                                                 |
+| `initialSnapshot` | Everything: answers, rows and dates. For a draft, or a saved record. `initialValues` aren't used then                  |
+| `overrideValues`  | Values your application decides, such as a status from your server. They win, and the form follows them if they change |
+
+<Callout type="caution" title="Change these, and the form starts over">
+  With another `schema`, or other values in `initialValues` or `initialSnapshot`, the form begins
+  again and what people typed is gone. So keep them as they are while someone is filling it in, and
+  don't build the schema inside the component that shows the form. `overrideValues` can change at
+  any time.
+</Callout>
+
+To open a saved record again, turn it into a snapshot with
+[`buildFormRecordSnapshot`](/core/output-records#load-a-stored-record).
+
+## Keep a draft
+
+`onSnapshotChange` is called at each change, with everything so far. Keep it anywhere you like, and give it back as
+`initialSnapshot`:
+
+```jsx
+import { useState } from "react"
+
+export function Inspection({ schema }) {
+  const [draft] = useState(() => JSON.parse(localStorage.getItem("inspection")))
+
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: draft ? "existing" : "new" } }}
+      initialSnapshot={draft ?? undefined}
+      onSnapshotChange={(snapshot, { dirty }) => {
+        if (dirty) localStorage.setItem("inspection", JSON.stringify(snapshot))
+      }}
+      onSubmit={async (record) => {
+        await saveInspection(record)
+        localStorage.removeItem("inspection")
+      }}
+    />
+  )
+}
+```
+
+`dirty` is `true` once the person has changed something. While the form opens, it's called with
+`{ kind: "seed", dirty: false }`, sometimes more than once. A row counts when it's saved in the form, not while someone
+is still filling it in.
+
+There's no `localStorage` on a phone. Use a store such as AsyncStorage there, and read the draft before you show the form.
+The [Expo starter](/starter-apps/react-native-expo/local-storage-submissions) shows one way to keep records on the phone.
+
+A snapshot looks like this:
+
+```js
+{
+  raw_values: { inspector: "Ada" },
+  repeatable: { rooms: [] },
+  timestamps: {
+    created_at_client: "2026-10-31T14:10:43.043Z",
+    updated_at_client: "2026-10-31T14:12:05.310Z",
+    created_at_server: null,
+    updated_at_server: null,
+  },
+}
+```
+
+<Callout type="info" title="A button for drafts in React Native">
+  On a phone, the form's main button can be **Save** instead of **Submit**. Set
+  `primaryActionMode="save"` and pass `onSave`, which gets a snapshot even when some answers are
+  missing or wrong. If that fails, it's the same as [a failed submit](#if-saving-fails).
+</Callout>
+
+## If saving fails
+
+Nothing is lost: the answers stay in the form, and the person can press **Submit** again. But form0 doesn't tell them
+it failed, because it doesn't know what to say. Say it yourself, and then throw the error again. If you don't, form0
+thinks the record was saved.
+
+```jsx
+async function handleSubmit(record) {
+  try {
+    await saveInspection(record)
+  } catch (error) {
+    setMessage("The inspection wasn't saved. Try again.")
+    throw error
+  }
+}
+```
+
+form0 also writes the error in the console, for you. `submissionDiagnostics` says what goes there:
+
+| Setting            | What it writes                                                               | At first |
+| ------------------ | ---------------------------------------------------------------------------- | -------- |
+| `saveFailures`     | `[form0-react] Submit failed during onSubmit.`, with your error              | On       |
+| `validationBlocks` | `[form0-react] Submit blocked by validation.`, when an answer stops the save | Off      |
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "new" } }}
+  submissionDiagnostics={{ validationBlocks: true }}
+  onSubmit={handleSubmit}
+/>
+```
+
+Neither has the person's answers in it, unless your own error does. In React Native they start with
+`[form0-react-native]`.
+
+## What happens at a submit
+
+1. form0 waits for the last changes to arrive.
+1. It calculates every row again, and checks all the answers and what `validate-record` says. If something is wrong, it
+   stops and shows where.
+1. It runs `save-record`. If that changes an answer, form0 checks again.
+1. It builds the record from exactly those values and calls `onSubmit`.
+
+A draft goes the same way, except that wrong answers don't stop it, and rows that are closed keep the totals they
+had. A calculation with
+[a problem](/bindings/engine-options#when-a-calculation-goes-wrong) never stops a save.
+
+## Rows that need calculating again
+
+An order has a discount, and forty rows that use it. Someone changes the discount. The rows they don't open keep their
+old totals until the submit, and then form0 calculates them again without asking.
+
+If people should see that first, put `"repeatable_recalculation": "confirm"` in the form, or ask for it here. Then a
+dialog shows the old and the new values:
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  initialSnapshot={saved.snapshot}
+  initialFreshness={saved.freshness}
+  submissionOptions={{ mode: "confirm", allowRetain: true }}
+  onSubmit={(record, meta) => save({ record, freshness: meta.freshness })}
+/>
+```
+
+| In `submissionOptions` | What it does                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `mode: "confirm"`      | Asks before new totals go into the record. `"automatic"` can't undo a `"confirm"` in the form |
+| `allowRetain: true`    | Lets people keep the old values, for all the rows together                                    |
+| `messages`             | Your own words for the dialog                                                                 |
+
+If they keep the old values, `freshness` says which rows those are. Save it with the record and give it back as
+`initialFreshness`, and the form still knows they're old.
+
+## Save from your own button
+
+The [controller](/bindings/events#send-an-event) can do everything up to `onSubmit`, and leave the saving to you. This
+is a **Keep for later** button:
+
+```js
+async function keepForLater() {
+  const prepared = await form.current.prepareSave({ intent: "draft" })
+  if (!prepared.eligible) return
+  localStorage.setItem("inspection", JSON.stringify(prepared.payload))
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+With `intent: "draft"`, `payload` is a snapshot. With `intent: "submit"`, it's the record. `eligible` is `false` when
+something stops the save, and `validationSummary` and `issues` say what. `acknowledgeSave` tells form0 that you've
+really saved it.
+
+A submit can also come back with `status: "requires_decision"`, when
+[rows need a look first](#rows-that-need-calculating-again). form0 doesn't open its dialog here, so you ask:
+
+```js
+async function submit(decision) {
+  const prepared = await form.current.prepareSave({ intent: "submit", decision })
+
+  if (prepared.status === "requires_decision") {
+    const { changes, total } = await form.current.getSaveChanges({
+      preparationId: prepared.preparationId,
+      offset: 0,
+      limit: 50,
+    })
+    const action = await askThePerson(changes, total)
+    return submit({ reviewId: prepared.reviewId, action })
+  }
+
+  if (!prepared.eligible) return
+  await save(prepared.payload, prepared.meta.freshness)
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+`action` is `"refresh"` for the new values, `"retain"` for the old ones (if you allow it), or `"cancel"`. Each change has the row, the
+field, and its value `before` and `after`. `getSaveChanges` gives at most 100 at a time. To stop a save on its way, pass
+the `signal` of an `AbortController` to `prepareSave`.
+
+## Hidden answers
+
+A field that's hidden keeps its answer, unless it has
+[`visible_preserve_value: false`](/core/fields/common-attributes#clear-a-value-when-a-field-is-hidden). form0 doesn't
+check hidden answers at a submit, since nobody can see them. If you want it to, set
+`submissionOptions={{ validateHiddenValues: true }}`, and do the same
+[on your server](/core/schema/validation#check-hidden-values-on-a-server).
+
+### Resolve a hidden value that fails validation
+
+Now a wrong value in a hidden field stops the submit, and the person can't get to the field. With
+`onResolveHiddenValue`, they get a **Resolve hidden value** button, and you decide what it does:
+
+<CodeTabs>
+
+```jsx title="React"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    window.confirm(`Clear the hidden value for ${fieldName}?`) ? { value: null } : null
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+```jsx title="React Native"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    new Promise((resolve) => {
+      Alert.alert("Hidden value", `Clear ${fieldName}?`, [
+        { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
+        { text: "Clear", style: "destructive", onPress: () => resolve({ value: null }) },
+      ])
+    })
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+</CodeTabs>
+
+To try it, use
+[hidden-value-recovery.form0.json](https://docs.form0.dev/examples/hidden-value-recovery.form0.json) as the schema.
+Its `legacy_code` is a hidden text field, and this code puts a number in it. Submit, open the **Validation** tab
+(**Issues** on a phone), resolve it, and submit again.
+
+| You return             | What happens                                       |
+| ---------------------- | -------------------------------------------------- |
+| `{ value: something }` | It takes the place of the old value, if it's valid |
+| `{ value: null }`      | The value is cleared                               |
+| `null` or nothing      | Nothing changes                                    |
+
+Your function also gets the `value`, the `message`, and [which row](/bindings/engine-options#which-row-is-it) it's in.
+No event runs, and nothing is saved until the person submits again. Any open row has to be closed first.

@@ -1,0 +1,311 @@
+---
+title: Valeurs et sauvegarde
+description: Commencez un formulaire avec quelques réponses, gardez un brouillon, envoyez l’enregistrement à votre serveur et gérez une sauvegarde qui échoue.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Quelqu’un est au milieu d’une inspection quand le téléphone sonne, et ferme la page. Demain, il voudra reprendre là. form0 garde les
+réponses tant que le formulaire est ouvert. Avant et après, elles sont à vous : cette page parle de ce que vous mettez dans un
+formulaire, et de ce que vous en retirez. C’est pareil dans React et dans React Native, sauf là où c’est indiqué.
+
+## Envoyer l’enregistrement
+
+Commencez ici. `onSubmit` reçoit l’enregistrement terminé, et seulement quand tout y est valide :
+
+```jsx
+async function saveInspection(record) {
+  const response = await fetch("/api/inspections", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(record),
+  })
+  if (!response.ok) throw new Error(`The server answered ${response.status}`)
+}
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: "new" } }}
+      onSubmit={saveInspection}
+    />
+  )
+}
+```
+
+Quand votre fonction se termine, form0 considère l’enregistrement comme sauvegardé. Quand elle lève une erreur, non. `fetch` ne lève
+pas d’erreur quand le serveur répond par une erreur : la dernière ligne de `saveInspection` compte donc.
+
+[Sortie et enregistrements](/fr/core/output-records) montre ce que contient l’enregistrement. Un second argument a les mêmes réponses
+dans la forme propre au formulaire, et quelques informations à leur sujet :
+
+| Dans `meta`               | Ce que c’est                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `rawValues`, `repeatable` | Les réponses et les lignes, comme dans [un snapshot](#garder-un-brouillon)          |
+| `timestamps`              | Quand l’enregistrement a été créé et modifié                                        |
+| `validationSummary`       | Ce que form0 a trouvé en vérifiant                                                  |
+| `freshness`               | [Les lignes qui ont encore un ancien calcul](#des-lignes-à-recalculer), s’il y en a |
+
+## Commencer avec quelques réponses
+
+| Propriété         | Quand l’utiliser                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialValues`   | Quelques réponses que vous connaissez déjà, par `data_name` : `{ inspector: "Ada" }`                                                            |
+| `initialSnapshot` | Tout : réponses, lignes et dates. Pour un brouillon ou un enregistrement sauvegardé. Les `initialValues` ne servent alors pas                   |
+| `overrideValues`  | Des valeurs que votre application décide, comme un statut venu de votre serveur. Elles l’emportent, et le formulaire les suit si elles changent |
+
+<Callout type="caution" title="Si vous changez ceci, le formulaire recommence">
+  Avec un autre `schema`, ou d’autres valeurs dans `initialValues` ou `initialSnapshot`, le
+  formulaire recommence et ce que l’on a saisi est perdu. Laissez-les donc tels quels pendant que
+  quelqu’un le remplit, et ne construisez pas le schéma dans le composant qui affiche le formulaire.
+  `overrideValues` peut changer à tout moment.
+</Callout>
+
+Pour rouvrir un enregistrement sauvegardé, transformez-le en snapshot avec
+[`buildFormRecordSnapshot`](/fr/core/output-records#charger-un-enregistrement-stocké).
+
+## Garder un brouillon
+
+`onSnapshotChange` est appelé à chaque changement, avec tout ce qu’il y a jusque-là. Gardez-le où vous voulez, et rendez-le comme
+`initialSnapshot` :
+
+```jsx
+import { useState } from "react"
+
+export function Inspection({ schema }) {
+  const [draft] = useState(() => JSON.parse(localStorage.getItem("inspection")))
+
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: draft ? "existing" : "new" } }}
+      initialSnapshot={draft ?? undefined}
+      onSnapshotChange={(snapshot, { dirty }) => {
+        if (dirty) localStorage.setItem("inspection", JSON.stringify(snapshot))
+      }}
+      onSubmit={async (record) => {
+        await saveInspection(record)
+        localStorage.removeItem("inspection")
+      }}
+    />
+  )
+}
+```
+
+`dirty` vaut `true` dès que la personne a changé quelque chose. Pendant que le formulaire s’ouvre, il est appelé avec
+`{ kind: "seed", dirty: false }`, parfois plus d’une fois. Une ligne compte quand elle est sauvegardée dans le formulaire, pas
+pendant qu’on la remplit encore.
+
+Il n’y a pas de `localStorage` sur un téléphone. Utilisez-y un stockage comme AsyncStorage, et lisez le brouillon avant d’afficher le
+formulaire. Le [starter Expo](/fr/starter-apps/react-native-expo/local-storage-submissions) montre une façon de garder des
+enregistrements sur le téléphone.
+
+Un snapshot ressemble à ceci :
+
+```js
+{
+  raw_values: { inspector: "Ada" },
+  repeatable: { rooms: [] },
+  timestamps: {
+    created_at_client: "2026-10-31T14:10:43.043Z",
+    updated_at_client: "2026-10-31T14:12:05.310Z",
+    created_at_server: null,
+    updated_at_server: null,
+  },
+}
+```
+
+<Callout type="info" title="Un bouton pour les brouillons dans React Native">
+  Sur un téléphone, le bouton principal du formulaire peut être **Save** au lieu de **Submit**.
+  Mettez `primaryActionMode="save"` et passez `onSave`, qui reçoit un snapshot même s’il manque des
+  réponses ou si certaines sont fausses. Si cela échoue, c’est comme pour [une soumission qui
+  échoue](#si-la-sauvegarde-échoue).
+</Callout>
+
+## Si la sauvegarde échoue
+
+Rien n’est perdu : les réponses restent dans le formulaire, et la personne peut appuyer de nouveau sur **Submit**. Mais form0 ne lui
+dit pas que cela a échoué, car il ne sait pas quoi dire. Dites-le vous-même, puis relancez l’erreur. Sinon, form0 pense que
+l’enregistrement a été sauvegardé.
+
+```jsx
+async function handleSubmit(record) {
+  try {
+    await saveInspection(record)
+  } catch (error) {
+    setMessage("The inspection wasn't saved. Try again.")
+    throw error
+  }
+}
+```
+
+form0 écrit aussi l’erreur dans la console, pour vous. `submissionDiagnostics` décide de ce qui y va :
+
+| Réglage            | Ce qu’il écrit                                                                         | Au départ |
+| ------------------ | -------------------------------------------------------------------------------------- | --------- |
+| `saveFailures`     | `[form0-react] Submit failed during onSubmit.`, avec votre erreur                      | Activé    |
+| `validationBlocks` | `[form0-react] Submit blocked by validation.`, quand une réponse empêche la sauvegarde | Désactivé |
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "new" } }}
+  submissionDiagnostics={{ validationBlocks: true }}
+  onSubmit={handleSubmit}
+/>
+```
+
+Aucun des deux ne contient les réponses de la personne, sauf si votre propre erreur les contient. Dans React Native, ils commencent
+par `[form0-react-native]`.
+
+## Ce qui se passe à la soumission
+
+1. form0 attend que les derniers changements arrivent.
+1. Il recalcule toutes les lignes, et vérifie toutes les réponses et ce que dit `validate-record`. Si quelque chose ne va pas,
+   il s’arrête et montre où.
+1. Il exécute `save-record`. Si cela change une réponse, form0 vérifie de nouveau.
+1. Il construit l’enregistrement à partir de ces valeurs exactement, et appelle `onSubmit`.
+
+Pour un brouillon, c’est pareil, sauf que les réponses fausses ne l’arrêtent pas, et que les lignes fermées gardent les totaux
+qu’elles avaient. Un calcul qui a
+[un problème](/fr/bindings/engine-options#quand-un-calcul-échoue) n’empêche jamais une sauvegarde.
+
+## Des lignes à recalculer
+
+Une commande a une remise, et quarante lignes qui l’utilisent. Quelqu’un change la remise. Les lignes qu’il n’ouvre pas gardent leurs
+anciens totaux jusqu’à la soumission, puis form0 les recalcule sans rien demander.
+
+Si l’on doit d’abord le voir, mettez `"repeatable_recalculation": "confirm"` dans le formulaire, ou demandez-le ici. Une boîte de
+dialogue montre alors les anciennes et les nouvelles valeurs :
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  initialSnapshot={saved.snapshot}
+  initialFreshness={saved.freshness}
+  submissionOptions={{ mode: "confirm", allowRetain: true }}
+  onSubmit={(record, meta) => save({ record, freshness: meta.freshness })}
+/>
+```
+
+| Dans `submissionOptions` | Ce que cela fait                                                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `mode: "confirm"`        | Demande avant que de nouveaux totaux entrent dans l’enregistrement. `"automatic"` ne peut pas annuler un `"confirm"` du formulaire |
+| `allowRetain: true`      | Permet de garder les anciennes valeurs, pour toutes les lignes ensemble                                                            |
+| `messages`               | Vos propres mots pour la boîte de dialogue                                                                                         |
+
+Si l’on garde les anciennes valeurs, `freshness` dit de quelles lignes il s’agit. Sauvegardez-le avec l’enregistrement et rendez-le
+comme `initialFreshness`, et le formulaire saura encore qu’elles sont anciennes.
+
+## Sauvegarder depuis votre propre bouton
+
+Le [contrôleur](/fr/bindings/events#envoyer-un-événement) peut tout faire jusqu’à `onSubmit`, et vous laisser la sauvegarde. Voici un bouton
+**Keep for later** :
+
+```js
+async function keepForLater() {
+  const prepared = await form.current.prepareSave({ intent: "draft" })
+  if (!prepared.eligible) return
+  localStorage.setItem("inspection", JSON.stringify(prepared.payload))
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+Avec `intent: "draft"`, `payload` est un snapshot. Avec `intent: "submit"`, c’est l’enregistrement. `eligible` vaut `false` quand
+quelque chose empêche la sauvegarde, et `validationSummary` et `issues` disent quoi. `acknowledgeSave` dit à form0 que vous l’avez
+vraiment sauvegardé.
+
+Une soumission peut aussi revenir avec `status: "requires_decision"`, quand
+[des lignes doivent d’abord être regardées](#des-lignes-à-recalculer). form0 n’ouvre pas sa boîte de dialogue ici, c’est
+donc vous qui demandez :
+
+```js
+async function submit(decision) {
+  const prepared = await form.current.prepareSave({ intent: "submit", decision })
+
+  if (prepared.status === "requires_decision") {
+    const { changes, total } = await form.current.getSaveChanges({
+      preparationId: prepared.preparationId,
+      offset: 0,
+      limit: 50,
+    })
+    const action = await askThePerson(changes, total)
+    return submit({ reviewId: prepared.reviewId, action })
+  }
+
+  if (!prepared.eligible) return
+  await save(prepared.payload, prepared.meta.freshness)
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+`action` vaut `"refresh"` pour les nouvelles valeurs, `"retain"` pour les anciennes (si vous le permettez) ou `"cancel"`. Chaque
+changement a la ligne, le champ, et sa valeur dans `before` et dans `after`. `getSaveChanges` en donne 100 au plus à la fois. Pour arrêter une
+sauvegarde en cours, passez le `signal` d’un `AbortController` à `prepareSave`.
+
+## Les réponses masquées
+
+Un champ masqué garde sa réponse, sauf s’il a
+[`visible_preserve_value: false`](/fr/core/fields/common-attributes#effacer-une-valeur-lorsquun-champ-est-masqué). form0 ne vérifie pas les
+réponses masquées à la soumission, puisque personne ne peut les voir. Si vous voulez qu’il le fasse, mettez
+`submissionOptions={{ validateHiddenValues: true }}`, et faites de même
+[sur votre serveur](/fr/core/schema/validation#vérifier-les-valeurs-masquées-sur-un-serveur).
+
+### Résoudre une valeur masquée qui échoue à la validation
+
+Désormais, une valeur fausse dans un champ masqué arrête la soumission, et la personne ne peut pas atteindre le champ. Avec
+`onResolveHiddenValue`, elle voit un bouton **Resolve hidden value**, et vous décidez de ce qu’il fait :
+
+<CodeTabs>
+
+```jsx title="React"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    window.confirm(`Clear the hidden value for ${fieldName}?`) ? { value: null } : null
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+```jsx title="React Native"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    new Promise((resolve) => {
+      Alert.alert("Hidden value", `Clear ${fieldName}?`, [
+        { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
+        { text: "Clear", style: "destructive", onPress: () => resolve({ value: null }) },
+      ])
+    })
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+</CodeTabs>
+
+Pour l’essayer, utilisez
+[hidden-value-recovery.form0.json](https://docs.form0.dev/examples/hidden-value-recovery.form0.json) comme schéma. Son
+`legacy_code` est un champ de texte masqué, et ce code y met un nombre. Soumettez le formulaire, ouvrez l’onglet **Validation**
+(**Issues** sur un téléphone), résolvez la valeur, et soumettez de nouveau.
+
+| Vous renvoyez          | Ce qui se passe                                           |
+| ---------------------- | --------------------------------------------------------- |
+| `{ value: something }` | Cela prend la place de l’ancienne valeur, si c’est valide |
+| `{ value: null }`      | La valeur est effacée                                     |
+| `null` ou rien         | Rien ne change                                            |
+
+Votre fonction reçoit aussi la `value`, le `message` et [la ligne](/fr/bindings/engine-options#de-quelle-ligne-sagit-il-) où elle se trouve. Aucun
+événement ne s’exécute, et rien n’est sauvegardé tant que la personne ne soumet pas de nouveau. Si une ligne est ouverte, il faut
+d’abord la fermer.

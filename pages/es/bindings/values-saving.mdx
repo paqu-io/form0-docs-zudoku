@@ -1,0 +1,306 @@
+---
+title: Valores y guardado
+description: Empieza un formulario con algunas respuestas, conserva un borrador, envía el registro a tu servidor y resuelve un guardado que falla.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Alguien va por la mitad de una inspección cuando suena el teléfono, y cierra la página. Mañana quiere seguir desde ahí. form0
+conserva las respuestas mientras el formulario está abierto. Antes y después, son cosa tuya: esta página trata de lo que
+metes en un formulario y de lo que sacas de él. Es igual en React y en React Native, salvo donde se indica.
+
+## Envía el registro
+
+Empieza por aquí. `onSubmit` recibe el registro terminado, y solo cuando todo en él es válido:
+
+```jsx
+async function saveInspection(record) {
+  const response = await fetch("/api/inspections", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(record),
+  })
+  if (!response.ok) throw new Error(`The server answered ${response.status}`)
+}
+
+export function Inspection({ schema }) {
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: "new" } }}
+      onSubmit={saveInspection}
+    />
+  )
+}
+```
+
+Cuando tu función termina, form0 da el registro por guardado. Cuando lanza un error, no. `fetch` no lanza un error cuando el
+servidor responde con uno, así que la última línea de `saveInspection` importa.
+
+[Salida y registros](/es/core/output-records) muestra qué hay en el registro. Un segundo argumento tiene las mismas respuestas en la
+forma propia del formulario, y algunos datos sobre ellas:
+
+| En `meta`                 | Qué es                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `rawValues`, `repeatable` | Las respuestas y las filas, como las tiene [un snapshot](#conserva-un-borrador)                 |
+| `timestamps`              | Cuándo se creó y se cambió el registro                                                          |
+| `validationSummary`       | Lo que form0 encontró al comprobarlo                                                            |
+| `freshness`               | [Las filas que aún tienen un cálculo antiguo](#filas-que-hay-que-calcular-de-nuevo), si las hay |
+
+## Empieza con algunas respuestas
+
+| Propiedad         | Para qué usarla                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `initialValues`   | Algunas respuestas que ya conoces, por `data_name`: `{ inspector: "Ada" }`                                                        |
+| `initialSnapshot` | Todo: respuestas, filas y fechas. Para un borrador o un registro guardado. Entonces no se usan `initialValues`                    |
+| `overrideValues`  | Valores que decide tu aplicación, como un estado que llega de tu servidor. Tienen prioridad, y el formulario los sigue si cambian |
+
+<Callout type="caution" title="Si cambias esto, el formulario empieza de nuevo">
+  Con otro `schema`, u otros valores en `initialValues` o `initialSnapshot`, el formulario empieza
+  de nuevo y lo que la gente ha escrito se pierde. Así que déjalos como están mientras alguien lo
+  rellena, y no construyas el esquema dentro del componente que muestra el formulario.
+  `overrideValues` puede cambiar en cualquier momento.
+</Callout>
+
+Para volver a abrir un registro guardado, conviértelo en un snapshot con
+[`buildFormRecordSnapshot`](/es/core/output-records#cargar-un-registro-guardado).
+
+## Conserva un borrador
+
+`onSnapshotChange` se llama con cada cambio, con todo lo que hay hasta ese momento. Guárdalo donde quieras y devuélvelo como
+`initialSnapshot`:
+
+```jsx
+import { useState } from "react"
+
+export function Inspection({ schema }) {
+  const [draft] = useState(() => JSON.parse(localStorage.getItem("inspection")))
+
+  return (
+    <FormRenderer
+      schema={schema}
+      engineOptions={{ events: { recordKind: draft ? "existing" : "new" } }}
+      initialSnapshot={draft ?? undefined}
+      onSnapshotChange={(snapshot, { dirty }) => {
+        if (dirty) localStorage.setItem("inspection", JSON.stringify(snapshot))
+      }}
+      onSubmit={async (record) => {
+        await saveInspection(record)
+        localStorage.removeItem("inspection")
+      }}
+    />
+  )
+}
+```
+
+`dirty` es `true` en cuanto la persona ha cambiado algo. Mientras el formulario se abre, se llama con
+`{ kind: "seed", dirty: false }`, a veces más de una vez. Una fila cuenta cuando se guarda en el formulario, no mientras
+alguien la sigue rellenando.
+
+En un teléfono no hay `localStorage`. Usa ahí un almacén como AsyncStorage, y lee el borrador antes de mostrar el formulario.
+El [starter de Expo](/es/starter-apps/react-native-expo/local-storage-submissions) muestra una forma de conservar registros en el teléfono.
+
+Un snapshot tiene este aspecto:
+
+```js
+{
+  raw_values: { inspector: "Ada" },
+  repeatable: { rooms: [] },
+  timestamps: {
+    created_at_client: "2026-10-31T14:10:43.043Z",
+    updated_at_client: "2026-10-31T14:12:05.310Z",
+    created_at_server: null,
+    updated_at_server: null,
+  },
+}
+```
+
+<Callout type="info" title="Un botón para borradores en React Native">
+  En un teléfono, el botón principal del formulario puede ser **Save** en lugar de **Submit**. Pon
+  `primaryActionMode="save"` y pasa `onSave`, que recibe un snapshot aunque falten respuestas o haya
+  alguna mal. Si eso falla, ocurre lo mismo que con [un envío que falla](#si-el-guardado-falla).
+</Callout>
+
+## Si el guardado falla
+
+No se pierde nada: las respuestas siguen en el formulario, y la persona puede volver a pulsar **Submit**. Pero form0 no le dice que
+ha fallado, porque no sabe qué decir. Díselo tú, y después vuelve a lanzar el error. Si no lo haces, form0 cree que el registro
+se ha guardado.
+
+```jsx
+async function handleSubmit(record) {
+  try {
+    await saveInspection(record)
+  } catch (error) {
+    setMessage("The inspection wasn't saved. Try again.")
+    throw error
+  }
+}
+```
+
+form0 también escribe el error en la consola, para ti. `submissionDiagnostics` decide qué va allí:
+
+| Ajuste             | Qué escribe                                                                        | Al principio |
+| ------------------ | ---------------------------------------------------------------------------------- | ------------ |
+| `saveFailures`     | `[form0-react] Submit failed during onSubmit.`, con tu error                       | Activado     |
+| `validationBlocks` | `[form0-react] Submit blocked by validation.`, cuando una respuesta impide guardar | Desactivado  |
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "new" } }}
+  submissionDiagnostics={{ validationBlocks: true }}
+  onSubmit={handleSubmit}
+/>
+```
+
+Ninguno de los dos contiene las respuestas de la persona, salvo que las contenga tu propio error. En React Native empiezan por
+`[form0-react-native]`.
+
+## Qué ocurre en un envío
+
+1. form0 espera a que lleguen los últimos cambios.
+1. Calcula de nuevo todas las filas, y comprueba todas las respuestas y lo que dice `validate-record`. Si algo está mal, se
+   detiene y muestra dónde.
+1. Ejecuta `save-record`. Si eso cambia una respuesta, form0 comprueba de nuevo.
+1. Crea el registro exactamente con esos valores y llama a `onSubmit`.
+
+Con un borrador ocurre lo mismo, salvo que las respuestas incorrectas no lo detienen, y las filas cerradas conservan los totales
+que tenían. Un cálculo con
+[un problema](/es/bindings/engine-options#cuando-un-cálculo-falla) nunca impide guardar.
+
+## Filas que hay que calcular de nuevo
+
+Un pedido tiene un descuento, y cuarenta filas que lo usan. Alguien cambia el descuento. Las filas que no abre conservan sus
+totales antiguos hasta el envío, y entonces form0 las calcula de nuevo sin preguntar.
+
+Si la gente debe verlo antes, pon `"repeatable_recalculation": "confirm"` en el formulario, o pídelo aquí. Entonces un diálogo
+muestra los valores antiguos y los nuevos:
+
+```jsx
+<FormRenderer
+  schema={schema}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  initialSnapshot={saved.snapshot}
+  initialFreshness={saved.freshness}
+  submissionOptions={{ mode: "confirm", allowRetain: true }}
+  onSubmit={(record, meta) => save({ record, freshness: meta.freshness })}
+/>
+```
+
+| En `submissionOptions` | Qué hace                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `mode: "confirm"`      | Pregunta antes de que los totales nuevos entren en el registro. `"automatic"` no puede anular un `"confirm"` del formulario |
+| `allowRetain: true`    | Permite conservar los valores antiguos, en todas las filas a la vez                                                         |
+| `messages`             | Tus propias palabras para el diálogo                                                                                        |
+
+Si alguien conserva los valores antiguos, `freshness` dice qué filas son. Guárdalo con el registro y devuélvelo como
+`initialFreshness`, y el formulario seguirá sabiendo que son antiguos.
+
+## Guarda desde tu propio botón
+
+El [controlador](/es/bindings/events#envía-un-evento) puede hacerlo todo hasta `onSubmit`, y dejarte a ti el guardado. Este es un
+botón **Keep for later**:
+
+```js
+async function keepForLater() {
+  const prepared = await form.current.prepareSave({ intent: "draft" })
+  if (!prepared.eligible) return
+  localStorage.setItem("inspection", JSON.stringify(prepared.payload))
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+Con `intent: "draft"`, `payload` es un snapshot. Con `intent: "submit"`, es el registro. `eligible` es `false` cuando algo impide
+guardar, y `validationSummary` e `issues` dicen qué. `acknowledgeSave` le dice a form0 que de verdad lo has guardado.
+
+Un envío también puede volver con `status: "requires_decision"`, cuando
+[hay filas que alguien debe mirar antes](#filas-que-hay-que-calcular-de-nuevo). form0 no abre aquí su diálogo, así que preguntas tú:
+
+```js
+async function submit(decision) {
+  const prepared = await form.current.prepareSave({ intent: "submit", decision })
+
+  if (prepared.status === "requires_decision") {
+    const { changes, total } = await form.current.getSaveChanges({
+      preparationId: prepared.preparationId,
+      offset: 0,
+      limit: 50,
+    })
+    const action = await askThePerson(changes, total)
+    return submit({ reviewId: prepared.reviewId, action })
+  }
+
+  if (!prepared.eligible) return
+  await save(prepared.payload, prepared.meta.freshness)
+  form.current.acknowledgeSave({ preparationId: prepared.preparationId })
+}
+```
+
+`action` es `"refresh"` para los valores nuevos, `"retain"` para los antiguos (si lo permites) o `"cancel"`. Cada cambio tiene la
+fila, el campo, y su valor en `before` y en `after`. `getSaveChanges` da 100 como máximo cada vez. Para detener un guardado en marcha, pasa la
+`signal` de un `AbortController` a `prepareSave`.
+
+## Respuestas ocultas
+
+Un campo oculto conserva su respuesta, salvo que tenga
+[`visible_preserve_value: false`](/es/core/fields/common-attributes#borrar-un-valor-cuando-un-campo-se-oculta). form0 no comprueba las
+respuestas ocultas en un envío, porque nadie puede verlas. Si quieres que lo haga, pon
+`submissionOptions={{ validateHiddenValues: true }}`, y haz lo mismo
+[en tu servidor](/es/core/schema/validation#comprobar-valores-ocultos-en-un-servidor).
+
+### Resolver un valor oculto que no pasa la validación
+
+Ahora un valor incorrecto en un campo oculto detiene el envío, y la persona no puede llegar al campo. Con
+`onResolveHiddenValue`, le aparece un botón **Resolve hidden value**, y tú decides qué hace:
+
+<CodeTabs>
+
+```jsx title="React"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    window.confirm(`Clear the hidden value for ${fieldName}?`) ? { value: null } : null
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+```jsx title="React Native"
+<FormRenderer
+  schema={schema}
+  initialValues={{ name: "Ada", legacy_code: 42 }}
+  engineOptions={{ events: { recordKind: "existing" } }}
+  submissionOptions={{ validateHiddenValues: true }}
+  onResolveHiddenValue={({ fieldName }) =>
+    new Promise((resolve) => {
+      Alert.alert("Hidden value", `Clear ${fieldName}?`, [
+        { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
+        { text: "Clear", style: "destructive", onPress: () => resolve({ value: null }) },
+      ])
+    })
+  }
+  onSubmit={(record) => console.log(record)}
+/>
+```
+
+</CodeTabs>
+
+Para probarlo, usa
+[hidden-value-recovery.form0.json](https://docs.form0.dev/examples/hidden-value-recovery.form0.json) como esquema. Su
+`legacy_code` es un campo de texto oculto, y este código pone en él un número. Envía el formulario, abre la pestaña
+**Validation** (**Issues** en un teléfono), resuélvelo y envíalo de nuevo.
+
+| Devuelves              | Qué ocurre                                     |
+| ---------------------- | ---------------------------------------------- |
+| `{ value: something }` | Ocupa el lugar del valor antiguo, si es válido |
+| `{ value: null }`      | El valor se borra                              |
+| `null` o nada          | No cambia nada                                 |
+
+Tu función recibe también el `value`, el `message` y [la fila](/es/bindings/engine-options#qué-fila-es) en la que está. No se
+ejecuta ningún evento, y no se guarda nada hasta que la persona envía de nuevo. Si hay una fila abierta, hay que cerrarla antes.
