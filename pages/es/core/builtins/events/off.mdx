@@ -1,11 +1,11 @@
 ---
 title: OFF
-description: Elimina manejadores de eventos.
+description: Detiene el código que ejecuta ON.
 ---
 
 <PageBadges />
 
-Elimina manejadores de eventos.
+Tu código se ejecuta cada vez que ocurre su evento. `OFF` lo detiene, hasta que se vuelva a abrir el formulario.
 
 ## Ejemplo
 
@@ -13,11 +13,18 @@ Elimina manejadores de eventos.
 OFF("change", "city")
 ```
 
+Esto detiene todas las funciones que esperan un cambio de `city`. `OFF("change")` solo detiene las que no tienen
+campo, así que las de `city` se siguen ejecutando.
+
+Para detener solo una de ellas, da también su función: `OFF("change", "city", warn)`. Eso funciona donde tu código
+puede ver `warn`, junto a su `ON`. form0 ejecuta la función de cada evento por separado, así que dentro de otra `warn`
+no está.
+
 ## Parámetros
 
-- eventType: cadena
-- fieldKeyOrCallback: cadena|función (opcional)
-- callback: función (opcional)
+- event: cadena, uno de [los 19](/es/core/builtins/events-overview#todos-los-eventos)
+- field: cadena (opcional), igual que en `ON`
+- callback: función (opcional), para detener solo esa
 
 ## Devuelve
 

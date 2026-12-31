@@ -1,11 +1,11 @@
 ---
 title: OFF
-description: Removes event handlers.
+description: Stops the code that ON runs.
 ---
 
 <PageBadges />
 
-Removes event handlers.
+Your code runs every time its event happens. `OFF` stops it, until the form is opened again.
 
 ## Example
 
@@ -13,11 +13,17 @@ Removes event handlers.
 OFF("change", "city")
 ```
 
+This stops all the functions that wait for a change of `city`. `OFF("change")` only stops those you gave no field, so
+the ones for `city` still run.
+
+To stop only one of them, give its function too: `OFF("change", "city", warn)`. That works where your code can see
+`warn`, next to its `ON`. form0 runs the function of each event on its own, so inside another one `warn` isn't there.
+
 ## Parameters
 
-- eventType: string
-- fieldKeyOrCallback: string|function (optional)
-- callback: function (optional)
+- event: string, one of [the 19](/core/builtins/events-overview#all-the-events)
+- field: string (optional), the same as in `ON`
+- callback: function (optional), to stop only that one
 
 ## Returns
 

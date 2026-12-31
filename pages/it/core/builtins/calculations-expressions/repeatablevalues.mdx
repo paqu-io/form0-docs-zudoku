@@ -1,0 +1,59 @@
+---
+title: REPEATABLEVALUES
+description: Ti dà le risposte di un campo in tutte le righe di una sezione ripetibile, come elenco.
+---
+
+<PageBadges />
+
+Per un totale c'è [`REPEATABLESUM`](/it/core/builtins/calculations-expressions/repeatablesum). Per qualsiasi altra cosa sulle
+[righe](/it/core/fields/containers#repeatablesection), come il prezzo più alto o quante sono rotte, `REPEATABLEVALUES` ti dà
+le risposte come elenco, e tu continui in JavaScript.
+
+## Esempio
+
+```js
+REPEATABLEVALUES($items, "price")
+```
+
+Con tre articoli, e senza prezzo nel secondo, dà `[10, null, 30]`. C'è un valore per ogni riga, nel loro ordine.
+
+| Per sapere           | Scrivi                                                                           |
+| -------------------- | -------------------------------------------------------------------------------- |
+| Quante righe ci sono | `REPEATABLEVALUES($items, "price").length`                                       |
+| Il prezzo più alto   | `Math.max(...REPEATABLEVALUES($items, "price"))`                                 |
+| Quante sono rotte    | `REPEATABLEVALUES($items, "state").filter((state) => state === "broken").length` |
+
+Per il prezzo più basso o la media, togli prima quelli vuoti. JavaScript conta `null` come 0, quindi il prezzo più basso
+sarebbe 0:
+
+```js
+const prices = REPEATABLEVALUES($items, "price").filter((price) => price !== null)
+SETRESULT(Math.min(...prices))
+```
+
+E la media:
+
+```js
+const prices = REPEATABLEVALUES($items, "price").filter((price) => price !== null)
+SETRESULT(REPEATABLESUM($items, "price") / prices.length)
+```
+
+## Parametri
+
+- section: `$` e il `data_name` di una sezione ripetibile
+- field: stringa, il `data_name` di un campo delle sue righe
+
+## Valore restituito
+
+Un elenco con un elemento per ogni riga, o `[]` senza righe. Che cosa contiene dipende dal campo:
+
+| Campo                                                                    | Per ogni riga                                                       |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `TextField`, `NumericField`, `DateField`, `TimeField`, `CalculatedField` | Il suo valore, o `null`                                             |
+| `SingleChoiceField`, `BooleanField`                                      | Il `value` della scelta, il testo di una risposta "altro", o `null` |
+| `MultiChoiceField`                                                       | Un elenco di questi, come `["red", "blue"]`, o `[]`                 |
+| `FormLinkField`                                                          | I record collegati, come `[{ record_id: "R1" }]`, o `[]`            |
+
+Gli altri tipi, come le foto e le etichette, qui non funzionano.
+
+Le [note di `REPEATABLESUM`](/it/core/builtins/calculations-expressions/repeatablesum#note) valgono anche per questa.

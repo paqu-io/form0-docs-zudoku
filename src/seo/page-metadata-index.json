@@ -2429,6 +2429,60 @@
       }
     ]
   },
+  "/core/builtins/calculations-expressions/repeatablesum": {
+    "pathname": "/core/builtins/calculations-expressions/repeatablesum",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablesum",
+    "locale": "en",
+    "title": "REPEATABLESUM",
+    "description": "Adds up a field across the rows of a repeatable section.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablesum"
+      }
+    ]
+  },
+  "/core/builtins/calculations-expressions/repeatablevalues": {
+    "pathname": "/core/builtins/calculations-expressions/repeatablevalues",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablevalues",
+    "locale": "en",
+    "title": "REPEATABLEVALUES",
+    "description": "Gives you the answers of a field in all the rows of a repeatable section, as a list.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablevalues"
+      }
+    ]
+  },
   "/core/builtins/calculations-expressions/round": {
     "pathname": "/core/builtins/calculations-expressions/round",
     "translationKey": "/core/builtins/calculations-expressions/round",
@@ -2623,7 +2677,7 @@
     "translationKey": "/core/builtins/events/messagebox",
     "locale": "en",
     "title": "MESSAGEBOX",
-    "description": "Managed questions with buttons and optional text input.",
+    "description": "Asks a question with buttons, and runs your code with the answer.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -2650,7 +2704,7 @@
     "translationKey": "/core/builtins/events/off",
     "locale": "en",
     "title": "OFF",
-    "description": "Removes event handlers.",
+    "description": "Stops the code that ON runs.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -2677,7 +2731,7 @@
     "translationKey": "/core/builtins/events/on",
     "locale": "en",
     "title": "ON",
-    "description": "Registers an event handler.",
+    "description": "Runs your code when something happens in the form.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -5804,6 +5858,60 @@
       }
     ]
   },
+  "/es/core/builtins/calculations-expressions/repeatablesum": {
+    "pathname": "/es/core/builtins/calculations-expressions/repeatablesum",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablesum",
+    "locale": "es",
+    "title": "REPEATABLESUM",
+    "description": "Suma un campo en todas las filas de una sección repetible.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablesum"
+      }
+    ]
+  },
+  "/es/core/builtins/calculations-expressions/repeatablevalues": {
+    "pathname": "/es/core/builtins/calculations-expressions/repeatablevalues",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablevalues",
+    "locale": "es",
+    "title": "REPEATABLEVALUES",
+    "description": "Te da las respuestas de un campo en todas las filas de una sección repetible, como una lista.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablevalues"
+      }
+    ]
+  },
   "/es/core/builtins/calculations-expressions/round": {
     "pathname": "/es/core/builtins/calculations-expressions/round",
     "translationKey": "/core/builtins/calculations-expressions/round",
@@ -5998,7 +6106,7 @@
     "translationKey": "/core/builtins/events/messagebox",
     "locale": "es",
     "title": "MESSAGEBOX",
-    "description": "Preguntas gestionadas con botones y entrada de texto opcional.",
+    "description": "Hace una pregunta con botones y ejecuta tu código con la respuesta.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -6025,7 +6133,7 @@
     "translationKey": "/core/builtins/events/off",
     "locale": "es",
     "title": "OFF",
-    "description": "Elimina manejadores de eventos.",
+    "description": "Detiene el código que ejecuta ON.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -6052,7 +6160,7 @@
     "translationKey": "/core/builtins/events/on",
     "locale": "es",
     "title": "ON",
-    "description": "Registra un manejador de eventos.",
+    "description": "Ejecuta tu código cuando ocurre algo en el formulario.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -9908,6 +10016,60 @@
       }
     ]
   },
+  "/fr/core/builtins/calculations-expressions/repeatablesum": {
+    "pathname": "/fr/core/builtins/calculations-expressions/repeatablesum",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablesum",
+    "locale": "fr",
+    "title": "REPEATABLESUM",
+    "description": "Additionne un champ sur toutes les lignes d’une section répétable.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablesum"
+      }
+    ]
+  },
+  "/fr/core/builtins/calculations-expressions/repeatablevalues": {
+    "pathname": "/fr/core/builtins/calculations-expressions/repeatablevalues",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablevalues",
+    "locale": "fr",
+    "title": "REPEATABLEVALUES",
+    "description": "Vous donne les réponses d’un champ sur toutes les lignes d’une section répétable, sous forme de liste.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablevalues"
+      }
+    ]
+  },
   "/fr/core/builtins/calculations-expressions/round": {
     "pathname": "/fr/core/builtins/calculations-expressions/round",
     "translationKey": "/core/builtins/calculations-expressions/round",
@@ -10102,7 +10264,7 @@
     "translationKey": "/core/builtins/events/messagebox",
     "locale": "fr",
     "title": "MESSAGEBOX",
-    "description": "Questions gérées avec boutons et saisie de texte facultative.",
+    "description": "Pose une question avec des boutons et exécute votre code avec la réponse.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -10129,7 +10291,7 @@
     "translationKey": "/core/builtins/events/off",
     "locale": "fr",
     "title": "OFF",
-    "description": "Supprime des gestionnaires d’événements.",
+    "description": "Arrête le code que ON exécute.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -10156,7 +10318,7 @@
     "translationKey": "/core/builtins/events/on",
     "locale": "fr",
     "title": "ON",
-    "description": "Enregistre un gestionnaire d’événement.",
+    "description": "Exécute votre code quand quelque chose se passe dans le formulaire.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -14147,6 +14309,60 @@
       }
     ]
   },
+  "/it/core/builtins/calculations-expressions/repeatablesum": {
+    "pathname": "/it/core/builtins/calculations-expressions/repeatablesum",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablesum",
+    "locale": "it",
+    "title": "REPEATABLESUM",
+    "description": "Somma un campo in tutte le righe di una sezione ripetibile.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablesum"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablesum"
+      }
+    ]
+  },
+  "/it/core/builtins/calculations-expressions/repeatablevalues": {
+    "pathname": "/it/core/builtins/calculations-expressions/repeatablevalues",
+    "translationKey": "/core/builtins/calculations-expressions/repeatablevalues",
+    "locale": "it",
+    "title": "REPEATABLEVALUES",
+    "description": "Ti dà le risposte di un campo in tutte le righe di una sezione ripetibile, come elenco.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/core/builtins/calculations-expressions/repeatablevalues"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/core/builtins/calculations-expressions/repeatablevalues"
+      }
+    ]
+  },
   "/it/core/builtins/calculations-expressions/round": {
     "pathname": "/it/core/builtins/calculations-expressions/round",
     "translationKey": "/core/builtins/calculations-expressions/round",
@@ -14341,7 +14557,7 @@
     "translationKey": "/core/builtins/events/messagebox",
     "locale": "it",
     "title": "MESSAGEBOX",
-    "description": "Domande gestite con pulsanti e testo facoltativo.",
+    "description": "Fa una domanda con dei pulsanti ed esegue il tuo codice con la risposta.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -14368,7 +14584,7 @@
     "translationKey": "/core/builtins/events/off",
     "locale": "it",
     "title": "OFF",
-    "description": "Rimuove i gestori di eventi.",
+    "description": "Ferma il codice che ON esegue.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -14395,7 +14611,7 @@
     "translationKey": "/core/builtins/events/on",
     "locale": "it",
     "title": "ON",
-    "description": "Registra un gestore di eventi.",
+    "description": "Esegue il tuo codice quando succede qualcosa nel modulo.",
     "indexable": true,
     "status": "published",
     "alternates": [

@@ -258,8 +258,27 @@ Placez l’initialisation qui doit s’exécuter à chaque début de modificatio
 `new-record` ou `edit-record`, pas dans `load-record`. Les helpers que votre application passe au
 moteur peuvent avoir leurs propres effets de bord, que form0 ne peut pas annuler.
 
-## MESSAGEBOX
+## Afficher une question sans renderer
 
-L’application affiche la question. Le rappel s’exécute une fois avec les valeurs actuelles lorsqu’une réponse valide arrive. Les rappels s’exécutent dans de nouveaux contextes gérés et ne capturent pas les variables locales externes. Placez dans `context` les valeurs qui doivent survivre au gestionnaire initial. Les applications présentent des opérations sérialisables puis appellent `engine.resolveUIRequest(requestId, response)`. Le résultat détaillé est identique à celui de `triggerDetailed()`. Appliquez ses opérations dans le flux géré actif ; ne placez pas la réponse derrière le traitement qui l’attend. `engine.cancelUIRequests()` invalide les questions en attente. Les deux méthodes de déclenchement restent synchrones.
+Les bindings et l’aperçu de la CLI affichent pour vous les questions de
+[`MESSAGEBOX`](/fr/core/builtins/events/messagebox). Si vous utilisez form0-core directement, c’est à votre application de le
+faire. La question est l’une des opérations, et `requestId` sert à y répondre :
 
-[MESSAGEBOX](/core/builtins/events/messagebox)
+```js
+const { operations } = engine.triggerDetailed("blur", "amount")
+const question = operations.find(({ operation }) => operation === "MESSAGEBOX")
+// question.params: { requestId, title, message, buttons: [{ id, label }], input, placeholder }
+
+const answered = engine.resolveUIRequest(question.params.requestId, { value: "No" })
+// answered.operations: [{ operation: "SETVALUE", … }]
+```
+
+1. Appliquez d’abord les autres opérations, puis affichez la question.
+1. Donnez la réponse : `value` est l’`id` du bouton. Si la question a `input: true`, ajoutez `input`, le texte écrit. Si
+   la question a été fermée, donnez `{ cancelled: true }`.
+1. Appliquez `answered.operations` comme celles de n’importe quel événement. Il peut y avoir une autre question parmi
+   elles.
+
+Chaque question accepte une réponse. Elle se termine aussi quand vous envoyez un `change` de son champ, ou un événement
+d’annulation ou de fermeture. Une réponse qui arrive plus tard ne change rien, et `issues` dit pourquoi. Pour terminer
+vous-même toutes les questions ouvertes, appelez `engine.cancelUIRequests()`.

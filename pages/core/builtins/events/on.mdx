@@ -1,11 +1,12 @@
 ---
 title: ON
-description: Registers an event handler.
+description: Runs your code when something happens in the form.
 ---
 
 <PageBadges />
 
-Registers an event handler.
+`ON` waits for something to happen in the form, then runs your code. It works with
+[all 19 events](/core/builtins/events-overview#all-the-events).
 
 ## Example
 
@@ -13,13 +14,23 @@ Registers an event handler.
 ON("change", "city", function (event) {
   ALERT("City changed")
 })
+
+ON("load-record", function () {
+  ALERT("Before you start", "Check your safety equipment.")
+})
 ```
+
+The first runs when someone changes `city`. The second has no field, because it's about the whole form: it runs when
+the form opens.
+
+If you leave the field out of an event that has one, such as `change`, your code runs for every field, and
+`event.fieldKey` says which. You can also use `ON` more than once for the same event. All of them run.
 
 ## Parameters
 
-- eventType: string
-- fieldKeyOrCallback: string|function
-- callback: function (optional)
+- event: string, one of the 19
+- field: string (optional), the `data_name` of a field, or of a repeatable section for the events of its rows
+- callback: function, which receives [the event](/core/engine/events-operations#what-a-handler-can-read)
 
 ## Returns
 

@@ -1,11 +1,11 @@
 ---
 title: OFF
-description: Rimuove i gestori di eventi.
+description: Ferma il codice che ON esegue.
 ---
 
 <PageBadges />
 
-Rimuove i gestori di eventi.
+Il tuo codice viene eseguito ogni volta che succede il suo evento. `OFF` lo ferma, finché il modulo non viene riaperto.
 
 ## Esempio
 
@@ -13,11 +13,17 @@ Rimuove i gestori di eventi.
 OFF("change", "city")
 ```
 
+Questo ferma tutte le funzioni che aspettano una modifica di `city`. `OFF("change")` ferma solo quelle senza campo, quindi
+quelle di `city` vengono ancora eseguite.
+
+Per fermarne solo una, dai anche la sua funzione: `OFF("change", "city", warn)`. Funziona dove il tuo codice può vedere
+`warn`, accanto al suo `ON`. form0 esegue la funzione di ogni evento per conto suo, quindi dentro un'altra `warn` non c'è.
+
 ## Parametri
 
-- eventType: stringa
-- fieldKeyOrCallback: stringa|funzione (facoltativo)
-- callback: funzione (facoltativa)
+- event: stringa, uno [dei 19](/it/core/builtins/events-overview#tutti-gli-eventi)
+- field: stringa (facoltativa), come in `ON`
+- callback: funzione (facoltativa), per fermare solo quella
 
 ## Valore restituito
 

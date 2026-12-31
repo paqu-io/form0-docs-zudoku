@@ -1,11 +1,12 @@
 ---
 title: ON
-description: Registra un gestore di eventi.
+description: Esegue il tuo codice quando succede qualcosa nel modulo.
 ---
 
 <PageBadges />
 
-Registra un gestore di eventi.
+`ON` aspetta che succeda qualcosa nel modulo, poi esegue il tuo codice. Funziona con
+[tutti i 19 eventi](/it/core/builtins/events-overview#tutti-gli-eventi).
 
 ## Esempio
 
@@ -13,13 +14,23 @@ Registra un gestore di eventi.
 ON("change", "city", function (event) {
   ALERT("City changed")
 })
+
+ON("load-record", function () {
+  ALERT("Before you start", "Check your safety equipment.")
+})
 ```
+
+La prima viene eseguita quando qualcuno cambia `city`. La seconda non ha un campo, perché riguarda tutto il modulo: viene
+eseguita quando si apre.
+
+Se ometti il campo in un evento che ne ha uno, come `change`, il tuo codice viene eseguito per ogni campo, e
+`event.fieldKey` dice quale. Puoi anche usare `ON` più volte per lo stesso evento. Vengono eseguite tutte.
 
 ## Parametri
 
-- eventType: stringa
-- fieldKeyOrCallback: stringa|funzione
-- callback: funzione (facoltativa)
+- event: stringa, uno dei 19
+- field: stringa (facoltativa), il `data_name` di un campo, o di una sezione ripetibile per gli eventi delle sue righe
+- callback: funzione, che riceve [l'evento](/it/core/engine/events-operations#cosa-può-leggere-un-gestore)
 
 ## Valore restituito
 

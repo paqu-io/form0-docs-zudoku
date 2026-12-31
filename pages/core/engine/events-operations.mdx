@@ -237,8 +237,25 @@ Put setup that must run whenever editing begins in a `new-record` or `edit-recor
 `load-record`. Helpers your application passes to the engine can have their own side effects, which
 form0 cannot undo.
 
-## MESSAGEBOX
+## Show a question without a renderer
 
-The host shows the question. The callback runs once with current field values when a valid reply arrives. Callbacks run in fresh managed scopes and cannot capture outer local variables. Put values that must survive the original handler in `context`. Custom hosts present serializable operations, then call `engine.resolveUIRequest(requestId, response)`. It returns the same detailed result as `triggerDetailed()`. Apply its operations through the active managed flow; do not queue the reply behind the dispatch waiting for it. `engine.cancelUIRequests()` invalidates pending questions. Both event dispatch methods remain synchronous.
+The bindings and the CLI preview show the questions of [`MESSAGEBOX`](/core/builtins/events/messagebox) for you. With
+form0-core directly, your application does. The question is one of the operations, and `requestId` is how you answer it:
 
-[MESSAGEBOX](/core/builtins/events/messagebox)
+```js
+const { operations } = engine.triggerDetailed("blur", "amount")
+const question = operations.find(({ operation }) => operation === "MESSAGEBOX")
+// question.params: { requestId, title, message, buttons: [{ id, label }], input, placeholder }
+
+const answered = engine.resolveUIRequest(question.params.requestId, { value: "No" })
+// answered.operations: [{ operation: "SETVALUE", … }]
+```
+
+1. Apply the other operations first, then show the question.
+1. Give the answer: `value` is the `id` of the button. If the question has `input: true`, add `input`, the text they
+   wrote. If they closed it, give `{ cancelled: true }`.
+1. Apply `answered.operations` like those of any event. There can be another question among them.
+
+Each question takes one answer. It also ends when you send a `change` of its field, or a cancel or unload event. An
+answer that comes later changes nothing, and `issues` says why. To end all the open questions yourself, call
+`engine.cancelUIRequests()`.

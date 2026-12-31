@@ -1,0 +1,57 @@
+---
+title: REPEATABLESUM
+description: Adds up a field across the rows of a repeatable section.
+---
+
+<PageBadges />
+
+An order has a [row](/core/fields/containers#repeatablesection) for each item, and you want the total.
+`REPEATABLESUM` adds up one field across all the rows.
+
+## Example
+
+```js
+REPEATABLESUM($items, "price")
+```
+
+`$items` is the repeatable section, and `"price"` is the field to add up in each of its rows.
+
+If each row also has a quantity, multiply first. Add a calculated field to the row, such as `line_total`:
+
+```js
+$price * $quantity
+```
+
+Then add that one up, in a calculated field of the form:
+
+```js
+REPEATABLESUM($items, "line_total")
+```
+
+## Parameters
+
+- section: `$` and the `data_name` of a repeatable section
+- field: string, the `data_name` of a `NumericField` or a `CalculatedField` in its rows
+
+## Returns
+
+The total, as a number. Rows where the field is empty don't count, and without rows the total is `0`.
+
+If a calculated field gives a text in one of the rows, such as `"30 euro"`, there's no total. The answer of a choice
+is a text too, even `"5"`. To add up ratings, turn each one into a number in a calculated field of the row, with
+`Number(CHOICEVALUE($rating))`.
+
+## Notes
+
+These go for [`REPEATABLEVALUES`](/core/builtins/calculations-expressions/repeatablevalues) too:
+
+- **Write both names out.** form0 looks for them before it runs the calculation, so a name in a variable doesn't
+  work, and neither does a call inside `EVAL`.
+- **Rows inside rows count.** In the form, `REPEATABLESUM($defects, "cost")` adds up the defects of all the rooms. In
+  a room, only its own.
+- **Hidden rows count** as well.
+- **It works in calculations only.** In an event, read the calculated field instead, such as `$total`.
+- **A row can use it**, for example for its share of the total. The rows people don't open are
+  [calculated again at the submit](/bindings/values-saving#rows-that-need-calculating-again).
+- With `form0-core` alone, use
+  [`createRecordEvaluator()`](/core/engine/evaluation-cycle#evaluate-a-whole-record), which sees the whole record.

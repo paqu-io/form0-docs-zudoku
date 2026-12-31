@@ -1,0 +1,57 @@
+---
+title: REPEATABLESUM
+description: Suma un campo en todas las filas de una sección repetible.
+---
+
+<PageBadges />
+
+Un pedido tiene una [fila](/es/core/fields/containers#repeatablesection) por artículo, y quieres el total.
+`REPEATABLESUM` suma un campo en todas las filas.
+
+## Ejemplo
+
+```js
+REPEATABLESUM($items, "price")
+```
+
+`$items` es la sección repetible, y `"price"` es el campo que se suma en cada una de sus filas.
+
+Si cada fila tiene también una cantidad, multiplica primero. Añade un campo calculado a la fila, como `line_total`:
+
+```js
+$price * $quantity
+```
+
+Después, súmalo en un campo calculado del formulario:
+
+```js
+REPEATABLESUM($items, "line_total")
+```
+
+## Parámetros
+
+- section: `$` y el `data_name` de una sección repetible
+- field: cadena, el `data_name` de un `NumericField` o un `CalculatedField` de sus filas
+
+## Devuelve
+
+El total, como número. Las filas con el campo vacío no cuentan, y sin filas el total es `0`.
+
+Si un campo calculado da un texto en alguna fila, como `"30 euro"`, no hay total. La respuesta de un campo de
+selección también es un texto, incluso `"5"`. Para sumar puntuaciones, convierte cada una en un número en un campo
+calculado de la fila, con `Number(CHOICEVALUE($rating))`.
+
+## Notas
+
+Valen también para [`REPEATABLEVALUES`](/es/core/builtins/calculations-expressions/repeatablevalues):
+
+- **Escribe los dos nombres tal cual.** form0 los busca antes de hacer el cálculo, así que no funciona un nombre
+  guardado en una variable, ni una llamada dentro de `EVAL`.
+- **Las filas dentro de filas cuentan.** En el formulario, `REPEATABLESUM($defects, "cost")` suma los defectos de
+  todas las habitaciones. En una habitación, solo los suyos.
+- **Las filas ocultas cuentan** también.
+- **Solo funciona en cálculos.** En un evento, lee el campo calculado, como `$total`.
+- **Una fila puede usarla**, por ejemplo para su parte del total. Las filas que nadie abre se
+  [calculan de nuevo al enviar](/es/bindings/values-saving#filas-que-hay-que-calcular-de-nuevo).
+- Si usas solo `form0-core`, llama a
+  [`createRecordEvaluator()`](/es/core/engine/evaluation-cycle#evaluar-un-registro-completo), que ve el registro completo.

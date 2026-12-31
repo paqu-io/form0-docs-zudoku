@@ -1,54 +1,115 @@
 ---
 title: MESSAGEBOX
-description: Preguntas gestionadas con botones y entrada de texto opcional.
+description: Hace una pregunta con botones y ejecuta tu código con la respuesta.
 ---
 
 <PageBadges />
 
-La aplicación muestra la pregunta. La función de respuesta se ejecuta una vez con los valores actuales cuando llega una respuesta válida.
+Alguien introduce 5000 donde la mayoría introduce 50. Puede estar bien, así que no quieres impedirlo, solo preguntar.
+`MESSAGEBOX` muestra una pregunta con botones, y tu código sigue a partir de la respuesta. Si no hay nada que
+responder, usa [`ALERT`](/es/core/builtins/events/alert).
+
+## Ejemplo
 
 ```js
 ON("blur", "amount", function () {
+  if ($amount <= 1000) return
   MESSAGEBOX(
     {
-      title: "Confirm",
-      message: "Apply this value?",
-      buttons: [
-        { id: "apply", label: "Apply" },
-        { id: "cancel", label: "Cancel" },
-      ],
-      input: true,
-      placeholder: "Optional note",
-      context: { original: $amount },
+      title: "That's a large amount",
+      message: "Is it right?",
+      buttons: ["Yes", "No"],
     },
     function (reply) {
-      if (!reply.cancelled && reply.value === "apply") {
-        SETVALUE("amount", reply.context.original)
-      }
+      if (reply.value === "No") SETVALUE("amount", null)
     },
   )
 })
 ```
 
-## Opciones
+La primera función pregunta. La segunda se ejecuta una vez, cuando responden. En ella, `$amount` y los demás campos
+tienen las respuestas de ese momento.
 
-`MESSAGEBOX(options, callback)`
+## Parámetros
 
-- `title`, `message`: string.
-- `buttons`: `string[]` | `{ id, label }[]`.
-- `input`: boolean; `placeholder`: string.
-- `context`: portable object.
+- question: objeto
+- callback: función, que recibe la respuesta
 
-Utiliza identificadores de botón estables para traducir las etiquetas. Un botón de texto usa el mismo texto como identificador y etiqueta.
+| En la pregunta     | Qué es                                                                   |
+| ------------------ | ------------------------------------------------------------------------ |
+| `title`, `message` | Los textos                                                               |
+| `buttons`          | Sus textos. Sin ellos hay uno, **OK**                                    |
+| `input`            | `true` añade un cuadro para escribir                                     |
+| `placeholder`      | Una pista en ese cuadro                                                  |
+| `context`          | Un objeto tuyo, que [vuelve con la respuesta](#guarda-algo-para-después) |
 
-El resultado contiene `value`, `input`, `cancelled` y una copia defensiva de `context`. Al cerrar el diálogo, `cancelled` es true.
+| En la respuesta | Qué es                                             |
+| --------------- | -------------------------------------------------- |
+| `value`         | El botón que eligieron, o `null` si la cerraron    |
+| `input`         | Lo que escribieron, o `null` si no hay cuadro      |
+| `cancelled`     | `true` si cerraron la pregunta sin elegir un botón |
+| `context`       | Tu objeto                                          |
 
-## Duración
+Si tu formulario está en más de un idioma, dale también un `id` a cada botón. Entonces `value` es el `id`, diga lo que
+diga el botón:
 
-Las funciones se ejecutan en ámbitos gestionados nuevos y no capturan variables locales externas. Guarda en `context` los valores que deban sobrevivir al manejador original.
+```js
+buttons: [
+  { id: "yes", label: "Sí" },
+  { id: "no", label: "No" },
+]
+```
 
-El lote original termina antes de que la función lea valores. Cerrar una pregunta no deshace escrituras anteriores. Los editores cerrados, cambios de modo y solicitudes caducadas rechazan respuestas posteriores.
+## Devuelve
 
-Las aplicaciones presentan operaciones serializables y llaman a `engine.resolveUIRequest(requestId, response)`. Devuelve el mismo resultado detallado que `triggerDetailed()`. Aplica sus operaciones en el flujo gestionado activo; no pongas la respuesta detrás del despacho que la espera. `engine.cancelUIRequests()` invalida las preguntas pendientes. Ambos métodos de despacho siguen siendo síncronos.
+El descriptor de la operación (utilizado por los clientes).
 
-Las preguntas no están disponibles en manejadores de validación y cierre. `blur` sigue disparándose al salir de un campo compatible; MESSAGEBOX nunca filtra llamadas del autor silenciosamente. BuildingPlan comprueba por separado que el valor haya cambiado y sea válido.
+## Guarda algo para después
+
+form0 ejecuta la segunda función por separado. Puede leer los campos, pero `event` y las `const` de la primera ya no
+están. Pon lo que necesites en `context`:
+
+```js
+ON("change", "rooms", function (event) {
+  if (event.action !== "remove") return
+  MESSAGEBOX(
+    {
+      title: "Why did you remove it?",
+      buttons: ["Save"],
+      input: true,
+      context: { row: event.affectedInstancePath[0].index + 1 },
+    },
+    function (reply) {
+      if (!reply.cancelled) SETVALUE("note", "Row " + reply.context.row + ": " + reply.input)
+    },
+  )
+})
+```
+
+## Notas
+
+- Lo demás que hace la primera función, como un `SETVALUE`, ocurre antes de que aparezca la pregunta. Y se queda,
+  aunque la cierren.
+- La segunda función puede hacer otra pregunta.
+- No puedes preguntar mientras form0 comprueba o cierra el formulario. Consulta
+  [Qué funciona dentro de cada evento](/es/core/builtins/events-overview#qué-funciona-dentro-de-cada-evento).
+- Si usas solo `form0-core`, la pregunta la muestra tu aplicación. Consulta
+  [Mostrar una pregunta sin un renderer](/es/core/engine/events-operations#mostrar-una-pregunta-sin-un-renderer).
+
+## Pruébalo
+
+Necesitas [form0-cli](/es/cli/install-update). Todas las páginas de builtins de eventos usan el
+mismo formulario de prueba.
+
+1. Descarga el formulario e inicia la vista previa:
+
+   ```bash
+   curl -o event-builtins.json https://docs.form0.dev/examples/event-builtins.form0.json
+   form0 serve event-builtins.json
+   ```
+
+1. Abre `http://localhost:3030`.
+
+1. Escribe `5000` en **Amount** y pulsa **Tab**. Se abre la pregunta.
+
+1. Haz clic en **No**. **Amount** vuelve a estar vacío.

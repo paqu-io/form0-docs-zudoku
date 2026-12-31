@@ -1,0 +1,57 @@
+---
+title: REPEATABLESUM
+description: Additionne un champ sur toutes les lignes d’une section répétable.
+---
+
+<PageBadges />
+
+Une commande a une [ligne](/fr/core/fields/containers#repeatablesection) par article, et vous voulez le total.
+`REPEATABLESUM` additionne un champ sur toutes les lignes.
+
+## Exemple
+
+```js
+REPEATABLESUM($items, "price")
+```
+
+`$items` est la section répétable, et `"price"` est le champ à additionner dans chacune de ses lignes.
+
+Si chaque ligne a aussi une quantité, multipliez d’abord. Ajoutez un champ calculé à la ligne, comme `line_total` :
+
+```js
+$price * $quantity
+```
+
+Puis additionnez celui-ci, dans un champ calculé du formulaire :
+
+```js
+REPEATABLESUM($items, "line_total")
+```
+
+## Paramètres
+
+- section : `$` et le `data_name` d’une section répétable
+- field : chaîne, le `data_name` d’un `NumericField` ou d’un `CalculatedField` de ses lignes
+
+## Valeur renvoyée
+
+Le total, sous forme de nombre. Les lignes où le champ est vide ne comptent pas, et sans lignes le total est `0`.
+
+Si un champ calculé donne un texte dans l’une des lignes, comme `"30 euro"`, il n’y a pas de total. La réponse d’un champ
+de choix est aussi un texte, même `"5"`. Pour additionner des notes, transformez chacune en nombre dans un champ calculé
+de la ligne, avec `Number(CHOICEVALUE($rating))`.
+
+## Remarques
+
+Elles valent aussi pour [`REPEATABLEVALUES`](/fr/core/builtins/calculations-expressions/repeatablevalues) :
+
+- **Écrivez les deux noms en toutes lettres.** form0 les cherche avant de faire le calcul : un nom gardé dans une
+  variable ne fonctionne pas, ni un appel dans `EVAL`.
+- **Les lignes dans des lignes comptent.** Dans le formulaire, `REPEATABLESUM($defects, "cost")` additionne les défauts
+  de toutes les pièces. Dans une pièce, seulement les siens.
+- **Les lignes masquées comptent** aussi.
+- **Elle ne fonctionne que dans les calculs.** Dans un événement, lisez plutôt le champ calculé, comme `$total`.
+- **Une ligne peut l’utiliser**, par exemple pour sa part du total. Les lignes que personne n’ouvre sont
+  [recalculées à la soumission](/fr/bindings/values-saving#des-lignes-à-recalculer).
+- Si vous utilisez seulement `form0-core`, appelez
+  [`createRecordEvaluator()`](/fr/core/engine/evaluation-cycle#évaluer-un-enregistrement-complet), qui voit tout l’enregistrement.

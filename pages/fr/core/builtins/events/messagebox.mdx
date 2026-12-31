@@ -1,54 +1,115 @@
 ---
 title: MESSAGEBOX
-description: Questions gérées avec boutons et saisie de texte facultative.
+description: Pose une question avec des boutons et exécute votre code avec la réponse.
 ---
 
 <PageBadges />
 
-L’application affiche la question. Le rappel s’exécute une fois avec les valeurs actuelles lorsqu’une réponse valide arrive.
+Quelqu’un saisit 5000 là où la plupart saisissent 50. C’est peut-être juste : vous ne voulez pas l’empêcher, seulement
+demander. `MESSAGEBOX` affiche une question avec des boutons, et votre code continue à partir de la réponse. S’il n’y a
+rien à répondre, utilisez [`ALERT`](/fr/core/builtins/events/alert).
+
+## Exemple
 
 ```js
 ON("blur", "amount", function () {
+  if ($amount <= 1000) return
   MESSAGEBOX(
     {
-      title: "Confirm",
-      message: "Apply this value?",
-      buttons: [
-        { id: "apply", label: "Apply" },
-        { id: "cancel", label: "Cancel" },
-      ],
-      input: true,
-      placeholder: "Optional note",
-      context: { original: $amount },
+      title: "That's a large amount",
+      message: "Is it right?",
+      buttons: ["Yes", "No"],
     },
     function (reply) {
-      if (!reply.cancelled && reply.value === "apply") {
-        SETVALUE("amount", reply.context.original)
-      }
+      if (reply.value === "No") SETVALUE("amount", null)
     },
   )
 })
 ```
 
-## Options
+La première fonction pose la question. La deuxième s’exécute une fois, à la réponse. Dans celle-ci, `$amount` et les
+autres champs ont les réponses de ce moment-là.
 
-`MESSAGEBOX(options, callback)`
+## Paramètres
 
-- `title`, `message`: string.
-- `buttons`: `string[]` | `{ id, label }[]`.
-- `input`: boolean; `placeholder`: string.
-- `context`: portable object.
+- question : objet
+- callback : fonction, qui reçoit la réponse
 
-Utilisez des identifiants de bouton stables pour traduire les libellés. Un bouton texte utilise ce texte comme identifiant et libellé.
+| Dans la question   | Ce que c’est                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `title`, `message` | Les textes                                                                          |
+| `buttons`          | Leurs textes. Sans eux, il y en a un, **OK**                                        |
+| `input`            | `true` ajoute une zone de texte                                                     |
+| `placeholder`      | Une indication dans cette zone                                                      |
+| `context`          | Un objet à vous, qui [revient avec la réponse](#garder-quelque-chose-pour-la-suite) |
 
-Le résultat contient `value`, `input`, `cancelled` et une copie défensive de `context`. La fermeture du dialogue définit `cancelled` à true.
+| Dans la réponse | Ce que c’est                                              |
+| --------------- | --------------------------------------------------------- |
+| `value`         | Le bouton choisi, ou `null` si la question a été fermée   |
+| `input`         | Le texte écrit, ou `null` sans zone de texte              |
+| `cancelled`     | `true` si la question a été fermée sans choisir de bouton |
+| `context`       | Votre objet                                               |
 
-## Durée de vie
+Si votre formulaire est en plusieurs langues, donnez aussi un `id` à chaque bouton. `value` est alors l’`id`, quel que
+soit le texte du bouton :
 
-Les rappels s’exécutent dans de nouveaux contextes gérés et ne capturent pas les variables locales externes. Placez dans `context` les valeurs qui doivent survivre au gestionnaire initial.
+```js
+buttons: [
+  { id: "yes", label: "Sí" },
+  { id: "no", label: "No" },
+]
+```
 
-Le lot initial se termine avant la lecture des valeurs par le rappel. Fermer une question n’annule pas les écritures précédentes. Les éditeurs fermés, changements de mode et requêtes périmées rejettent les réponses ultérieures.
+## Valeur renvoyée
 
-Les applications présentent des opérations sérialisables puis appellent `engine.resolveUIRequest(requestId, response)`. Le résultat détaillé est identique à celui de `triggerDetailed()`. Appliquez ses opérations dans le flux géré actif ; ne placez pas la réponse derrière le traitement qui l’attend. `engine.cancelUIRequests()` invalide les questions en attente. Les deux méthodes de déclenchement restent synchrones.
+Le descripteur de l’opération (utilisé par les clients).
 
-Les questions sont interdites pendant la validation et la fermeture. `blur` se déclenche toujours quand le champ compatible perd le focus ; MESSAGEBOX ne filtre jamais silencieusement les appels de l’auteur. BuildingPlan vérifie séparément que la valeur a changé et est valide.
+## Garder quelque chose pour la suite
+
+form0 exécute la deuxième fonction à part. Elle peut lire les champs, mais `event` et les `const` de la première n’y sont
+plus. Mettez ce dont vous avez besoin dans `context` :
+
+```js
+ON("change", "rooms", function (event) {
+  if (event.action !== "remove") return
+  MESSAGEBOX(
+    {
+      title: "Why did you remove it?",
+      buttons: ["Save"],
+      input: true,
+      context: { row: event.affectedInstancePath[0].index + 1 },
+    },
+    function (reply) {
+      if (!reply.cancelled) SETVALUE("note", "Row " + reply.context.row + ": " + reply.input)
+    },
+  )
+})
+```
+
+## Remarques
+
+- Ce que la première fonction fait d’autre, comme un `SETVALUE`, a lieu avant l’affichage de la question. Cela reste,
+  même si la question est fermée.
+- La deuxième fonction peut poser une autre question.
+- Vous ne pouvez pas poser de question pendant que form0 vérifie ou ferme le formulaire. Voir
+  [Ce qui fonctionne dans chaque événement](/fr/core/builtins/events-overview#ce-qui-fonctionne-dans-chaque-événement).
+- Si vous utilisez seulement `form0-core`, c’est votre application qui affiche la question. Voir
+  [Afficher une question sans renderer](/fr/core/engine/events-operations#afficher-une-question-sans-renderer).
+
+## Essayez
+
+Il vous faut [form0-cli](/fr/cli/install-update). Toutes les pages des builtins d’événements
+utilisent le même formulaire de test.
+
+1. Téléchargez le formulaire et démarrez l’aperçu :
+
+   ```bash
+   curl -o event-builtins.json https://docs.form0.dev/examples/event-builtins.form0.json
+   form0 serve event-builtins.json
+   ```
+
+1. Ouvrez `http://localhost:3030`.
+
+1. Saisissez `5000` dans **Amount** et appuyez sur **Tab**. La question s’ouvre.
+
+1. Cliquez sur **No**. **Amount** est de nouveau vide.

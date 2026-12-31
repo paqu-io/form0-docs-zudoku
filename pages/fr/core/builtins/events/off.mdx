@@ -1,11 +1,12 @@
 ---
 title: OFF
-description: Supprime des gestionnaires d’événements.
+description: Arrête le code que ON exécute.
 ---
 
 <PageBadges />
 
-Supprime des gestionnaires d’événements.
+Votre code s’exécute chaque fois que son événement se produit. `OFF` l’arrête, jusqu’à la prochaine ouverture du
+formulaire.
 
 ## Exemple
 
@@ -13,11 +14,18 @@ Supprime des gestionnaires d’événements.
 OFF("change", "city")
 ```
 
+Cela arrête toutes les fonctions qui attendent un changement de `city`. `OFF("change")` n’arrête que celles qui n’ont pas
+de champ : celles de `city` s’exécutent toujours.
+
+Pour n’en arrêter qu’une, donnez aussi sa fonction : `OFF("change", "city", warn)`. Cela fonctionne là où votre code peut
+voir `warn`, à côté de son `ON`. form0 exécute la fonction de chaque événement à part : dans une autre, `warn` n’existe
+pas.
+
 ## Paramètres
 
-- eventType : chaîne
-- fieldKeyOrCallback : chaîne|fonction (facultatif)
-- callback : fonction (facultative)
+- event : chaîne, l’un [des 19](/fr/core/builtins/events-overview#tous-les-événements)
+- field : chaîne (facultatif), comme dans `ON`
+- callback : fonction (facultative), pour n’arrêter que celle-là
 
 ## Valeur renvoyée
 

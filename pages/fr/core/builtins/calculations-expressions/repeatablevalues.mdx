@@ -1,0 +1,61 @@
+---
+title: REPEATABLEVALUES
+description: Vous donne les réponses d’un champ sur toutes les lignes d’une section répétable, sous forme de liste.
+---
+
+<PageBadges />
+
+Pour un total, il y a [`REPEATABLESUM`](/fr/core/builtins/calculations-expressions/repeatablesum). Pour tout le reste sur
+les [lignes](/fr/core/fields/containers#repeatablesection), comme le prix le plus haut ou combien sont cassées,
+`REPEATABLEVALUES` vous donne les réponses sous forme de liste, et vous continuez en JavaScript.
+
+## Exemple
+
+```js
+REPEATABLEVALUES($items, "price")
+```
+
+Avec trois articles, dont le deuxième sans prix, cela donne `[10, null, 30]`. Il y a une valeur par ligne, dans leur
+ordre.
+
+| Pour savoir          | Écrivez                                                                          |
+| -------------------- | -------------------------------------------------------------------------------- |
+| Combien de lignes    | `REPEATABLEVALUES($items, "price").length`                                       |
+| Le prix le plus haut | `Math.max(...REPEATABLEVALUES($items, "price"))`                                 |
+| Combien sont cassées | `REPEATABLEVALUES($items, "state").filter((state) => state === "broken").length` |
+
+Pour le prix le plus bas ou la moyenne, retirez d’abord les réponses vides. JavaScript compte `null` comme 0, donc le prix
+le plus bas serait 0 :
+
+```js
+const prices = REPEATABLEVALUES($items, "price").filter((price) => price !== null)
+SETRESULT(Math.min(...prices))
+```
+
+Et la moyenne :
+
+```js
+const prices = REPEATABLEVALUES($items, "price").filter((price) => price !== null)
+SETRESULT(REPEATABLESUM($items, "price") / prices.length)
+```
+
+## Paramètres
+
+- section : `$` et le `data_name` d’une section répétable
+- field : chaîne, le `data_name` d’un champ de ses lignes
+
+## Valeur renvoyée
+
+Une liste avec un élément par ligne, ou `[]` sans lignes. Son contenu dépend du champ :
+
+| Champ                                                                    | Pour chaque ligne                                                |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `TextField`, `NumericField`, `DateField`, `TimeField`, `CalculatedField` | Sa valeur, ou `null`                                             |
+| `SingleChoiceField`, `BooleanField`                                      | Le `value` du choix, le texte d’une réponse « autre », ou `null` |
+| `MultiChoiceField`                                                       | Une liste de ceux-ci, comme `["red", "blue"]`, ou `[]`           |
+| `FormLinkField`                                                          | Les enregistrements liés, comme `[{ record_id: "R1" }]`, ou `[]` |
+
+Les autres types, comme les photos et les libellés, ne fonctionnent pas ici.
+
+Les [remarques de `REPEATABLESUM`](/fr/core/builtins/calculations-expressions/repeatablesum#remarques) valent aussi pour
+celle-ci.

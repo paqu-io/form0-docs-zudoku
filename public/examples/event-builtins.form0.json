@@ -3,7 +3,7 @@
     "name": "Event builtins",
     "description": null,
     "events": {
-      "code": "ON(\"change\", \"city\", function () {\n  ALERT(\"City changed\", \"Check the delivery address.\")\n})\n\nON(\"change\", \"amount\", function () {\n  SETVALUE(\"note\", \"Amount is \" + $amount)\n})\n\nON(\"change\", \"mute\", function () {\n  OFF(\"change\", \"city\")\n})\n\nON(\"validate-record\", function () {\n  if ($amount < 4) INVALID(\"Amount must be at least four.\")\n})\n"
+      "code": "ON(\"change\", \"city\", function () {\n  ALERT(\"City changed\", \"Check the delivery address.\")\n})\n\nON(\"change\", \"amount\", function () {\n  SETVALUE(\"note\", \"Amount is \" + $amount)\n})\n\nON(\"change\", \"mute\", function () {\n  OFF(\"change\", \"city\")\n})\n\nON(\"validate-record\", function () {\n  if ($amount < 4) INVALID(\"Amount must be at least four.\")\n})\n\nON(\"blur\", \"amount\", function () {\n  if ($amount <= 1000) return\n  MESSAGEBOX(\n    { title: \"That's a large amount\", message: \"Is it right?\", buttons: [\"Yes\", \"No\"] },\n    function (reply) {\n      if (reply.value === \"No\") SETVALUE(\"amount\", null)\n    },\n  )\n})\n"
     },
     "elements": [
       {

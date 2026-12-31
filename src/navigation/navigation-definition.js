@@ -20,6 +20,8 @@ const calculationDocs = [
   ["cos", "COS"],
   ["sin", "SIN"],
   ["round", "ROUND"],
+  ["repeatablesum", "REPEATABLESUM"],
+  ["repeatablevalues", "REPEATABLEVALUES"],
   ["dateadd", "DATEADD", { badge: { label: "New", color: "purple" } }],
   ["days", "DAYS", { badge: { label: "New", color: "purple" } }],
   ["upper", "UPPER"],

@@ -1,11 +1,12 @@
 ---
 title: ON
-description: Registra un manejador de eventos.
+description: Ejecuta tu código cuando ocurre algo en el formulario.
 ---
 
 <PageBadges />
 
-Registra un manejador de eventos.
+`ON` espera a que ocurra algo en el formulario y entonces ejecuta tu código. Funciona con
+[los 19 eventos](/es/core/builtins/events-overview#todos-los-eventos).
 
 ## Ejemplo
 
@@ -13,13 +14,23 @@ Registra un manejador de eventos.
 ON("change", "city", function (event) {
   ALERT("City changed")
 })
+
+ON("load-record", function () {
+  ALERT("Before you start", "Check your safety equipment.")
+})
 ```
+
+La primera se ejecuta cuando alguien cambia `city`. La segunda no tiene campo, porque es de todo el formulario: se
+ejecuta cuando se abre.
+
+Si no pones el campo en un evento que lo tiene, como `change`, tu código se ejecuta para todos los campos, y
+`event.fieldKey` dice cuál es. También puedes usar `ON` más de una vez para el mismo evento. Se ejecutan todas.
 
 ## Parámetros
 
-- eventType: cadena
-- fieldKeyOrCallback: cadena|función
-- callback: función (opcional)
+- event: cadena, uno de los 19
+- field: cadena (opcional), el `data_name` de un campo, o de una sección repetible para los eventos de sus filas
+- callback: función, que recibe [el evento](/es/core/engine/events-operations#qué-puede-leer-un-manejador)
 
 ## Devuelve
 

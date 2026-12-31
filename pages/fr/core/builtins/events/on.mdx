@@ -1,11 +1,12 @@
 ---
 title: ON
-description: Enregistre un gestionnaire d’événement.
+description: Exécute votre code quand quelque chose se passe dans le formulaire.
 ---
 
 <PageBadges />
 
-Enregistre un gestionnaire d’événement.
+`ON` attend que quelque chose se passe dans le formulaire, puis exécute votre code. Il fonctionne avec
+[les 19 événements](/fr/core/builtins/events-overview#tous-les-événements).
 
 ## Exemple
 
@@ -13,13 +14,24 @@ Enregistre un gestionnaire d’événement.
 ON("change", "city", function (event) {
   ALERT("City changed")
 })
+
+ON("load-record", function () {
+  ALERT("Before you start", "Check your safety equipment.")
+})
 ```
+
+La première s’exécute quand quelqu’un change `city`. La deuxième n’a pas de champ, car elle concerne tout le formulaire :
+elle s’exécute à son ouverture.
+
+Si vous omettez le champ d’un événement qui en a un, comme `change`, votre code s’exécute pour tous les champs, et
+`event.fieldKey` dit lequel. Vous pouvez aussi utiliser `ON` plusieurs fois pour le même événement. Toutes les fonctions
+s’exécutent.
 
 ## Paramètres
 
-- eventType : chaîne
-- fieldKeyOrCallback : chaîne|fonction
-- callback : fonction (facultative)
+- event : chaîne, l’un des 19
+- field : chaîne (facultatif), le `data_name` d’un champ, ou d’une section répétable pour les événements de ses lignes
+- callback : fonction, qui reçoit [l’événement](/fr/core/engine/events-operations#ce-quun-gestionnaire-peut-lire)
 
 ## Valeur renvoyée
 

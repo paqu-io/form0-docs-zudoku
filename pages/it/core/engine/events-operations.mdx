@@ -246,8 +246,25 @@ Metti l'inizializzazione che deve essere eseguita a ogni inizio di modifica in u
 `new-record` o `edit-record`, non in `load-record`. Gli helper che la tua applicazione passa al
 motore possono avere effetti collaterali propri, che form0 non può annullare.
 
-## MESSAGEBOX
+## Mostrare una domanda senza un renderer
 
-L’applicazione mostra la domanda. Il callback viene eseguito una volta con i valori attuali quando arriva una risposta valida. I callback vengono eseguiti in nuovi ambiti gestiti e non catturano variabili locali esterne. Inserisci in `context` i valori che devono sopravvivere al gestore originale. Le applicazioni presentano operazioni serializzabili, poi chiamano `engine.resolveUIRequest(requestId, response)`. Il risultato dettagliato è lo stesso di `triggerDetailed()`. Applica le operazioni nel flusso gestito attivo; non accodare la risposta dietro il dispatch che la sta aspettando. `engine.cancelUIRequests()` invalida le domande pendenti. Entrambi i metodi di dispatch restano sincroni.
+I binding e l'anteprima della CLI mostrano per te le domande di [`MESSAGEBOX`](/it/core/builtins/events/messagebox). Se usi
+form0-core direttamente, lo fa la tua applicazione. La domanda è una delle operazioni, e con `requestId` le rispondi:
 
-[MESSAGEBOX](/core/builtins/events/messagebox)
+```js
+const { operations } = engine.triggerDetailed("blur", "amount")
+const question = operations.find(({ operation }) => operation === "MESSAGEBOX")
+// question.params: { requestId, title, message, buttons: [{ id, label }], input, placeholder }
+
+const answered = engine.resolveUIRequest(question.params.requestId, { value: "No" })
+// answered.operations: [{ operation: "SETVALUE", … }]
+```
+
+1. Applica prima le altre operazioni, poi mostra la domanda.
+1. Dai la risposta: `value` è l'`id` del pulsante. Se la domanda ha `input: true`, aggiungi `input`, il testo che hanno
+   scritto. Se l'hanno chiusa, dai `{ cancelled: true }`.
+1. Applica `answered.operations` come quelle di qualsiasi evento. Tra loro può esserci un'altra domanda.
+
+Ogni domanda accetta una risposta. Finisce anche quando invii un `change` del suo campo, o un evento di annullamento o di
+chiusura. Una risposta che arriva dopo non cambia niente, e `issues` dice perché. Per far finire tu tutte le domande aperte,
+chiama `engine.cancelUIRequests()`.

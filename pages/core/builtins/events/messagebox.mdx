@@ -1,54 +1,114 @@
 ---
 title: MESSAGEBOX
-description: Managed questions with buttons and optional text input.
+description: Asks a question with buttons, and runs your code with the answer.
 ---
 
 <PageBadges />
 
-The host shows the question. The callback runs once with current field values when a valid reply arrives.
+Someone enters 5000 where most people enter 50. It may be right, so you don't want to stop them, only to ask. `MESSAGEBOX`
+shows a question with buttons, and your code goes on from the answer. If there's nothing to answer, use
+[`ALERT`](/core/builtins/events/alert).
+
+## Example
 
 ```js
 ON("blur", "amount", function () {
+  if ($amount <= 1000) return
   MESSAGEBOX(
     {
-      title: "Confirm",
-      message: "Apply this value?",
-      buttons: [
-        { id: "apply", label: "Apply" },
-        { id: "cancel", label: "Cancel" },
-      ],
-      input: true,
-      placeholder: "Optional note",
-      context: { original: $amount },
+      title: "That's a large amount",
+      message: "Is it right?",
+      buttons: ["Yes", "No"],
     },
     function (reply) {
-      if (!reply.cancelled && reply.value === "apply") {
-        SETVALUE("amount", reply.context.original)
-      }
+      if (reply.value === "No") SETVALUE("amount", null)
     },
   )
 })
 ```
 
-## Options
+The first function asks. The second runs once, when they answer. In it, `$amount` and the other fields have the answers
+of that moment.
 
-`MESSAGEBOX(options, callback)`
+## Parameters
 
-- `title`, `message`: string.
-- `buttons`: `string[]` | `{ id, label }[]`.
-- `input`: boolean; `placeholder`: string.
-- `context`: portable object.
+- question: object
+- callback: function, which receives the answer
 
-Use stable button IDs when labels are translated. String buttons use the string as both ID and label.
+| In the question    | What it is                                                                        |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `title`, `message` | The texts                                                                         |
+| `buttons`          | Their texts. Without them there's one, **OK**                                     |
+| `input`            | `true` adds a box to write in                                                     |
+| `placeholder`      | A hint in that box                                                                |
+| `context`          | An object of yours, which [comes back with the answer](#keep-something-for-later) |
 
-The result contains `value`, `input`, `cancelled` and a defensive copy of `context`. Dismissal sets `cancelled` to true.
+| In the answer | What it is                                          |
+| ------------- | --------------------------------------------------- |
+| `value`       | The button they chose, or `null` if they closed it  |
+| `input`       | What they wrote, or `null` without a box            |
+| `cancelled`   | `true` if they closed the question without a button |
+| `context`     | Your object                                         |
 
-## Lifetime
+If your form is in more than one language, give each button an `id` too. Then `value` is the `id`, whatever the button
+says:
 
-Callbacks run in fresh managed scopes and cannot capture outer local variables. Put values that must survive the original handler in `context`.
+```js
+buttons: [
+  { id: "yes", label: "Sí" },
+  { id: "no", label: "No" },
+]
+```
 
-The original batch settles before the callback reads values. Dismissing a question does not undo earlier writes. Closed editors, changed modes and stale requests reject later replies.
+## Returns
 
-Custom hosts present serializable operations, then call `engine.resolveUIRequest(requestId, response)`. It returns the same detailed result as `triggerDetailed()`. Apply its operations through the active managed flow; do not queue the reply behind the dispatch waiting for it. `engine.cancelUIRequests()` invalidates pending questions. Both event dispatch methods remain synchronous.
+Operation descriptor (used by clients).
 
-Questions are unavailable in validation and close handlers. `blur` still fires whenever focus leaves a supported field; authored calls are never silently filtered by MESSAGEBOX. BuildingPlan uses a separate internal changed-value and validation guard.
+## Keep something for later
+
+form0 runs the second function on its own. It can read the fields, but `event` and any `const` of the first one aren't
+there any more. Put what you need in `context`:
+
+```js
+ON("change", "rooms", function (event) {
+  if (event.action !== "remove") return
+  MESSAGEBOX(
+    {
+      title: "Why did you remove it?",
+      buttons: ["Save"],
+      input: true,
+      context: { row: event.affectedInstancePath[0].index + 1 },
+    },
+    function (reply) {
+      if (!reply.cancelled) SETVALUE("note", "Row " + reply.context.row + ": " + reply.input)
+    },
+  )
+})
+```
+
+## Notes
+
+- What else the first function does, such as a `SETVALUE`, happens before the question shows. It stays, even if they
+  close the question.
+- The second function can ask another question.
+- You can't ask while form0 checks or closes the form. See
+  [What works inside each event](/core/builtins/events-overview#what-works-inside-each-event).
+- With `form0-core` alone, your application shows the question. See
+  [Show a question without a renderer](/core/engine/events-operations#show-a-question-without-a-renderer).
+
+## Try it
+
+You need [form0-cli](/cli/install-update). All event builtin pages use the same test form.
+
+1. Download the form and start the preview:
+
+   ```bash
+   curl -o event-builtins.json https://docs.form0.dev/examples/event-builtins.form0.json
+   form0 serve event-builtins.json
+   ```
+
+1. Open `http://localhost:3030`.
+
+1. Enter `5000` in **Amount** and press **Tab**. The question opens.
+
+1. Click **No**. **Amount** is empty again.

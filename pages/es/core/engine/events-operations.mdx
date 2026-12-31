@@ -246,8 +246,26 @@ Pon la inicialización que debe ejecutarse siempre que empieza la edición en un
 `new-record` o `edit-record`, no en `load-record`. Los helpers que tu aplicación pasa al motor
 pueden tener sus propios efectos secundarios, que form0 no puede deshacer.
 
-## MESSAGEBOX
+## Mostrar una pregunta sin un renderer
 
-La aplicación muestra la pregunta. La función de respuesta se ejecuta una vez con los valores actuales cuando llega una respuesta válida. Las funciones se ejecutan en ámbitos gestionados nuevos y no capturan variables locales externas. Guarda en `context` los valores que deban sobrevivir al manejador original. Las aplicaciones presentan operaciones serializables y llaman a `engine.resolveUIRequest(requestId, response)`. Devuelve el mismo resultado detallado que `triggerDetailed()`. Aplica sus operaciones en el flujo gestionado activo; no pongas la respuesta detrás del despacho que la espera. `engine.cancelUIRequests()` invalida las preguntas pendientes. Ambos métodos de despacho siguen siendo síncronos.
+Los bindings y la vista previa de la CLI muestran por ti las preguntas de
+[`MESSAGEBOX`](/es/core/builtins/events/messagebox). Si usas form0-core directamente, lo hace tu aplicación. La pregunta es
+una de las operaciones, y con `requestId` la respondes:
 
-[MESSAGEBOX](/core/builtins/events/messagebox)
+```js
+const { operations } = engine.triggerDetailed("blur", "amount")
+const question = operations.find(({ operation }) => operation === "MESSAGEBOX")
+// question.params: { requestId, title, message, buttons: [{ id, label }], input, placeholder }
+
+const answered = engine.resolveUIRequest(question.params.requestId, { value: "No" })
+// answered.operations: [{ operation: "SETVALUE", … }]
+```
+
+1. Aplica antes las demás operaciones, y después muestra la pregunta.
+1. Da la respuesta: `value` es el `id` del botón. Si la pregunta tiene `input: true`, añade `input`, el texto que
+   escribieron. Si la cerraron, da `{ cancelled: true }`.
+1. Aplica `answered.operations` como las de cualquier evento. Entre ellas puede haber otra pregunta.
+
+Cada pregunta admite una respuesta. También termina cuando envías un `change` de su campo, o un evento de cancelar o de
+cerrar. Una respuesta que llega más tarde no cambia nada, e `issues` dice por qué. Para terminar tú todas las preguntas
+abiertas, llama a `engine.cancelUIRequests()`.

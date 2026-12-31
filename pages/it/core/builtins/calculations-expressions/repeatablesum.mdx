@@ -1,0 +1,57 @@
+---
+title: REPEATABLESUM
+description: Somma un campo in tutte le righe di una sezione ripetibile.
+---
+
+<PageBadges />
+
+Un ordine ha una [riga](/it/core/fields/containers#repeatablesection) per ogni articolo, e vuoi il totale. `REPEATABLESUM`
+somma un campo in tutte le righe.
+
+## Esempio
+
+```js
+REPEATABLESUM($items, "price")
+```
+
+`$items` è la sezione ripetibile, e `"price"` è il campo da sommare in ognuna delle sue righe.
+
+Se ogni riga ha anche una quantità, prima moltiplica. Aggiungi alla riga un campo calcolato, come `line_total`:
+
+```js
+$price * $quantity
+```
+
+Poi somma quello, in un campo calcolato del modulo:
+
+```js
+REPEATABLESUM($items, "line_total")
+```
+
+## Parametri
+
+- section: `$` e il `data_name` di una sezione ripetibile
+- field: stringa, il `data_name` di un `NumericField` o di un `CalculatedField` delle sue righe
+
+## Valore restituito
+
+Il totale, come numero. Le righe in cui il campo è vuoto non contano, e senza righe il totale è `0`.
+
+Se un campo calcolato dà un testo in una delle righe, come `"30 euro"`, il totale non c'è. Anche la risposta di un campo
+di scelta è un testo, persino `"5"`. Per sommare dei voti, trasforma ognuno in un numero in un campo calcolato della riga,
+con `Number(CHOICEVALUE($rating))`.
+
+## Note
+
+Valgono anche per [`REPEATABLEVALUES`](/it/core/builtins/calculations-expressions/repeatablevalues):
+
+- **Scrivi i due nomi per esteso.** form0 li cerca prima di fare il calcolo, quindi un nome in una variabile non funziona,
+  e nemmeno una chiamata dentro `EVAL`.
+- **Le righe dentro le righe contano.** Nel modulo, `REPEATABLESUM($defects, "cost")` somma i difetti di tutte le stanze.
+  In una stanza, solo i suoi.
+- **Le righe nascoste contano** anche loro.
+- **Funziona solo nei calcoli.** In un evento, leggi invece il campo calcolato, come `$total`.
+- **Una riga può usarla**, per esempio per la sua parte del totale. Le righe che nessuno apre vengono
+  [ricalcolate all'invio](/it/bindings/values-saving#righe-da-ricalcolare).
+- Se usi solo `form0-core`, chiama
+  [`createRecordEvaluator()`](/it/core/engine/evaluation-cycle#valutare-un-record-completo), che vede il record intero.

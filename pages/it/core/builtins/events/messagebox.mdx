@@ -1,54 +1,115 @@
 ---
 title: MESSAGEBOX
-description: Domande gestite con pulsanti e testo facoltativo.
+description: Fa una domanda con dei pulsanti ed esegue il tuo codice con la risposta.
 ---
 
 <PageBadges />
 
-L’applicazione mostra la domanda. Il callback viene eseguito una volta con i valori attuali quando arriva una risposta valida.
+Qualcuno inserisce 5000 dove quasi tutti inseriscono 50. Può essere giusto, quindi non vuoi impedirlo, solo chiedere.
+`MESSAGEBOX` mostra una domanda con dei pulsanti, e il tuo codice continua dalla risposta. Se non c'è niente a cui
+rispondere, usa [`ALERT`](/it/core/builtins/events/alert).
+
+## Esempio
 
 ```js
 ON("blur", "amount", function () {
+  if ($amount <= 1000) return
   MESSAGEBOX(
     {
-      title: "Confirm",
-      message: "Apply this value?",
-      buttons: [
-        { id: "apply", label: "Apply" },
-        { id: "cancel", label: "Cancel" },
-      ],
-      input: true,
-      placeholder: "Optional note",
-      context: { original: $amount },
+      title: "That's a large amount",
+      message: "Is it right?",
+      buttons: ["Yes", "No"],
     },
     function (reply) {
-      if (!reply.cancelled && reply.value === "apply") {
-        SETVALUE("amount", reply.context.original)
-      }
+      if (reply.value === "No") SETVALUE("amount", null)
     },
   )
 })
 ```
 
-## Opzioni
+La prima funzione fa la domanda. La seconda viene eseguita una volta, alla risposta. Al suo interno, `$amount` e gli altri
+campi hanno le risposte di quel momento.
 
-`MESSAGEBOX(options, callback)`
+## Parametri
 
-- `title`, `message`: string.
-- `buttons`: `string[]` | `{ id, label }[]`.
-- `input`: boolean; `placeholder`: string.
-- `context`: portable object.
+- question: oggetto
+- callback: funzione, che riceve la risposta
 
-Usa identificatori stabili per tradurre le etichette. Un pulsante testuale usa il testo sia come identificatore sia come etichetta.
+| Nella domanda      | Che cos'è                                                                  |
+| ------------------ | -------------------------------------------------------------------------- |
+| `title`, `message` | I testi                                                                    |
+| `buttons`          | I loro testi. Senza, ce n'è uno, **OK**                                    |
+| `input`            | `true` aggiunge una casella in cui scrivere                                |
+| `placeholder`      | Un suggerimento in quella casella                                          |
+| `context`          | Un tuo oggetto, che [torna con la risposta](#conservare-qualcosa-per-dopo) |
 
-Il risultato contiene `value`, `input`, `cancelled` e una copia difensiva di `context`. La chiusura del dialogo imposta `cancelled` a true.
+| Nella risposta | Che cos'è                                                     |
+| -------------- | ------------------------------------------------------------- |
+| `value`        | Il pulsante scelto, o `null` se hanno chiuso la domanda       |
+| `input`        | Quello che hanno scritto, o `null` senza casella              |
+| `cancelled`    | `true` se hanno chiuso la domanda senza scegliere un pulsante |
+| `context`      | Il tuo oggetto                                                |
 
-## Durata
+Se il tuo modulo è in più lingue, dai anche un `id` a ogni pulsante. Così `value` è l'`id`, qualunque cosa dica il
+pulsante:
 
-I callback vengono eseguiti in nuovi ambiti gestiti e non catturano variabili locali esterne. Inserisci in `context` i valori che devono sopravvivere al gestore originale.
+```js
+buttons: [
+  { id: "yes", label: "Sí" },
+  { id: "no", label: "No" },
+]
+```
 
-Il lotto originale termina prima che il callback legga i valori. Chiudere una domanda non annulla le scritture precedenti. Editor chiusi, cambi di modalità e richieste scadute rifiutano risposte successive.
+## Valore restituito
 
-Le applicazioni presentano operazioni serializzabili, poi chiamano `engine.resolveUIRequest(requestId, response)`. Il risultato dettagliato è lo stesso di `triggerDetailed()`. Applica le operazioni nel flusso gestito attivo; non accodare la risposta dietro il dispatch che la sta aspettando. `engine.cancelUIRequests()` invalida le domande pendenti. Entrambi i metodi di dispatch restano sincroni.
+Il descrittore dell’operazione (utilizzato dai client).
 
-Le domande non sono disponibili nei gestori di validazione e chiusura. `blur` continua a scattare quando un campo supportato perde il focus; MESSAGEBOX non filtra mai silenziosamente le chiamate dell’autore. BuildingPlan verifica separatamente che il valore sia cambiato e valido.
+## Conservare qualcosa per dopo
+
+form0 esegue la seconda funzione per conto suo. Può leggere i campi, ma `event` e le `const` della prima non ci sono più.
+Metti quello che ti serve in `context`:
+
+```js
+ON("change", "rooms", function (event) {
+  if (event.action !== "remove") return
+  MESSAGEBOX(
+    {
+      title: "Why did you remove it?",
+      buttons: ["Save"],
+      input: true,
+      context: { row: event.affectedInstancePath[0].index + 1 },
+    },
+    function (reply) {
+      if (!reply.cancelled) SETVALUE("note", "Row " + reply.context.row + ": " + reply.input)
+    },
+  )
+})
+```
+
+## Note
+
+- Quello che la prima funzione fa oltre alla domanda, come un `SETVALUE`, avviene prima che la domanda compaia. E resta,
+  anche se la chiudono.
+- La seconda funzione può fare un'altra domanda.
+- Non puoi fare domande mentre form0 controlla o chiude il modulo. Vedi
+  [Che cosa funziona dentro ogni evento](/it/core/builtins/events-overview#che-cosa-funziona-dentro-ogni-evento).
+- Se usi solo `form0-core`, la domanda la mostra la tua applicazione. Vedi
+  [Mostrare una domanda senza un renderer](/it/core/engine/events-operations#mostrare-una-domanda-senza-un-renderer).
+
+## Prova
+
+Ti serve [form0-cli](/it/cli/install-update). Tutte le pagine dei builtin per gli eventi usano lo
+stesso modulo di prova.
+
+1. Scarica il modulo e avvia l'anteprima:
+
+   ```bash
+   curl -o event-builtins.json https://docs.form0.dev/examples/event-builtins.form0.json
+   form0 serve event-builtins.json
+   ```
+
+1. Apri `http://localhost:3030`.
+
+1. Inserisci `5000` in **Amount** e premi **Tab**. Si apre la domanda.
+
+1. Fai clic su **No**. **Amount** è di nuovo vuoto.
