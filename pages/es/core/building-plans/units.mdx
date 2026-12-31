@@ -1,0 +1,106 @@
+---
+title: Metros, o pies y pulgadas
+description: Muestra un plano en pies y pulgadas, escribe las longitudes como las dices y usa pies cuadrados en un cálculo.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un plano está en metros si no dices otra cosa. Si quienes rellenan tu formulario miden en pies y pulgadas, pon
+`measurement_system` en `imperial`. Va en el formulario, junto a su nombre:
+
+```json
+{
+  "form": {
+    "name": "House survey",
+    "measurement_system": "imperial"
+  }
+}
+```
+
+Esta es la sala de estar de las otras páginas, después de ese cambio:
+
+![La sala de estar con la longitud de cada muro en pies y pulgadas, como 13' 5 7/16"](/core/assets/building-plans/feet.webp)
+
+Solo cambia lo que se ve y lo que se escribe. El registro sigue en metros, así que tus cálculos, tus exportaciones y
+todo lo que lo lea funcionan como antes.
+
+## Lo que se ve
+
+| En la pantalla                                  | `si`, en metros | `imperial`      |
+| ----------------------------------------------- | --------------- | --------------- |
+| Una longitud en el dibujo                       | 4,10            | `13' 5 7/16"`   |
+| Una longitud en un campo, como una altura       | 2,7             | `8' 10 5/16"`   |
+| El espesor de un muro                           | 120 mm          | `4 3/4"`        |
+| La superficie de una habitación                 | 22,91 m²        | 246,7 ft²       |
+| Paso al arrastrar un muro                       | 1 cm            | 1 pulgada       |
+| Una longitud escrita en el dibujo se redondea a | 1 mm            | 1/16 de pulgada |
+
+Esto vale para los campos del propio plano. Si añades un campo numérico a una habitación o a un muro, form0 muestra
+el número tal cual, así que indica la unidad en su etiqueta.
+
+## Escribe una longitud
+
+En el dibujo y en los campos del plano, todo esto funciona:
+
+| Se escribe         | Se obtiene   |
+| ------------------ | ------------ |
+| `12' 6 1/2"`       | `12' 6 1/2"` |
+| `12' 6` o `12 6`   | `12' 6"`     |
+| `150"`             | `12' 6"`     |
+| `12.5`             | `12' 6"`     |
+| `3.8 m` o `380 cm` | `12' 5 5/8"` |
+
+Un número solo va en pies. Para el espesor de un muro va en pulgadas, porque nadie lo da en pies: `4 7/8` y `4.875`
+son los dos `4 7/8"`. La unidad está en la etiqueta del campo, así que se puede comprobar.
+
+Si form0 no puede leer lo que se ha escrito, el campo lo dice y muestra un ejemplo. El plano conserva la última
+longitud que pudo leer.
+
+## Usa pies cuadrados en un cálculo
+
+`$room_area` está en metros cuadrados en todos los formularios. Para mostrar pies cuadrados, multiplícala por 10.764.
+Este es el suelo de
+[Añadir un plano a un formulario](/es/core/building-plans/add-to-a-form#usa-la-superficie-de-una-habitación-en-un-cálculo),
+con un 10 % más, en pies cuadrados:
+
+```js
+SETRESULT(ROUND($room_area * 10.764 * 1.1, 0))
+```
+
+Para nuestra sala de estar son 271 ft². Cambia también la etiqueta del campo, a **Flooring to order (ft²)**.
+
+| Para obtener   | A partir de un valor del registro | Por ejemplo                |
+| -------------- | --------------------------------- | -------------------------- |
+| Pies cuadrados | multiplica por 10.764             | `$room_area * 10.764`      |
+| Pies           | divide entre 0.3048               | `$wall_length / 0.3048`    |
+| Pulgadas       | divide entre 0.0254               | `$wall_thickness / 0.0254` |
+
+Las condiciones y los eventos también leen metros. Para preguntar algo solo sobre las habitaciones de menos de 8 pies
+de altura, compara `room_structural_clear_height` con 2.4384.
+
+## Cambia de idea más adelante
+
+Puedes cambiar el ajuste en un formulario que ya tiene registros. Se abren como antes, en las nuevas unidades, y nada
+de lo que contienen se convierte ni se redondea.
+
+Por eso las medidas de la imagen no son redondas. Dibujamos la casa en metros, y un muro de 4,10 m mide 13' 5 7/16".
+Sigue midiendo exactamente 4,10 m hasta que alguien escribe otra longitud o arrastra el muro.
+
+## Fuera del formulario
+
+- **Los comandos desde tu código** toman un número como metros, muestre lo que muestre el formulario. Para dar pies y
+  pulgadas, escribe un texto con la unidad: `"12 ft 6 in"`. Consulta
+  [Comandos](/es/core/building-plans/commands#longitudes-y-posiciones).
+- **En la terminal**, las medidas se ven como en el formulario, y un número solo va en las unidades del formulario:
+  pies para una longitud, pulgadas para un espesor. Para dar pies y pulgadas en un comando, escribe los signos:
+  `--width 12' 6"`. Consulta [Rellenar formularios](/es/cli/fill-in-forms).
+- **Las [exportaciones](/es/exporters/overview)** están en metros.
+- **Tu propio componente para los campos numéricos**, en React o React Native, recibe un número sin más en la unidad de
+  la etiqueta. Para una altura de `8' 10"` es 8.83. form0 vuelve a pasar a metros lo que el componente devuelve.
+
+<Callout type="info" title="El idioma es otro ajuste">
+  Un formulario puede estar en italiano y en pies, o en inglés y en metros. El idioma lo elige tu
+  aplicación, con la prop [`locale`](/es/bindings/react/form-renderer#locale).
+</Callout>

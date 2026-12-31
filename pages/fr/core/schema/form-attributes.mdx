@@ -446,8 +446,20 @@ celle du schéma. Les brouillons conservent les valeurs acceptées sans dialogue
 
 ## measurement_system
 
-Profil des unités des contrôles système BuildingPlan. Facultatif : `si` (défaut) ou `imperial`. SI affiche les longueurs en mètres et épaisseurs en millimètres ; Imperial utilise pieds et pouces décimaux. Les mesures canoniques restent en mètres ; les réponses numériques ordinaires et sans unité ne changent pas. La langue provient de la prop dynamique `locale`, indépendamment des unités.
+Indique si un [plan](/fr/core/building-plans/overview) s’affiche en mètres, ou en pieds et pouces. Facultatif :
+`si` (par défaut) ou `imperial`.
+
+| Valeur     | Longueurs                  | Épaisseurs        | Surfaces      |
+| ---------- | -------------------------- | ----------------- | ------------- |
+| `si`       | Mètres                     | Millimètres       | Mètres carrés |
+| `imperial` | Pieds et pouces : `8' 10"` | Pouces : `4 7/8"` | Pieds carrés  |
+
+Seuls le dessin et les champs du plan changent. Vos autres champs numériques affichent le nombre tel quel.
+L’enregistrement est toujours en mètres. La langue est un réglage à part : votre application la donne avec `locale`.
+
+[Mètres, ou pieds et pouces](/fr/core/building-plans/units) montre ce que l’on peut saisir, et comment utiliser des
+pieds carrés dans un calcul.
 
 ```json
-{ "form": { "measurement_system": "si" } }
+{ "form": { "measurement_system": "imperial" } }
 ```

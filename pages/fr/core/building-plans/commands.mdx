@@ -95,11 +95,12 @@ form> set #12 door_swing outward --room #2
 
 ## Longueurs et positions
 
-- `x` va vers la droite et `y` vers le bas, en mètres. La première pièce commence souvent à `0 0`.
+- `x` va vers la droite et `y` vers le bas. La première pièce commence souvent à `0 0`.
 - Une pièce se mesure à l’intérieur de ses murs.
 - Un `offset` se mesure depuis l’extrémité gauche du mur, tel que vous le voyez de l’intérieur de la pièce.
-- Vous pouvez écrire une longueur avec son unité, comme `50cm` ou `"12 ft 6 in"`. Sans unité, elle est en mètres. Dans le
-  terminal, une épaisseur sans unité est en millimètres.
+- Vous pouvez écrire une longueur avec son unité, comme `50cm` ou `"12 ft 6 in"`. Sans unité, elle est
+  toujours en mètres dans votre code. Dans le terminal, elle est dans les unités du formulaire : des mètres, et des
+  millimètres pour une épaisseur, ou des [pieds et pouces](/fr/core/building-plans/units).
 
 ## Les envoyer depuis votre code
 

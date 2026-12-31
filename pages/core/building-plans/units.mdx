@@ -1,0 +1,104 @@
+---
+title: Metres, or feet and inches
+description: Show a plan in feet and inches, type lengths the way you say them, and use square feet in a calculation.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+A plan is in metres unless you say otherwise. If the people who fill in your form measure in feet and
+inches, set `measurement_system` to `imperial`. It goes on the form, beside its name:
+
+```json
+{
+  "form": {
+    "name": "House survey",
+    "measurement_system": "imperial"
+  }
+}
+```
+
+This is the living room from the other pages, after that change:
+
+![The living room with the length of each wall in feet and inches, such as 13' 5 7/16"](/core/assets/building-plans/feet.webp)
+
+Only what people see and type changes. The record is still in metres, so your calculations, your exports and
+anything else that reads it work as before.
+
+## What people see
+
+| On the screen                               | `si`, in metres | `imperial`    |
+| ------------------------------------------- | --------------- | ------------- |
+| A length on the drawing                     | 4.10            | `13' 5 7/16"` |
+| A length in a field, like a height          | 2.7             | `8' 10 5/16"` |
+| How thick a wall is                         | 120 mm          | `4 3/4"`      |
+| The area of a room                          | 22.91 m²        | 246.7 ft²     |
+| Dragging a wall moves it by                 | 1 cm            | 1 inch        |
+| A length typed on the drawing is rounded to | 1 mm            | 1/16 inch     |
+
+This is for the plan's own fields. If you add a number field to a room or a wall, form0 shows the number as
+it is, so put the unit in its label.
+
+## Type a length
+
+On the drawing and in the plan's fields, all of these work:
+
+| Someone types       | They get     |
+| ------------------- | ------------ |
+| `12' 6 1/2"`        | `12' 6 1/2"` |
+| `12' 6` or `12 6`   | `12' 6"`     |
+| `150"`              | `12' 6"`     |
+| `12.5`              | `12' 6"`     |
+| `3.8 m` or `380 cm` | `12' 5 5/8"` |
+
+A number on its own is in feet. For the thickness of a wall it's in inches, because nobody gives that in
+feet: `4 7/8` and `4.875` are both `4 7/8"`. The unit is in the field's label, so people can check.
+
+If form0 can't read what someone typed, the field says so and shows an example. The plan keeps the last length
+it could read.
+
+## Use square feet in a calculation
+
+`$room_area` is in square metres in every form. To show square feet, multiply it by 10.764. This is the
+flooring from [Add a plan to a form](/core/building-plans/add-to-a-form#use-a-rooms-area-in-a-calculation),
+with 10% extra, in square feet:
+
+```js
+SETRESULT(ROUND($room_area * 10.764 * 1.1, 0))
+```
+
+For our living room that's 271 ft². Change the field's label too, to **Flooring to order (ft²)**.
+
+| To get      | From a value in the record | For example                |
+| ----------- | -------------------------- | -------------------------- |
+| Square feet | multiply by 10.764         | `$room_area * 10.764`      |
+| Feet        | divide by 0.3048           | `$wall_length / 0.3048`    |
+| Inches      | divide by 0.0254           | `$wall_thickness / 0.0254` |
+
+Conditions and events read metres as well. To ask something only about rooms with a ceiling under 8 feet,
+compare `room_structural_clear_height` with 2.4384.
+
+## Change your mind later
+
+You can change the setting on a form that already has records. They open as before, in the new units, and
+nothing in them is converted or rounded.
+
+That's why the sizes in the picture aren't round. We drew the house in metres, and a wall of 4.10 m is
+13' 5 7/16". It stays exactly 4.10 m until someone types another length or drags the wall.
+
+## Outside the form
+
+- **Commands from your code** take a number as metres, whatever the form shows. To give feet and inches,
+  write a text with the unit: `"12 ft 6 in"`. See [Commands](/core/building-plans/commands#lengths-and-positions).
+- **In the terminal**, sizes are shown as in the form, and a number on its own is in the form's units: feet for a
+  length, inches for a thickness. For feet and inches in a command, write the marks: `--width 12' 6"`. See
+  [Fill in forms](/cli/fill-in-forms).
+- **[Exports](/exporters/overview)** are in metres.
+- **Your own component for number fields**, in React or React Native, gets a plain number in the unit of the
+  label. For a ceiling of `8' 10"` that's 8.83. form0 turns what it gives back into metres.
+
+<Callout type="info" title="Language is a different setting">
+  A form can be in Italian and in feet, or in English and in metres. Your application chooses the
+  language, with the [`locale`](/bindings/react/form-renderer#locale) prop.
+</Callout>

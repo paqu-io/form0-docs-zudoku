@@ -199,6 +199,7 @@ const documentationItems = [
         doc("core/building-plans/doors-and-windows", "Doors and windows"),
         doc("core/building-plans/columns-and-beams", "Columns and beams"),
         doc("core/building-plans/views", "Plan, Front and 3D"),
+        doc("core/building-plans/units", "Metres, or feet and inches"),
         doc("core/building-plans/commands", "Commands"),
         doc("core/building-plans/saved-record", "What a plan saves"),
       ]),

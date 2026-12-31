@@ -445,8 +445,20 @@ Le bozze mantengono valori figli accettati senza dialogo.
 
 ## measurement_system
 
-Profilo delle unità dei controlli di sistema BuildingPlan. Facoltativo: `si` (predefinito) o `imperial`. SI mostra lunghezze in metri e spessori in millimetri; Imperial usa piedi e pollici decimali. Le misure canoniche rimangono metri; i normali valori numerici personalizzati e senza unità non cambiano. La lingua è fornita dinamicamente tramite `locale`, indipendentemente dalle unità.
+Se una [pianta](/it/core/building-plans/overview) si vede in metri, o in piedi e pollici. Facoltativo: `si`
+(predefinito) o `imperial`.
+
+| Valore     | Lunghezze                 | Spessori          | Superfici      |
+| ---------- | ------------------------- | ----------------- | -------------- |
+| `si`       | Metri                     | Millimetri        | Metri quadrati |
+| `imperial` | Piedi e pollici: `8' 10"` | Pollici: `4 7/8"` | Piedi quadrati |
+
+Cambia solo il disegno e i campi della pianta. Gli altri tuoi campi numerici mostrano il numero così com'è. Il
+record è sempre in metri. La lingua è un'impostazione a parte: la dà la tua applicazione con `locale`.
+
+[Metri, o piedi e pollici](/it/core/building-plans/units) mostra che cosa si può digitare e come usare i piedi
+quadrati in un calcolo.
 
 ```json
-{ "form": { "measurement_system": "si" } }
+{ "form": { "measurement_system": "imperial" } }
 ```

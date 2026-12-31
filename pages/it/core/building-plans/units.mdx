@@ -1,0 +1,105 @@
+---
+title: Metri, o piedi e pollici
+description: Mostra una pianta in piedi e pollici, digita le lunghezze come le dici e usa i piedi quadrati in un calcolo.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Una pianta è in metri, se non dici altro. Se chi compila il tuo modulo misura in piedi e pollici, imposta
+`measurement_system` su `imperial`. Va nel modulo, accanto al suo nome:
+
+```json
+{
+  "form": {
+    "name": "House survey",
+    "measurement_system": "imperial"
+  }
+}
+```
+
+Questo è il soggiorno delle altre pagine, dopo la modifica:
+
+![Il soggiorno con la lunghezza di ogni parete in piedi e pollici, come 13' 5 7/16"](/core/assets/building-plans/feet.webp)
+
+Cambia solo quello che le persone vedono e digitano. Il record resta in metri, quindi i tuoi calcoli, le tue
+esportazioni e tutto ciò che lo legge funzionano come prima.
+
+## Che cosa si vede
+
+| Sullo schermo                                     | `si`, in metri | `imperial`      |
+| ------------------------------------------------- | -------------- | --------------- |
+| Una lunghezza sul disegno                         | 4,10           | `13' 5 7/16"`   |
+| Una lunghezza in un campo, come un'altezza        | 2,7            | `8' 10 5/16"`   |
+| Lo spessore di una parete                         | 120 mm         | `4 3/4"`        |
+| La superficie di una stanza                       | 22,91 m²       | 246,7 ft²       |
+| Trascinando una parete, si sposta di              | 1 cm           | 1 pollice       |
+| Una lunghezza digitata sul disegno si arrotonda a | 1 mm           | 1/16 di pollice |
+
+Questo vale per i campi della pianta. Se aggiungi un campo numerico a una stanza o a una parete, form0 mostra il
+numero così com'è, quindi scrivi l'unità nella sua etichetta.
+
+## Digitare una lunghezza
+
+Sul disegno e nei campi della pianta, si può scrivere in tutti questi modi:
+
+| Chi compila digita | Ottiene      |
+| ------------------ | ------------ |
+| `12' 6 1/2"`       | `12' 6 1/2"` |
+| `12' 6` o `12 6`   | `12' 6"`     |
+| `150"`             | `12' 6"`     |
+| `12.5`             | `12' 6"`     |
+| `3.8 m` o `380 cm` | `12' 5 5/8"` |
+
+Un numero da solo è in piedi. Per lo spessore di una parete è in pollici, perché nessuno lo dà in piedi: `4 7/8` e
+`4.875` sono entrambi `4 7/8"`. L'unità è nell'etichetta del campo, così si può controllare.
+
+Se form0 non riesce a leggere quello che è stato digitato, il campo lo dice e mostra un esempio. La pianta tiene
+l'ultima lunghezza che è riuscita a leggere.
+
+## Usare i piedi quadrati in un calcolo
+
+`$room_area` è in metri quadrati in ogni modulo. Per mostrare i piedi quadrati, moltiplicala per 10.764. Questo è il
+pavimento di [Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form#usare-la-superficie-di-una-stanza-in-un-calcolo),
+con il 10% in più, in piedi quadrati:
+
+```js
+SETRESULT(ROUND($room_area * 10.764 * 1.1, 0))
+```
+
+Per il nostro soggiorno sono 271 ft². Cambia anche l'etichetta del campo, in **Flooring to order (ft²)**.
+
+| Per ottenere   | Da un valore del record | Per esempio                |
+| -------------- | ----------------------- | -------------------------- |
+| Piedi quadrati | moltiplica per 10.764   | `$room_area * 10.764`      |
+| Piedi          | dividi per 0.3048       | `$wall_length / 0.3048`    |
+| Pollici        | dividi per 0.0254       | `$wall_thickness / 0.0254` |
+
+Anche le condizioni e gli eventi leggono metri. Per chiedere qualcosa solo sulle stanze alte meno di 8 piedi,
+confronta `room_structural_clear_height` con 2.4384.
+
+## Cambiare idea più tardi
+
+Puoi cambiare l'impostazione di un modulo che ha già dei record. Si aprono come prima, nelle nuove unità, e niente al
+loro interno viene convertito o arrotondato.
+
+Ecco perché le misure nell'immagine non sono tonde. Abbiamo disegnato la casa in metri, e una parete di 4,10 m è
+13' 5 7/16". Resta esattamente di 4,10 m finché qualcuno non digita un'altra lunghezza o trascina la parete.
+
+## Fuori dal modulo
+
+- **I comandi dal tuo codice** prendono un numero come metri, qualunque cosa mostri il modulo. Per dare piedi e
+  pollici, scrivi un testo con l'unità: `"12 ft 6 in"`. Vedi
+  [Comandi](/it/core/building-plans/commands#lunghezze-e-posizioni).
+- **Nel terminale**, le misure si vedono come nel modulo, e un numero da solo è nelle unità del modulo: piedi per una
+  lunghezza, pollici per uno spessore. Per piedi e pollici in un comando, scrivi i segni: `--width 12' 6"`. Vedi
+  [Compilare i moduli](/it/cli/fill-in-forms).
+- **Le [esportazioni](/it/exporters/overview)** sono in metri.
+- **Un tuo componente per i campi numerici**, in React o React Native, riceve un numero semplice nell'unità
+  dell'etichetta. Per un'altezza di `8' 10"` è 8.83. form0 riporta in metri quello che il componente restituisce.
+
+<Callout type="info" title="La lingua è un'altra impostazione">
+  Un modulo può essere in italiano e in piedi, o in inglese e in metri. La lingua la sceglie la tua
+  applicazione, con la prop [`locale`](/it/bindings/react/form-renderer#locale).
+</Callout>

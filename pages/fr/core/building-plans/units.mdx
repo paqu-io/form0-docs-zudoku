@@ -1,0 +1,108 @@
+---
+title: Mètres, ou pieds et pouces
+description: Affichez un plan en pieds et pouces, saisissez les longueurs comme vous les dites et utilisez des pieds carrés dans un calcul.
+---
+
+<PageBadges />
+
+import { Callout } from "zudoku/ui/Callout"
+
+Un plan est en mètres, sauf indication contraire. Si les personnes qui remplissent votre formulaire mesurent en pieds
+et pouces, réglez `measurement_system` sur `imperial`. Il se place dans le formulaire, à côté de son nom :
+
+```json
+{
+  "form": {
+    "name": "House survey",
+    "measurement_system": "imperial"
+  }
+}
+```
+
+Voici le séjour des autres pages, après ce changement :
+
+![Le séjour avec la longueur de chaque mur en pieds et pouces, comme 13' 5 7/16"](/core/assets/building-plans/feet.webp)
+
+Seul ce que l’on voit et ce que l’on saisit change. L’enregistrement reste en mètres : vos calculs, vos exports et
+tout ce qui le lit fonctionnent comme avant.
+
+## Ce que l’on voit
+
+| À l’écran                                        | `si`, en mètres | `imperial`    |
+| ------------------------------------------------ | --------------- | ------------- |
+| Une longueur sur le dessin                       | 4,10            | `13' 5 7/16"` |
+| Une longueur dans un champ, comme une hauteur    | 2,7             | `8' 10 5/16"` |
+| L’épaisseur d’un mur                             | 120 mm          | `4 3/4"`      |
+| La surface d’une pièce                           | 22,91 m²        | 246,7 ft²     |
+| Un mur que l’on fait glisser avance par pas de   | 1 cm            | 1 pouce       |
+| Une longueur saisie sur le dessin est arrondie à | 1 mm            | 1/16 de pouce |
+
+Cela concerne les champs du plan lui-même. Si vous ajoutez un champ numérique à une pièce ou à un mur, form0 affiche
+le nombre tel quel : indiquez donc l’unité dans son libellé.
+
+## Saisir une longueur
+
+Sur le dessin et dans les champs du plan, toutes ces écritures fonctionnent :
+
+| On saisit           | On obtient   |
+| ------------------- | ------------ |
+| `12' 6 1/2"`        | `12' 6 1/2"` |
+| `12' 6` ou `12 6`   | `12' 6"`     |
+| `150"`              | `12' 6"`     |
+| `12.5`              | `12' 6"`     |
+| `3.8 m` ou `380 cm` | `12' 5 5/8"` |
+
+Un nombre seul est en pieds. Pour l’épaisseur d’un mur, il est en pouces, car personne ne la donne en pieds :
+`4 7/8` et `4.875` donnent tous deux `4 7/8"`. L’unité figure dans le libellé du champ, on peut donc vérifier.
+
+Si form0 ne peut pas lire ce qui a été saisi, le champ le signale et montre un exemple. Le plan garde la dernière
+longueur qu’il a pu lire.
+
+## Utiliser des pieds carrés dans un calcul
+
+`$room_area` est en mètres carrés dans tous les formulaires. Pour afficher des pieds carrés, multipliez-la par 10.764.
+Voici le revêtement de
+[Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form#utiliser-la-surface-dune-pièce-dans-un-calcul),
+avec 10 % en plus, en pieds carrés :
+
+```js
+SETRESULT(ROUND($room_area * 10.764 * 1.1, 0))
+```
+
+Pour notre séjour, cela fait 271 ft². Changez aussi le libellé du champ, en **Flooring to order (ft²)**.
+
+| Pour obtenir | À partir d’une valeur de l’enregistrement | Par exemple                |
+| ------------ | ----------------------------------------- | -------------------------- |
+| Pieds carrés | multipliez par 10.764                     | `$room_area * 10.764`      |
+| Pieds        | divisez par 0.3048                        | `$wall_length / 0.3048`    |
+| Pouces       | divisez par 0.0254                        | `$wall_thickness / 0.0254` |
+
+Les conditions et les événements lisent eux aussi des mètres. Pour ne poser une question que sur les pièces de moins
+de 8 pieds de haut, comparez `room_structural_clear_height` à 2.4384.
+
+## Changer d’avis plus tard
+
+Vous pouvez changer ce réglage sur un formulaire qui a déjà des enregistrements. Ils s’ouvrent comme avant, dans les
+nouvelles unités, et rien n’y est converti ni arrondi.
+
+C’est pourquoi les dimensions de l’image ne sont pas rondes. Nous avons dessiné la maison en mètres, et un mur de
+4,10 m fait 13' 5 7/16". Il garde exactement 4,10 m jusqu’à ce que quelqu’un saisisse une autre longueur ou fasse
+glisser le mur.
+
+## En dehors du formulaire
+
+- **Les commandes depuis votre code** prennent un nombre pour des mètres, quoi qu’affiche le formulaire. Pour donner
+  des pieds et des pouces, écrivez un texte avec l’unité : `"12 ft 6 in"`. Voir
+  [Commandes](/fr/core/building-plans/commands#longueurs-et-positions).
+- **Dans le terminal**, les dimensions s’affichent comme dans le formulaire, et un nombre seul est dans les unités du
+  formulaire : des pieds pour une longueur, des pouces pour une épaisseur. Pour des pieds et des pouces dans une
+  commande, écrivez les signes : `--width 12' 6"`. Voir [Remplir des formulaires](/fr/cli/fill-in-forms).
+- **Les [exports](/fr/exporters/overview)** sont en mètres.
+- **Votre propre composant pour les champs numériques**, dans React ou React Native, reçoit un simple nombre dans
+  l’unité du libellé. Pour une hauteur de `8' 10"`, c’est 8.83. form0 reconvertit en mètres ce que le composant renvoie.
+
+<Callout type="info" title="La langue est un autre réglage">
+  Un formulaire peut être en italien et en pieds, ou en anglais et en mètres. C’est votre
+  application qui choisit la langue, avec la prop
+  [`locale`](/fr/bindings/react/form-renderer#locale).
+</Callout>

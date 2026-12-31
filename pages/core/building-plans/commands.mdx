@@ -96,11 +96,12 @@ form> set #12 door_swing outward --room #2
 
 ## Lengths and positions
 
-- `x` goes to the right and `y` goes down, in metres. The first room often starts at `0 0`.
+- `x` goes to the right and `y` goes down. The first room often starts at `0 0`.
 - A room is measured inside its walls.
 - An `offset` is measured from the left end of the wall, as you see it from inside the room.
-- You can write a length with its unit, such as `50cm` or `"12 ft 6 in"`. Without one, it's in metres. In the
-  terminal, a thickness without a unit is in millimetres.
+- You can write a length with its unit, such as `50cm` or `"12 ft 6 in"`. Without one, a number in your
+  code is always in metres. In the terminal it's in the form's units: metres, and millimetres for a thickness, or
+  [feet and inches](/core/building-plans/units).
 
 ## Send them from your code
 

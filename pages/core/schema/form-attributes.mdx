@@ -445,8 +445,20 @@ confirmation. Draft preparation preserves accepted child values without a dialog
 
 ## measurement_system
 
-Measurement profile for BuildingPlan system controls. Optional: `si` (default) or `imperial`. SI displays lengths in metres and thicknesses in millimetres; Imperial uses decimal feet and inches. Canonical measurements remain metres; unitless and ordinary custom numeric answers are unchanged. Language is supplied dynamically by the host through `locale`, independently of units.
+Whether a [building plan](/core/building-plans/overview) is shown in metres, or in feet and inches. Optional:
+`si` (default) or `imperial`.
+
+| Value      | Lengths                   | Thicknesses      | Areas         |
+| ---------- | ------------------------- | ---------------- | ------------- |
+| `si`       | Metres                    | Millimetres      | Square metres |
+| `imperial` | Feet and inches: `8' 10"` | Inches: `4 7/8"` | Square feet   |
+
+It changes only the drawing and the plan's own fields. Your other number fields show the number as it is. The
+record is always in metres. The language is a separate setting: your application gives it with `locale`.
+
+[Metres, or feet and inches](/core/building-plans/units) shows what people can type, and how to use square feet in
+a calculation.
 
 ```json
-{ "form": { "measurement_system": "si" } }
+{ "form": { "measurement_system": "imperial" } }
 ```

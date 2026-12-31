@@ -445,8 +445,20 @@ Los borradores conservan valores hijos aceptados sin diálogo.
 
 ## measurement_system
 
-Perfil de unidades de los controles de sistema BuildingPlan. Opcional: `si` (predeterminado) o `imperial`. SI muestra longitudes en metros y espesores en milímetros; Imperial usa pies y pulgadas decimales. Las medidas canónicas permanecen en metros; las respuestas numéricas ordinarias y sin unidad no cambian. El idioma se proporciona dinámicamente mediante `locale`, independientemente de las unidades.
+Si un [plano](/es/core/building-plans/overview) se muestra en metros, o en pies y pulgadas. Opcional: `si`
+(predeterminado) o `imperial`.
+
+| Valor      | Longitudes                | Espesores          | Superficies      |
+| ---------- | ------------------------- | ------------------ | ---------------- |
+| `si`       | Metros                    | Milímetros         | Metros cuadrados |
+| `imperial` | Pies y pulgadas: `8' 10"` | Pulgadas: `4 7/8"` | Pies cuadrados   |
+
+Solo cambian el dibujo y los campos del propio plano. Tus otros campos numéricos muestran el número tal cual. El
+registro está siempre en metros. El idioma es un ajuste aparte: lo da tu aplicación con `locale`.
+
+[Metros, o pies y pulgadas](/es/core/building-plans/units) muestra lo que se puede escribir, y cómo usar pies
+cuadrados en un cálculo.
 
 ```json
-{ "form": { "measurement_system": "si" } }
+{ "form": { "measurement_system": "imperial" } }
 ```
