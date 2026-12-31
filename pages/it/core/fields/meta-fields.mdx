@@ -66,15 +66,18 @@ Le voci di `record_defaults` usano mappature come questa:
   "visible_conditions": null,
   "read_only": false,
   "read_only_conditions": null,
-  "default_value": "pending",
+  "default_value": "open",
   "choices": [
-    { "label": "Open", "value": "open" },
-    { "label": "Closed", "value": "closed" }
+    { "label": "Open", "value": "open", "color": "#2563eb" },
+    { "label": "Closed", "value": "closed", "color": "#16a34a" }
   ]
 }
 ```
 
 StatusField è definito in `form.status_field` (non all'interno di `elements`).
+
+Ogni scelta ha bisogno di un `label`, un `value` e un `color`, scritto come `#2563eb` o `#26e`. `default_value` è
+il `value` di una di esse, oppure `null`.
 
 ## TitleField
 
@@ -94,7 +97,10 @@ StatusField è definito in `form.status_field` (non all'interno di `elements`).
 }
 ```
 
-TitleField usa le chiavi dei campi ordinate (preferibile) o i valori `data_name`. I valori visualizzati non vuoti
+Questo è per un modulo che ha i campi `first_name` e `last_name`. Metti lì i nomi dei tuoi campi: core rifiuta
+un titolo che indica un campo che il modulo non ha.
+
+TitleField prende i campi in ordine, ognuno con la sua `key` o il suo `data_name`. I valori visualizzati non vuoti
 vengono uniti con `", "`; i campi di scelta usano le etichette correnti dello schema, e il risultato è `null` quando
 nessuna parte viene risolta.
 

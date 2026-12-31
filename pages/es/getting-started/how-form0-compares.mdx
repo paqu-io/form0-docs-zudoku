@@ -96,7 +96,7 @@ de datos.
 
 | Proyecto          | Cálculos y condiciones                                                                         | Datos repetidos                                                                           | Modelo de reacción                                                                               |
 | ----------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **form0**         | Expresiones JavaScript para cálculos, visibilidad, obligatoriedad y solo lectura               | Lógica con ámbito de fila; la agregación entre filas no está integrada por ahora          | Los manejadores `ON` devuelven operaciones que aplica el host                                    |
+| **form0**         | Expresiones JavaScript para cálculos, visibilidad, obligatoriedad y solo lectura               | Lógica dentro de cada fila; `REPEATABLESUM()` y `REPEATABLEVALUES()` las leen todas       | Los manejadores `ON` devuelven operaciones que aplica el host                                    |
 | **SurveyJS**      | Expresiones y valores calculados de SurveyJS                                                   | Paneles dinámicos y matrices, con funciones de agregación como `sumInArray()`             | Las expresiones y los disparadores pueden actualizar el modelo de la encuesta                    |
 | **Form.io**       | Cálculos, condiciones y lógica de componentes en JavaScript o JSON Logic                       | Data Grid y Edit Grid; el código de cálculo personalizado puede leer los datos de la fila | Los disparadores de lógica ejecutan acciones sobre componentes o valores                         |
 | **ODK (XLSForm)** | Cálculos, relevancia, restricciones y obligatoriedad con expresiones XPath                     | Repeticiones con funciones XPath como `sum()`                                             | Los valores referenciados pueden provocar un nuevo cálculo                                       |
@@ -178,9 +178,10 @@ depender de un entorno de ejecución comercial.
 
 ## Cuándo puede encajar mejor otro proyecto
 
-- **Necesitas ya agregaciones entre filas repetibles definidas en el esquema.** SurveyJS y ODK
-  ofrecen funciones de agregación documentadas. Form.io puede implementar la agregación con código
-  de cálculo personalizado. form0 no ofrece por ahora una agregación entre filas integrada.
+- **Quieres una función para el valor más alto, el más bajo o la media entre filas.** SurveyJS tiene
+  funciones como `maxInArray()` y `avgInArray()`, y ODK tiene `max()`, `min()` y `count()`. form0 tiene
+  `REPEATABLESUM()` para el total. Para lo demás, escribes una línea de JavaScript sobre la lista que te da
+  [`REPEATABLEVALUES()`](/es/core/builtins/calculations-expressions-overview#colecciones-repetibles).
 - **Quieres una herramienta de creación visual incluida con la biblioteca.** Form.io incluye un
   editor visual de código abierto, y SurveyJS ofrece Survey Creator con licencia comercial. form0
   usa por ahora esquemas JSON y creación asistida por la CLI. [reform](https://reformapp.io) es una
@@ -208,6 +209,7 @@ depender de un entorno de ejecución comercial.
   [lógica y condiciones](https://help.form.io/form-building/logic-and-conditions)
 - ODK y XLSForm: [XLSForm](https://xlsform.org/en/),
   [lógica de formularios de ODK](https://docs.getodk.org/form-logic/),
+  [funciones de ODK](https://docs.getodk.org/form-operators-functions/),
   [ODK Web Forms](https://docs.getodk.org/web-forms-intro/),
   [ODK Collect](https://github.com/getodk/collect) y
   [ODK Central](https://github.com/getodk/central)

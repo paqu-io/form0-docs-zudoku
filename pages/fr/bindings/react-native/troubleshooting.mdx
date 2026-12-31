@@ -7,11 +7,14 @@ description: Diagnostiquez les problèmes courants de form0-react-native liés �
 
 ## Metro ne parvient pas à résoudre une dépendance peer
 
-Installez des versions compatibles de `lucide-react-native`, `react-native-svg` et
-`@shopify/react-native-skia`. Avec Expo, utilisez
-`npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font`
-pour que les
-paquets natifs installés correspondent au SDK actif, puis redémarrez Metro.
+Installez des versions de `react-native-svg` et de `@shopify/react-native-skia` compatibles avec votre React
+Native. Avec Expo, cette commande choisit celles qui correspondent au SDK de votre projet :
+
+```bash
+npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font
+```
+
+Redémarrez ensuite Metro.
 
 ## Le plan de bâtiment est lent ou n’a pas de 3D
 

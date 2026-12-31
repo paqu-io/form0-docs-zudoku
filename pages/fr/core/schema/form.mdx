@@ -11,6 +11,8 @@ Tout schéma commence par un objet `form`, qui définit les métadonnées, les c
 
 ## Attributs
 
+Seul `elements` est obligatoire. Donnez aussi un `name` à votre formulaire, pour qu’on le distingue des autres.
+
 <Callout type="info" title="Attributs propres à l'application">
   Les attributs marqués d'un ✓ dans la colonne **Application** sont des métadonnées propres à
   l'application, que le moteur ne traite pas directement. Vous pouvez les utiliser pour une
@@ -20,9 +22,9 @@ Tout schéma commence par un objet `form`, qui définit les métadonnées, les c
 
 | Attribut                |  Type   | Obligatoire | Application | Remarques                                                                                                                                 |
 | ----------------------- | :-----: | :---------: | :---------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                  | string  |      ✓      |             | Nom lisible du formulaire.                                                                                                                |
+| `name`                  | string  |             |             | Nom lisible du formulaire.                                                                                                                |
 | `description`           | string  |             |             | Description du formulaire.                                                                                                                |
-| `id`                    | string  |      ✓      |             | Identifiant unique du formulaire.                                                                                                         |
+| `id`                    | string  |             |             | Identifiant unique du formulaire.                                                                                                         |
 | `record_count`          | number  |             |      ✓      | Compteur opérationnel géré par la plateforme. Nombre d'enregistrements du formulaire.                                                     |
 | `record_last_change_at` | string  |             |      ✓      | Compteur opérationnel géré par la plateforme. Date et heure de la dernière modification d'un enregistrement (ISO 8601).                   |
 | `form_created_at`       | string  |             |      ✓      | Date et heure de création du formulaire (ISO 8601).                                                                                       |
@@ -38,8 +40,8 @@ Tout schéma commence par un objet `form`, qui définit les métadonnées, les c
 | `project_id`            | string  |             |      ✓      | ID du projet.                                                                                                                             |
 | `project_metadata`      | object  |             |      ✓      | Champs de métadonnées du projet.                                                                                                          |
 | `ai`                    | object  |             |             | Métadonnées d'IA pour guider au niveau du formulaire (voir [Métadonnées d'IA](/fr/core/ai-metadata)).                                     |
-| `status_field`          | object  |      ✓      |             | Définition du champ spécial de statut (voir [Champs méta](/fr/core/fields/meta-fields#statusfield)).                                      |
-| `title_field`           | object  |      ✓      |             | Définition du champ spécial de titre (voir [Champs méta](/fr/core/fields/meta-fields#titlefield)).                                        |
+| `status_field`          | object  |             |             | Définition du champ spécial de statut (voir [Champs méta](/fr/core/fields/meta-fields#statusfield)).                                      |
+| `title_field`           | object  |             |             | Définition du champ spécial de titre (voir [Champs méta](/fr/core/fields/meta-fields#titlefield)).                                        |
 | `bounding_box`          |  array  |             |      ✓      | `[min_lat, min_lng, max_lat, max_lng]` englobant tous les enregistrements.                                                                |
 | `location_enabled`      | boolean |             |      ✓      | Active la capture de la position.                                                                                                         |
 | `location_required`     | boolean |             |      ✓      | Exige des données de localisation lorsque l'option est activée.                                                                           |
@@ -65,20 +67,44 @@ validés comme les types de champs standard, mais leur comportement est fixe. Vo
 
 ## Exemple
 
+Ce formulaire a une question, et un message qui s’affiche à l’ouverture d’un enregistrement. Vous pouvez le
+copier et partir de là :
+
 ```json
 {
   "form": {
-    "name": "Inspection",
-    "description": "Weekly inspection form",
+    "name": "Weekly inspection",
+    "description": "One for each building, every Monday.",
     "id": "form_001",
-    "status": "active",
-    "version": "1",
-    "location_enabled": true,
-    "location_required": false,
-    "status_field": { "type": "StatusField", "label": "Status", "choices": [] },
-    "title_field": { "type": "TitleField", "label": "Title", "elements": [] },
-    "events": { "code": "ON('load-record', function (e) { ALERT('Ready'); })" },
-    "elements": []
+    "events": {
+      "code": "ON('load-record', function () { ALERT('Before you start', 'Check your safety equipment.'); })"
+    },
+    "elements": [
+      {
+        "type": "TextField",
+        "key": "inspector",
+        "data_name": "inspector",
+        "label": "Inspector",
+        "display": "default",
+        "description": null,
+        "description_mode": null,
+        "required": true,
+        "required_conditions": null,
+        "visible": true,
+        "visible_conditions": null,
+        "read_only": false,
+        "read_only_conditions": null,
+        "default_value": null,
+        "pattern": null,
+        "pattern_description": null,
+        "supporting_image": false,
+        "supporting_image_path": null,
+        "supporting_image_display": null
+      }
+    ]
   }
 }
 ```
+
+Pour donner aux enregistrements un statut ou un titre, ajoutez les champs décrits dans
+[Champs méta](/fr/core/fields/meta-fields).

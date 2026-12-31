@@ -74,7 +74,34 @@ form0-core ya evalúa esquemas en modo headless, en Node.js y en el navegador, s
 
 La CLI hace lo mismo con los valores que le proporciones, algo útil para pruebas y automatización. Consulta [Ejecutar con valores](/es/cli/schemas/run-values).
 
-Lo que todavía falta es una vista compacta de ese estado pensada para máquinas: qué falta, qué está permitido y qué se puede hacer a continuación. Ahí empieza el Horizonte 01.
+Un programa que rellena un formulario necesita más que sus valores: tiene que saber qué falta, qué admite un
+campo y qué cambió con su última respuesta. Los [comandos](/es/core/form-commands) se lo dicen. Si responde
+`urgent` donde las opciones son Low y High, recibe esto, sin las partes vacías, y puede corregirse:
+
+```json
+{
+  "command": "set",
+  "status": "refused",
+  "issues": [
+    {
+      "code": "not_choice",
+      "message": "priority has no choice urgent.",
+      "field": "priority",
+      "expected": {
+        "type": "SingleChoiceField",
+        "choices": [
+          { "value": "low", "label": "Low" },
+          { "value": "high", "label": "High" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+form0-cli usa los mismos comandos para [rellenar un formulario](/es/cli/fill-in-forms) desde la terminal o un
+script, y para que [un modelo de IA lo rellene](/es/cli/ai-authoring/fill-in-forms) mientras miras. Ambas
+cosas están en versión preliminar.
 
 ## Horizonte 01: Un lenguaje común para personas y agentes de IA
 
@@ -87,21 +114,17 @@ Bases que ya existen:
 - Evaluación basada en esquemas que se ejecuta en modo headless en Node.js, en el navegador y en
   React Native.
 - Condiciones, cálculos, validación y eventos, evaluados por un único motor.
-- Asignación de valores y lectura del estado evaluado desde código.
+- [Comandos](/es/core/form-commands) que rellenan un registro o cambian un esquema. Cada uno comprueba lo que
+  recibe y responde con datos: qué cambió, qué pide ahora el formulario y qué está mal, con un código estable.
+- Una descripción de esos comandos, lista para dársela a un modelo como herramientas.
 - Ejecuciones de la CLI con valores proporcionados y pruebas de esquemas.
 - [Metadatos de IA](/es/core/ai-metadata) opcionales en formularios y campos, que el motor ignora y
   que las herramientas pueden leer.
-- [Creación asistida por IA](/es/cli/ai-authoring/overview) en la CLI, actualmente en versión
-  preliminar.
+- [IA en la CLI](/es/cli/ai-authoring/overview), actualmente en versión preliminar: cambia un esquema o
+  rellena un registro.
 
 Trabajo propuesto:
 
-- Una vista explícita del esquema pensada para agentes: tipos admitidos, significado de los campos,
-  operaciones permitidas y los requisitos que aplican en cada momento.
-- Ciclos de ejecución legibles por máquina: inspeccionar, proponer o asignar valores, evaluar,
-  recibir diagnósticos, resolver los datos que faltan y obtener el resultado.
-- Errores estructurados estables y deltas de estado que cubran visibilidad, requisitos, reglas de
-  solo lectura, opciones permitidas y campos calculados.
 - Adaptadores ligeros para las herramientas y los protocolos que usan los agentes, con el motor de form0-core como única autoridad.
 - Pruebas de paridad que ejecuten una misma evaluación con React, React Native y en modo headless,
   incluidas las secciones repetibles, documentando cualquier diferencia.
@@ -112,12 +135,15 @@ Trabajo propuesto:
 **Objetivo:** que se puedan proponer observaciones estructuradas a partir de voz, texto, imágenes,
 vídeo o instrumentos, con personas que las revisan y corrigen cuando importa.
 
+El texto es el punto de partida. En la CLI, un modelo ya puede convertir tus notas escritas en respuestas y
+preguntarte lo que falta. Consulta [Rellenar formularios con IA](/es/cli/ai-authoring/fill-in-forms), en
+versión preliminar.
+
 Integraciones posibles:
 
 - Descripciones habladas convertidas en valores candidatos.
 - Interpretación de imágenes o vídeo convertida en observaciones con tipo.
 - Datos de sensores y de ubicación con unidades, marcas de tiempo y contexto.
-- Preguntas de seguimiento para los datos que faltan, guiadas por las mismas reglas del esquema.
 - Referencias a la evidencia de origen entregadas a la aplicación anfitriona.
 - Revisión, corrección y aprobación antes de usos de alto impacto.
 
@@ -153,8 +179,7 @@ Lo que se queda en form0:
 - El estado determinista de la evaluación: validación, condiciones y cálculos.
 - Diagnósticos, pruebas y evaluación desde código.
 - La forma portable del registro y los adaptadores que exponen el motor en distintos entornos.
-- Cuando se desarrollen, descripciones compactas y legibles por máquina de las acciones válidas y del
-  estado evaluado.
+- Los comandos: cuáles admite un formulario y qué hizo cada uno.
 
 Lo que se queda en tu aplicación, o en reform, la plataforma alojada construida sobre form0:
 
@@ -203,9 +228,9 @@ antes de ejecutar esquemas que no hayas escrito tú.
 | Bindings para React y React Native                                      | Disponible                                                 |
 | Ejecuciones de la CLI con valores proporcionados y pruebas de esquemas  | Disponible                                                 |
 | Metadatos de IA en formularios y campos                                 | Disponible: los leen las herramientas, el motor los ignora |
-| Creación de esquemas asistida por IA en la CLI                          | Versión preliminar                                         |
-| Vista para agentes de campos, requisitos y siguientes acciones          | Propuesto (Horizonte 01)                                   |
-| Errores estructurados estables y deltas de estado                       | Propuesto (Horizonte 01)                                   |
+| Comandos para rellenar un registro o cambiar un esquema, desde código   | Disponible                                                 |
+| Rellenar un formulario desde la terminal o un script                    | Versión preliminar                                         |
+| IA en la CLI: cambiar un esquema, rellenar un registro                  | Versión preliminar                                         |
 | Adaptadores para las herramientas y los protocolos que usan los agentes | Propuesto (Horizonte 01)                                   |
 | Referencias a la evidencia y a la procedencia de los valores propuestos | Propuesto, en la aplicación anfitriona (Horizonte 02)      |
 | Evaluaciones aportadas por instrumentos y máquinas                      | Exploración a largo plazo (Horizonte 03)                   |
@@ -220,9 +245,9 @@ sea el modelo o la interfaz que haya producido los valores.
 
 ### ¿Pueden los agentes de IA trabajar con form0 sin mirar un formulario gráfico?
 
-Sí, a un nivel básico. form0-core evalúa esquemas en modo headless y la CLI ejecuta esquemas con
-valores proporcionados. Un protocolo específico para agentes es una dirección, todavía no una
-interfaz disponible de forma general.
+Sí. Un agente puede leer el formulario, asignar respuestas y ver qué cambió cada una mediante los
+[comandos](/es/core/form-commands), y la CLI tiene un modo IA construido sobre ellos. Los adaptadores listos
+para usar con los protocolos de los agentes son una dirección, todavía no algo que puedas instalar.
 
 ### ¿Está pensado form0 para interpretar fotos, voz o datos de sensores?
 
@@ -247,8 +272,7 @@ máquina ni realizar la percepción por sí mismo.
 form0 se desarrolla de forma abierta. Para hablar de esta dirección, señalar una carencia o proponer
 una interfaz, abre una issue en GitHub:
 
-- [form0-core](https://github.com/paqu-io/form0-core): el motor, el esquema y la futura vista para
-  agentes.
+- [form0-core](https://github.com/paqu-io/form0-core): el motor, el esquema y los comandos.
 - [form0-cli](https://github.com/paqu-io/form0-cli): creación, ejecuciones, pruebas y futuros
   adaptadores.
 - [form0-docs-zudoku](https://github.com/paqu-io/form0-docs-zudoku): esta documentación.

@@ -23,6 +23,7 @@ is not affected.
 
 | Date         | Change                                                                                                                        | Versions                                                   |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [`applyFormMutationBatch()` is now `applySchemaCommandBatch()`](#applyformmutationbatch-is-now-applyschemacommandbatch)       | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [React Native needs React 19, React Native 0.79 and Skia](#react-native-needs-react-19-react-native-079-and-skia)             | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [A number field starts with its default of 0](#a-number-field-starts-with-its-default-of-0)                                   | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
 | `YYYY-MM-DD` | [A renamed field keeps its key](#a-renamed-field-keeps-its-key)                                                               | core X.Y.Z, cli X.Y.Z                                      |
@@ -43,31 +44,44 @@ Each binding depends on a matching `form0-core` version, so install them at the 
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
 
-## Unified command names (unreleased)
+## `applyFormMutationBatch()` is now `applySchemaCommandBatch()`
 
-This is a pre-launch interface change for the next core and CLI packages. Upgrade both together;
-package release versions have not been assigned yet. Stored schemas and records do not change.
+**Released:** YYYY-MM-DD
 
-For code using the command interfaces:
+**Applies from:** `form0-core` X.Y.Z
 
-- Replace `applyFormMutationBatch` with `applySchemaCommandBatch`.
-- Replace `createFormCommands`, `FORM_COMMANDS` and `describeFormCommands` with
-  `createRecordCommands`, `RECORD_COMMANDS` and `describeRecordCommands`.
-- In schema commands, replace `op` with `command` and names such as `addField` with `add_field`.
-- Use `field_key`, `parent_key`, `plan_node`, `plan_key`, `before_key` and `after_key` for command
-  arguments. Do not rename properties inside the schema or your field values.
-- Read `getFormAuthoringContext({ schema }).commands`: each definition has a `name`; its example
-  uses `command`. The authoring `contractVersion` is 4. Old command names are not aliases.
+**Act if** your code changes schemas with `applyFormMutationBatch()`. The function and its operations have other
+names now, and the old ones no longer work. Your schemas and records stay as they are.
 
-Schema proposals remain batches; record and geometry commands remain sequential. JavaScript options
-such as `baseRevision` and `allowKnownErrors`, and existing result properties such as `semanticDiff`,
-keep their names. The AI tools are `form0_schema_propose` and `form0_record_execute`.
+**What to do:** Change the names in your code:
 
-AI schema conversations start fresh for this contract. Previous conversations remain on disk but
-are not resumed with incompatible tool names. No records or schemas are deleted.
+| Before                                                    | Now                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------- |
+| `applyFormMutationBatch()`                                | `applySchemaCommandBatch()`                              |
+| `op`                                                      | `command`                                                |
+| `addField`, `updateField`, `setTitleField` and the others | `add_field`, `update_field`, `set_title_field` and so on |
+| `fieldKey`, `parentKey`                                   | `field_key`, `parent_key`                                |
+| `beforeKey`, `afterKey` in `position`                     | `before_key`, `after_key`                                |
+| `mutationOperationCatalog` in `getFormAuthoringContext()` | `commands`                                               |
 
-**Check it:** Try typed schema editing, an AI proposal followed by `/apply`, and filling a record
-with a room in its plan. See [Commands from code](/core/form-commands).
+```js
+// Before
+applyFormMutationBatch({
+  schema,
+  baseRevision,
+  operations: [{ op: "updateField", fieldKey: "note", changes: { label: "Notes" } }],
+})
+
+// Now
+applySchemaCommandBatch({
+  schema,
+  baseRevision,
+  operations: [{ command: "update_field", field_key: "note", changes: { label: "Notes" } }],
+})
+```
+
+**Check it:** Run one of your changes and confirm that the result has `valid: true`. An operation with an old
+name is refused, and `diagnostics` says which one.
 
 ## React Native needs React 19, React Native 0.79 and Skia
 
@@ -85,6 +99,8 @@ native part:
 ```bash
 npx expo install @shopify/react-native-skia
 ```
+
+The package no longer needs `lucide-react-native`. If your application doesn't use it either, you can uninstall it.
 
 To show building plans in 3D, also pass `buildingPlanGLView`; see
 [Building plans in React Native](/bindings/react-native/building-plans#show-a-plan).
@@ -112,7 +128,7 @@ say that the plan is drawn as SVG.
 
 **Act if** one of these is true:
 
-- Your application changes a `data_name` with `applySchemaCommandBatch()` and then uses the field's new key.
+- Your application changes a `data_name` with `applyFormMutationBatch()` and then uses the field's new key.
 - You renamed a field with `schema edit` or `form0 ai`, and you have records from before the change.
 
 Renaming a field used to give it another `key`. Records store answers by key, so the field no longer showed the answers saved before. It now keeps its key.

@@ -75,8 +75,33 @@ required, which values fail validation, and the resulting record. See
 The CLI does the same with values you supply, which is useful for tests and automation. See
 [Run with values](/cli/schemas/run-values).
 
-What is still missing is a compact, machine-oriented view of that state: what is missing, what is
-allowed, and what can be done next. That is where Horizon 01 starts.
+A program that fills in a form needs more than its values: it has to know what is missing, what a field
+takes, and what its last answer changed. [Commands](/core/form-commands) tell it. If it answers `urgent` where
+the choices are Low and High, this comes back, without its empty parts, and it can correct itself:
+
+```json
+{
+  "command": "set",
+  "status": "refused",
+  "issues": [
+    {
+      "code": "not_choice",
+      "message": "priority has no choice urgent.",
+      "field": "priority",
+      "expected": {
+        "type": "SingleChoiceField",
+        "choices": [
+          { "value": "low", "label": "Low" },
+          { "value": "high", "label": "High" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+form0-cli uses the same commands to [fill in a form](/cli/fill-in-forms) from the terminal or a script, and to
+let [an AI model fill it in](/cli/ai-authoring/fill-in-forms) while you watch. Both are in preview.
 
 ## Horizon 01: A common language for humans and AI agents
 
@@ -88,20 +113,16 @@ Foundations that exist today:
 
 - Schema-driven evaluation that runs headlessly in Node.js, in the browser, and in React Native.
 - Conditions, calculations, validation, and events, evaluated by one engine.
-- Setting values and reading the evaluated state from code.
+- [Commands](/core/form-commands) that fill in a record or change a schema. Each one checks what it is given
+  and answers as data: what changed, what the form asks now, and what is wrong, with a stable code.
+- A description of those commands, ready to give to a model as its tools.
 - CLI runs with supplied values, and schema tests.
 - Optional [AI metadata](/core/ai-metadata) on forms and fields, which the engine ignores and
   tooling can read.
-- [AI-assisted authoring](/cli/ai-authoring/overview) in the CLI, currently in preview.
+- [AI in the CLI](/cli/ai-authoring/overview), currently in preview: it changes a schema, or fills in a record.
 
 Proposed next work:
 
-- An explicit agent-facing view of a schema: supported types, field meaning, allowed operations, and
-  the requirements that apply right now.
-- Machine-readable execution cycles: inspect, propose or set values, evaluate, receive diagnostics,
-  resolve missing inputs, and retrieve the result.
-- Stable structured errors and state deltas, covering visibility, requirements, read-only rules,
-  allowed options, and calculated fields.
 - Thin adapters for the tools and protocols that agents use, with the form0-core engine remaining the
   single authority.
 - Parity tests that run one assessment through React, React Native, and headless use, including
@@ -113,12 +134,14 @@ Proposed next work:
 **Goal:** structured observations can be proposed from speech, text, images, video, or instruments,
 with people reviewing and correcting them where it matters.
 
+Text is where this starts. In the CLI, a model can already turn your written notes into answers, and ask you
+for what is missing. See [Fill in forms with AI](/cli/ai-authoring/fill-in-forms), in preview.
+
 Potential integrations:
 
 - Voice descriptions mapped to candidate values.
 - Image or video interpretation mapped to typed observations.
 - Sensor and location data attached with units, timestamps, and context.
-- Follow-up questions for missing data, driven by the same schema rules.
 - References to source evidence handed to the host application.
 - Review, correction, and approval before high-consequence use.
 
@@ -153,7 +176,7 @@ What stays in form0:
 - Deterministic assessment state: validation, conditions, and calculations.
 - Diagnostics, testing, and programmatic evaluation.
 - The portable record shape, and adapters that expose the engine to different runtimes.
-- When developed, compact machine-readable descriptions of valid actions and evaluated state.
+- The commands: which ones a form takes, and what each one did.
 
 What stays in your application, or in reform, the hosted platform built on form0:
 
@@ -193,19 +216,19 @@ running schemas you did not write.
 
 ## Available today and proposed
 
-| Capability                                                  | Status                                            |
-| ----------------------------------------------------------- | ------------------------------------------------- |
-| Headless evaluation in Node.js and the browser              | Available                                         |
-| Conditions, calculations, validation, and events            | Available                                         |
-| React and React Native bindings                             | Available                                         |
-| CLI runs with supplied values, and schema tests             | Available                                         |
-| Form and field AI metadata                                  | Available: read by tooling, ignored by the engine |
-| AI-assisted schema authoring in the CLI                     | Preview                                           |
-| Agent-facing view of fields, requirements, and next actions | Proposed (Horizon 01)                             |
-| Stable structured errors and state deltas                   | Proposed (Horizon 01)                             |
-| Adapters for the tools and protocols that agents use        | Proposed (Horizon 01)                             |
-| Evidence and provenance references for proposed values      | Proposed, in the host application (Horizon 02)    |
-| Assessments contributed by instruments and machines         | Long-term exploration (Horizon 03)                |
+| Capability                                                 | Status                                            |
+| ---------------------------------------------------------- | ------------------------------------------------- |
+| Headless evaluation in Node.js and the browser             | Available                                         |
+| Conditions, calculations, validation, and events           | Available                                         |
+| React and React Native bindings                            | Available                                         |
+| CLI runs with supplied values, and schema tests            | Available                                         |
+| Form and field AI metadata                                 | Available: read by tooling, ignored by the engine |
+| Commands to fill in a record or change a schema, from code | Available                                         |
+| Filling in a form from the terminal or a script            | Preview                                           |
+| AI in the CLI: changing a schema, filling in a record      | Preview                                           |
+| Adapters for the tools and protocols that agents use       | Proposed (Horizon 01)                             |
+| Evidence and provenance references for proposed values     | Proposed, in the host application (Horizon 02)    |
+| Assessments contributed by instruments and machines        | Long-term exploration (Horizon 03)                |
 
 ## Questions
 
@@ -217,9 +240,9 @@ whichever model or interface produced the values.
 
 ### Can AI agents work with form0 without looking at a graphical form?
 
-Yes, at a basic level. form0-core evaluates schemas headlessly, and the CLI runs schemas with
-supplied values. A dedicated agent-facing protocol is a direction, not a generally available
-interface yet.
+Yes. An agent can read the form, set answers, and see what each one changed through
+[commands](/core/form-commands), and the CLI has an AI mode built on them. Ready-made adapters for the protocols
+that agents use are a direction, not something you can install yet.
 
 ### Is form0 meant to interpret photos, speech, or sensor data?
 
@@ -244,7 +267,6 @@ perception itself.
 form0 is developed in the open. To discuss this direction, report a gap, or propose an interface,
 open an issue on GitHub:
 
-- [form0-core](https://github.com/paqu-io/form0-core): the engine, the schema, and the future
-  agent-facing view.
+- [form0-core](https://github.com/paqu-io/form0-core): the engine, the schema, and the commands.
 - [form0-cli](https://github.com/paqu-io/form0-cli): authoring, runs, tests, and future adapters.
 - [form0-docs-zudoku](https://github.com/paqu-io/form0-docs-zudoku): this documentation.

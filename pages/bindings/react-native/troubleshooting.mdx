@@ -7,11 +7,14 @@ description: Diagnose common form0-react-native installation, rendering, font, a
 
 ## Metro cannot resolve a peer dependency
 
-Install compatible `lucide-react-native`, `react-native-svg` and `@shopify/react-native-skia`
-versions. In Expo, use
-`npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font`
-so the installed native
-packages match the active SDK, then restart Metro.
+Install versions of `react-native-svg` and `@shopify/react-native-skia` that work with your React Native. In Expo,
+this picks the ones that match your project's SDK:
+
+```bash
+npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font
+```
+
+Then restart Metro.
 
 ## The building plan is slow, or has no 3D
 

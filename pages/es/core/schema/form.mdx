@@ -11,6 +11,8 @@ Todo esquema empieza con un objeto `form`, que define los metadatos, los campos 
 
 ## Atributos
 
+Solo `elements` es obligatorio. Ponle también un `name` a tu formulario, para distinguirlo de los demás.
+
 <Callout type="info" title="Atributos de nivel de aplicación">
   Los atributos marcados con ✓ en la columna **Nivel de aplicación** son metadatos de la aplicación
   que el motor no procesa directamente. Puedes usarlos al integrar el producto SaaS
@@ -19,9 +21,9 @@ Todo esquema empieza con un objeto `form`, que define los metadatos, los campos 
 
 | Atributo                |  Tipo   | Obligatorio | Nivel de aplicación | Notas                                                                                                                                     |
 | ----------------------- | :-----: | :---------: | :-----------------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                  | string  |      ✓      |                     | Nombre legible del formulario.                                                                                                            |
+| `name`                  | string  |             |                     | Nombre legible del formulario.                                                                                                            |
 | `description`           | string  |             |                     | Descripción del formulario.                                                                                                               |
-| `id`                    | string  |      ✓      |                     | Identificador único del formulario.                                                                                                       |
+| `id`                    | string  |             |                     | Identificador único del formulario.                                                                                                       |
 | `record_count`          | number  |             |          ✓          | Contador operativo gestionado por la plataforma. Número de registros del formulario.                                                      |
 | `record_last_change_at` | string  |             |          ✓          | Contador operativo gestionado por la plataforma. Fecha y hora del último cambio en un registro (ISO 8601).                                |
 | `form_created_at`       | string  |             |          ✓          | Fecha y hora de creación del formulario (ISO 8601).                                                                                       |
@@ -37,8 +39,8 @@ Todo esquema empieza con un objeto `form`, que define los metadatos, los campos 
 | `project_id`            | string  |             |          ✓          | ID del proyecto.                                                                                                                          |
 | `project_metadata`      | object  |             |          ✓          | Campos de metadatos del proyecto.                                                                                                         |
 | `ai`                    | object  |             |                     | Metadatos de IA con indicaciones a nivel de formulario (consulta [Metadatos de IA](/es/core/ai-metadata)).                                |
-| `status_field`          | object  |      ✓      |                     | Definición del campo especial de estado (consulta [Campos meta](/es/core/fields/meta-fields#statusfield)).                                |
-| `title_field`           | object  |      ✓      |                     | Definición del campo especial de título (consulta [Campos meta](/es/core/fields/meta-fields#titlefield)).                                 |
+| `status_field`          | object  |             |                     | Definición del campo especial de estado (consulta [Campos meta](/es/core/fields/meta-fields#statusfield)).                                |
+| `title_field`           | object  |             |                     | Definición del campo especial de título (consulta [Campos meta](/es/core/fields/meta-fields#titlefield)).                                 |
 | `bounding_box`          |  array  |             |          ✓          | `[min_lat, min_lng, max_lat, max_lng]` que contiene todos los registros.                                                                  |
 | `location_enabled`      | boolean |             |          ✓          | Habilita la captura de la ubicación.                                                                                                      |
 | `location_required`     | boolean |             |          ✓          | Exige datos de ubicación cuando está habilitado.                                                                                          |
@@ -64,20 +66,42 @@ validan como los tipos de campo estándar, pero tienen comportamientos fijos. Co
 
 ## Ejemplo
 
+Este formulario tiene una pregunta, y un mensaje que aparece al abrir un registro. Puedes copiarlo y empezar por ahí:
+
 ```json
 {
   "form": {
-    "name": "Inspection",
-    "description": "Weekly inspection form",
+    "name": "Weekly inspection",
+    "description": "One for each building, every Monday.",
     "id": "form_001",
-    "status": "active",
-    "version": "1",
-    "location_enabled": true,
-    "location_required": false,
-    "status_field": { "type": "StatusField", "label": "Status", "choices": [] },
-    "title_field": { "type": "TitleField", "label": "Title", "elements": [] },
-    "events": { "code": "ON('load-record', function (e) { ALERT('Ready'); })" },
-    "elements": []
+    "events": {
+      "code": "ON('load-record', function () { ALERT('Before you start', 'Check your safety equipment.'); })"
+    },
+    "elements": [
+      {
+        "type": "TextField",
+        "key": "inspector",
+        "data_name": "inspector",
+        "label": "Inspector",
+        "display": "default",
+        "description": null,
+        "description_mode": null,
+        "required": true,
+        "required_conditions": null,
+        "visible": true,
+        "visible_conditions": null,
+        "read_only": false,
+        "read_only_conditions": null,
+        "default_value": null,
+        "pattern": null,
+        "pattern_description": null,
+        "supporting_image": false,
+        "supporting_image_path": null,
+        "supporting_image_display": null
+      }
+    ]
   }
 }
 ```
+
+Para dar a los registros un estado o un título, añade los campos de [Campos meta](/es/core/fields/meta-fields).

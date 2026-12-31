@@ -94,14 +94,14 @@ complètes de collecte de données.
 
 ### Logique des formulaires
 
-| Projet            | Calculs et conditions                                                                                | Données répétées                                                                          | Modèle de réaction                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **form0**         | Expressions JavaScript pour les calculs, la visibilité, le caractère obligatoire et la lecture seule | Logique limitée à la ligne ; l'agrégation entre lignes n'est pas intégrée pour l'instant  | Les gestionnaires `ON` renvoient des opérations que le host applique                                   |
-| **SurveyJS**      | Expressions et valeurs calculées SurveyJS                                                            | Panneaux dynamiques et matrices, avec des fonctions d'agrégation comme `sumInArray()`     | Les expressions et les déclencheurs peuvent modifier le modèle du questionnaire                        |
-| **Form.io**       | Calculs, conditions et logique de composant en JavaScript ou en JSON Logic                           | Data Grid et Edit Grid ; le code de calcul personnalisé peut lire les données de la ligne | Des déclencheurs de logique exécutent des actions sur des composants ou des valeurs                    |
-| **ODK (XLSForm)** | Calculs, pertinence, contraintes et caractère obligatoire exprimés en XPath                          | Répétitions avec des fonctions XPath comme `sum()`                                        | Les valeurs référencées peuvent déclencher un nouveau calcul                                           |
-| **JSON Forms**    | Validation JSON Schema et règles de UI schema ; les calculs nécessitent du code applicatif           | Tableaux JSON Schema ; l'agrégation avancée nécessite du code applicatif                  | Les règles d'interface réagissent de façon déclarative ; `onChange` signale les changements de données |
-| **RJSF**          | Conditions JSON Schema et UI schema dynamique ; les calculs nécessitent du code applicatif           | Tableaux JSON Schema ; l'agrégation avancée nécessite du code applicatif                  | Callbacks `onChange` gérés par l'application                                                           |
+| Projet            | Calculs et conditions                                                                                | Données répétées                                                                            | Modèle de réaction                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **form0**         | Expressions JavaScript pour les calculs, la visibilité, le caractère obligatoire et la lecture seule | Logique propre à chaque ligne ; `REPEATABLESUM()` et `REPEATABLEVALUES()` les lisent toutes | Les gestionnaires `ON` renvoient des opérations que le host applique                                   |
+| **SurveyJS**      | Expressions et valeurs calculées SurveyJS                                                            | Panneaux dynamiques et matrices, avec des fonctions d'agrégation comme `sumInArray()`       | Les expressions et les déclencheurs peuvent modifier le modèle du questionnaire                        |
+| **Form.io**       | Calculs, conditions et logique de composant en JavaScript ou en JSON Logic                           | Data Grid et Edit Grid ; le code de calcul personnalisé peut lire les données de la ligne   | Des déclencheurs de logique exécutent des actions sur des composants ou des valeurs                    |
+| **ODK (XLSForm)** | Calculs, pertinence, contraintes et caractère obligatoire exprimés en XPath                          | Répétitions avec des fonctions XPath comme `sum()`                                          | Les valeurs référencées peuvent déclencher un nouveau calcul                                           |
+| **JSON Forms**    | Validation JSON Schema et règles de UI schema ; les calculs nécessitent du code applicatif           | Tableaux JSON Schema ; l'agrégation avancée nécessite du code applicatif                    | Les règles d'interface réagissent de façon déclarative ; `onChange` signale les changements de données |
+| **RJSF**          | Conditions JSON Schema et UI schema dynamique ; les calculs nécessitent du code applicatif           | Tableaux JSON Schema ; l'agrégation avancée nécessite du code applicatif                    | Callbacks `onChange` gérés par l'application                                                           |
 
 ### Licences et création visuelle
 
@@ -181,10 +181,10 @@ formulaires sans dépendre d'un environnement d'exécution commercial.
 
 ## Quand un autre projet peut mieux convenir
 
-- **Vous avez besoin dès aujourd'hui d'agrégations entre lignes répétées définies dans le schéma.**
-  SurveyJS et ODK proposent des fonctions d'agrégation documentées. Form.io permet d'implémenter
-  l'agrégation avec du code de calcul personnalisé. form0 ne propose pas encore d'agrégation entre
-  lignes intégrée.
+- **Vous voulez une fonction pour la valeur la plus haute, la plus basse ou la moyenne des lignes.** SurveyJS
+  a des fonctions comme `maxInArray()` et `avgInArray()`, et ODK a `max()`, `min()` et `count()`. form0 a
+  `REPEATABLESUM()` pour le total. Pour le reste, vous écrivez une ligne de JavaScript sur la liste que vous
+  donne [`REPEATABLEVALUES()`](/fr/core/builtins/calculations-expressions-overview#collections-répétables).
 - **Vous voulez un outil de création visuelle fourni avec la bibliothèque.** Form.io inclut un
   éditeur visuel open source, et SurveyJS propose Survey Creator sous licence commerciale. form0
   s'appuie pour l'instant sur des schémas JSON et sur la création assistée par la CLI.
@@ -212,6 +212,7 @@ formulaires sans dépendre d'un environnement d'exécution commercial.
   [logique et conditions](https://help.form.io/form-building/logic-and-conditions)
 - ODK et XLSForm : [XLSForm](https://xlsform.org/en/),
   [logique des formulaires ODK](https://docs.getodk.org/form-logic/),
+  [fonctions ODK](https://docs.getodk.org/form-operators-functions/),
   [ODK Web Forms](https://docs.getodk.org/web-forms-intro/),
   [ODK Collect](https://github.com/getodk/collect) et
   [ODK Central](https://github.com/getodk/central)

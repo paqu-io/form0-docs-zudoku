@@ -66,15 +66,18 @@ Les entrées de `record_defaults` utilisent des correspondances comme celles-ci 
   "visible_conditions": null,
   "read_only": false,
   "read_only_conditions": null,
-  "default_value": "pending",
+  "default_value": "open",
   "choices": [
-    { "label": "Open", "value": "open" },
-    { "label": "Closed", "value": "closed" }
+    { "label": "Open", "value": "open", "color": "#2563eb" },
+    { "label": "Closed", "value": "closed", "color": "#16a34a" }
   ]
 }
 ```
 
 StatusField est défini dans `form.status_field` (et non dans `elements`).
+
+Chaque choix doit avoir un `label`, un `value` et un `color`, écrit comme `#2563eb` ou `#26e`. `default_value`
+est le `value` de l’un d’eux, ou `null`.
 
 ## TitleField
 
@@ -94,7 +97,10 @@ StatusField est défini dans `form.status_field` (et non dans `elements`).
 }
 ```
 
-TitleField utilise des clés de champ ordonnées (de préférence) ou des valeurs `data_name`. Les valeurs affichées non vides
+Celui-ci est pour un formulaire qui a les champs `first_name` et `last_name`. Mettez-y les noms de vos propres
+champs : core refuse un titre qui désigne un champ absent du formulaire.
+
+TitleField prend les champs dans l’ordre, chacun par sa `key` ou son `data_name`. Les valeurs affichées non vides
 sont jointes avec `", "` ; les champs de choix utilisent leurs libellés actuels du schéma, et le résultat vaut `null`
 si aucune partie n'est résolue.
 

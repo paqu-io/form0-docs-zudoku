@@ -92,14 +92,14 @@ libraries to complete data-collection platforms.
 
 ### Form logic
 
-| Project           | Calculations and conditions                                                           | Repeating data                                                                    | Reaction model                                                |
-| ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| **form0**         | JavaScript expressions for calculations, visibility, required, and read-only state    | Row-scoped logic; cross-row aggregation is not currently built in                 | `ON` handlers return operations for the host to apply         |
-| **SurveyJS**      | SurveyJS expressions and calculated values                                            | Dynamic panels and matrices, including aggregate functions such as `sumInArray()` | Expressions and triggers can update the survey model          |
-| **Form.io**       | JavaScript or JSON Logic calculations, conditions, and component logic                | Data Grid and Edit Grid; custom calculation code can inspect row data             | Logic triggers run actions on components or values            |
-| **ODK (XLSForm)** | XPath-based calculations, relevance, constraints, and required expressions            | Repeats with XPath functions such as `sum()`                                      | Referenced values can trigger recalculation                   |
-| **JSON Forms**    | JSON Schema validation and UI-schema rules; calculations require application code     | JSON Schema arrays; advanced aggregate logic requires application code            | UI rules react declaratively; `onChange` reports data changes |
-| **RJSF**          | JSON Schema conditionals and dynamic UI schema; calculations require application code | JSON Schema arrays; advanced aggregate logic requires application code            | Application-level `onChange` callbacks                        |
+| Project           | Calculations and conditions                                                           | Repeating data                                                                     | Reaction model                                                |
+| ----------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **form0**         | JavaScript expressions for calculations, visibility, required, and read-only state    | Logic inside each row; `REPEATABLESUM()` and `REPEATABLEVALUES()` read all of them | `ON` handlers return operations for the host to apply         |
+| **SurveyJS**      | SurveyJS expressions and calculated values                                            | Dynamic panels and matrices, including aggregate functions such as `sumInArray()`  | Expressions and triggers can update the survey model          |
+| **Form.io**       | JavaScript or JSON Logic calculations, conditions, and component logic                | Data Grid and Edit Grid; custom calculation code can inspect row data              | Logic triggers run actions on components or values            |
+| **ODK (XLSForm)** | XPath-based calculations, relevance, constraints, and required expressions            | Repeats with XPath functions such as `sum()`                                       | Referenced values can trigger recalculation                   |
+| **JSON Forms**    | JSON Schema validation and UI-schema rules; calculations require application code     | JSON Schema arrays; advanced aggregate logic requires application code             | UI rules react declaratively; `onChange` reports data changes |
+| **RJSF**          | JSON Schema conditionals and dynamic UI schema; calculations require application code | JSON Schema arrays; advanced aggregate logic requires application code             | Application-level `onChange` callbacks                        |
 
 ### Licensing and visual authoring
 
@@ -172,9 +172,10 @@ are MIT-licensed. You can build, preview, and run forms without depending on a c
 
 ## When another project may fit better
 
-- **You need schema-defined aggregation across repeating rows today.** SurveyJS and ODK provide
-  documented aggregate functions. Form.io can implement aggregation with custom calculation code.
-  form0 does not currently provide a built-in cross-row aggregate.
+- **You want a function for the highest, lowest, or average value across rows.** SurveyJS has functions
+  such as `maxInArray()` and `avgInArray()`, and ODK has `max()`, `min()`, and `count()`. form0 has
+  `REPEATABLESUM()` for a total. For the rest, you write a line of JavaScript on the list that
+  [`REPEATABLEVALUES()`](/core/builtins/calculations-expressions-overview#repeatable-collections) gives you.
 - **You want visual authoring included with the library.** Form.io includes an open-source visual
   builder, while SurveyJS offers the commercial Survey Creator. form0 currently uses JSON schemas
   and CLI-assisted authoring. [reform](https://reformapp.io) is a separate hosted data-collection
@@ -200,6 +201,7 @@ are MIT-licensed. You can build, preview, and run forms without depending on a c
   [logic and conditions](https://help.form.io/form-building/logic-and-conditions)
 - ODK and XLSForm: [XLSForm](https://xlsform.org/en/),
   [ODK form logic](https://docs.getodk.org/form-logic/),
+  [ODK functions](https://docs.getodk.org/form-operators-functions/),
   [ODK Web Forms](https://docs.getodk.org/web-forms-intro/),
   [ODK Collect](https://github.com/getodk/collect), and
   [ODK Central](https://github.com/getodk/central)

@@ -10,10 +10,19 @@ campi tramite il proprio array `elements`.
 
 ## Chiavi e nomi di dati
 
-- `data_name`: identificatore leggibile usato come chiave del valore nello stato del motore (univoco; solo minuscole a-z, 0-9 e underscore; massimo 42 caratteri)
-- `key`: identificatore interno, di solito derivato da `data_name` quando il campo viene creato (univoco, esadecimale, 8 caratteri). Mantienilo quando rinomini il campo: i record salvano le risposte per chiave.
+Ogni campo ha due nomi, che non possono ripetersi in un altro campo del modulo:
 
-Per fare riferimento ai campi nelle condizioni o in `title_field.elements`, puoi usare `key` oppure `data_name`. Quando scrivi uno schema a mano, `data_name` è spesso più pratico perché è più facile da ricordare.
+- **`data_name`** è quello con cui lavori: nei calcoli, nelle condizioni e negli eventi, e nei valori che la
+  tua applicazione dà a un modulo. Accetta lettere minuscole (a-z), cifre e underscore, fino a 42 caratteri.
+- **`key`** è quello che i record salvati usano per conservare la risposta. Va bene qualsiasi testo. form0-cli
+  e i [comandi dello schema](/it/core/form-commands#modificare-uno-schema) ne creano uno per te, come
+  `fbbf2ac1`. Se scrivi uno schema a mano, puoi usare il `data_name` per entrambi.
+
+Puoi [rinominare un campo](/it/core/form-commands#rinominare-un-campo) in seguito, ma lascia stare la sua
+`key`. Con un'altra chiave, il modulo non trova più le risposte nei record che hai salvato.
+
+Le condizioni e i titoli possono indicare un campo in entrambi i modi. Gli esempi di queste pagine usano il
+`data_name`, che è più facile da leggere.
 
 ## Contenitori
 
@@ -27,39 +36,16 @@ I seguenti tipi di campo possono contenere elementi annidati:
 
 ## Esempio
 
-```json
-{
-  "type": "Section",
-  "key": "personal_section",
-  "data_name": "personal_section",
-  "label": "Personal info",
-  "display": "inline",
-  "description": null,
-  "description_mode": null,
-  "visible": true,
-  "visible_conditions": null,
-  "elements": [
-    {
-      "type": "TextField",
-      "key": "first_name",
-      "data_name": "first_name",
-      "label": "First name",
-      "display": "default",
-      "description": null,
-      "description_mode": null,
-      "required": true,
-      "required_conditions": null,
-      "visible": true,
-      "visible_conditions": null,
-      "read_only": false,
-      "read_only_conditions": null,
-      "default_value": null,
-      "pattern": null,
-      "pattern_description": null,
-      "supporting_image": false,
-      "supporting_image_path": null,
-      "supporting_image_display": null
-    }
-  ]
-}
+```text
+form.elements
+├── building_name          TextField
+└── visit                  Section
+    ├── visit_date         DateField
+    └── defects            RepeatableSection
+        └── defect_note    TextField
 ```
+
+La sezione tiene solo insieme i suoi campi: `visit_date` è una risposta del modulo, proprio come
+`building_name`. La sezione ripetibile è diversa. Ognuna delle sue righe ha il proprio `defect_note`.
+
+In [Contenitori](/it/core/fields/containers) trovi il JSON di entrambe.

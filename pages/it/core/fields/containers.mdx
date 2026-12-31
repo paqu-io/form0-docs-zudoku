@@ -7,6 +7,8 @@ description: Sezioni, sezioni ripetibili e piante di edifici.
 
 ## Section
 
+Una `Section` tiene insieme campi collegati, sotto un titolo. Deve avere almeno un campo.
+
 ```json
 {
   "type": "Section",
@@ -18,7 +20,29 @@ description: Sezioni, sezioni ripetibili e piante di edifici.
   "description_mode": null,
   "visible": true,
   "visible_conditions": null,
-  "elements": []
+  "elements": [
+    {
+      "type": "TextField",
+      "key": "building_name",
+      "data_name": "building_name",
+      "label": "Building name",
+      "display": "default",
+      "description": null,
+      "description_mode": null,
+      "required": false,
+      "required_conditions": null,
+      "visible": true,
+      "visible_conditions": null,
+      "read_only": false,
+      "read_only_conditions": null,
+      "default_value": null,
+      "pattern": null,
+      "pattern_description": null,
+      "supporting_image": false,
+      "supporting_image_path": null,
+      "supporting_image_display": null
+    }
+  ]
 }
 ```
 
@@ -57,20 +81,29 @@ output, ogni riga diventa un record figlio.
     "visible_conditions": null,
     "read_only": true,
     "read_only_conditions": null,
-    "elements": ["item_name", "item_date"]
+    "elements": ["item_name"]
   },
   "elements": [
     {
       "type": "TextField",
       "key": "item_name",
       "data_name": "item_name",
-      "label": "Item name"
-    },
-    {
-      "type": "DateField",
-      "key": "item_date",
-      "data_name": "item_date",
-      "label": "Item date"
+      "label": "Item name",
+      "display": "default",
+      "description": null,
+      "description_mode": null,
+      "required": false,
+      "required_conditions": null,
+      "visible": true,
+      "visible_conditions": null,
+      "read_only": false,
+      "read_only_conditions": null,
+      "default_value": null,
+      "pattern": null,
+      "pattern_description": null,
+      "supporting_image": false,
+      "supporting_image_path": null,
+      "supporting_image_display": null
     }
   ]
 }

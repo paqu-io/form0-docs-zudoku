@@ -75,7 +75,35 @@ form0-core valuta già gli schemi in modalità headless, in Node.js e nel browse
 
 La CLI fa lo stesso con i valori che fornisci, il che è utile per test e automazione. Vedi [Eseguire con valori](/it/cli/schemas/run-values).
 
-Ciò che manca ancora è una vista compatta di quello stato pensata per le macchine: cosa manca, cosa è consentito e cosa si può fare dopo. È da qui che parte l'Orizzonte 01.
+Un programma che compila un modulo ha bisogno di più dei suoi valori: deve sapere che cosa manca, che cosa
+accetta un campo e che cosa ha cambiato la sua ultima risposta. Glielo dicono i
+[comandi](/it/core/form-commands). Se risponde `urgent` dove le scelte sono Low e High, riceve questo, senza le
+parti vuote, e può correggersi:
+
+```json
+{
+  "command": "set",
+  "status": "refused",
+  "issues": [
+    {
+      "code": "not_choice",
+      "message": "priority has no choice urgent.",
+      "field": "priority",
+      "expected": {
+        "type": "SingleChoiceField",
+        "choices": [
+          { "value": "low", "label": "Low" },
+          { "value": "high", "label": "High" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+form0-cli usa gli stessi comandi per [compilare un modulo](/it/cli/fill-in-forms) dal terminale o da uno script,
+e per lasciare che [lo compili un modello di IA](/it/cli/ai-authoring/fill-in-forms) mentre guardi. Entrambe le
+cose sono in anteprima.
 
 ## Orizzonte 01: Un linguaggio comune per persone e agenti IA
 
@@ -88,20 +116,18 @@ Fondamenta che esistono oggi:
 - Valutazione basata su schema che funziona in modalità headless in Node.js, nel browser e in React
   Native.
 - Condizioni, calcoli, validazione ed eventi, valutati da un unico motore.
-- Impostazione dei valori e lettura dello stato valutato da codice.
+- [Comandi](/it/core/form-commands) che compilano un record o modificano uno schema. Ognuno controlla ciò che
+  riceve e risponde con dati: che cosa è cambiato, che cosa chiede ora il modulo e che cosa non va, con un
+  codice stabile.
+- Una descrizione di quei comandi, pronta da dare a un modello come strumenti.
 - Esecuzioni della CLI con valori forniti, e test degli schemi.
 - [Metadati IA](/it/core/ai-metadata) facoltativi su moduli e campi, che il motore ignora e che gli
   strumenti possono leggere.
-- [Creazione assistita dall'IA](/it/cli/ai-authoring/overview) nella CLI, attualmente in anteprima.
+- [IA nella CLI](/it/cli/ai-authoring/overview), attualmente in anteprima: modifica uno schema o compila un
+  record.
 
 Lavoro proposto:
 
-- Una vista esplicita dello schema pensata per gli agenti: tipi supportati, significato dei campi,
-  operazioni consentite e i requisiti che si applicano in quel momento.
-- Cicli di esecuzione leggibili dalle macchine: ispezionare, proporre o impostare valori, valutare,
-  ricevere diagnostica, risolvere i dati mancanti e ottenere il risultato.
-- Errori strutturati stabili e delta di stato che coprano visibilità, requisiti, regole di sola
-  lettura, opzioni consentite e campi calcolati.
 - Adattatori leggeri per gli strumenti e i protocolli usati dagli agenti, con il motore form0-core come unica autorità.
 - Test di parità che eseguano la stessa valutazione con React, React Native e in modalità headless,
   sezioni ripetibili incluse, documentando eventuali differenze.
@@ -112,12 +138,14 @@ Lavoro proposto:
 **Obiettivo:** poter proporre osservazioni strutturate a partire da voce, testo, immagini, video o
 strumenti, con persone che le revisionano e le correggono quando conta.
 
+Si parte dal testo. Nella CLI, un modello può già trasformare i tuoi appunti scritti in risposte e chiederti ciò
+che manca. Vedi [Compilare i moduli con IA](/it/cli/ai-authoring/fill-in-forms), in anteprima.
+
 Integrazioni possibili:
 
 - Descrizioni vocali trasformate in valori candidati.
 - Interpretazione di immagini o video trasformata in osservazioni tipizzate.
 - Dati di sensori e di posizione con unità, timestamp e contesto.
-- Domande di approfondimento per i dati mancanti, guidate dalle stesse regole dello schema.
 - Riferimenti alle evidenze di origine passati all'applicazione host.
 - Revisione, correzione e approvazione prima di usi ad alto impatto.
 
@@ -153,8 +181,7 @@ Cosa resta in form0:
 - Lo stato deterministico della valutazione: validazione, condizioni e calcoli.
 - Diagnostica, test e valutazione da codice.
 - La forma portabile del record e gli adattatori che espongono il motore a diversi ambienti.
-- Quando saranno sviluppate, descrizioni compatte e leggibili dalle macchine delle azioni valide e
-  dello stato valutato.
+- I comandi: quali accetta un modulo, e che cosa ha fatto ognuno.
 
 Cosa resta nella tua applicazione, o in reform, la piattaforma ospitata costruita su form0:
 
@@ -196,19 +223,19 @@ prima di eseguire schemi che non hai scritto tu.
 
 ## Disponibile oggi e proposto
 
-| Funzionalità                                                     | Stato                                                   |
-| ---------------------------------------------------------------- | ------------------------------------------------------- |
-| Valutazione headless in Node.js e nel browser                    | Disponibile                                             |
-| Condizioni, calcoli, validazione ed eventi                       | Disponibile                                             |
-| Binding per React e React Native                                 | Disponibile                                             |
-| Esecuzioni della CLI con valori forniti, e test degli schemi     | Disponibile                                             |
-| Metadati IA su moduli e campi                                    | Disponibile: letti dagli strumenti, ignorati dal motore |
-| Creazione di schemi assistita dall'IA nella CLI                  | Anteprima                                               |
-| Vista per agenti di campi, requisiti e azioni successive         | Proposto (Orizzonte 01)                                 |
-| Errori strutturati stabili e delta di stato                      | Proposto (Orizzonte 01)                                 |
-| Adattatori per gli strumenti e i protocolli usati dagli agenti   | Proposto (Orizzonte 01)                                 |
-| Riferimenti alle evidenze e alla provenienza dei valori proposti | Proposto, nell'applicazione host (Orizzonte 02)         |
-| Valutazioni fornite da strumenti e macchine                      | Esplorazione a lungo termine (Orizzonte 03)             |
+| Funzionalità                                                       | Stato                                                   |
+| ------------------------------------------------------------------ | ------------------------------------------------------- |
+| Valutazione headless in Node.js e nel browser                      | Disponibile                                             |
+| Condizioni, calcoli, validazione ed eventi                         | Disponibile                                             |
+| Binding per React e React Native                                   | Disponibile                                             |
+| Esecuzioni della CLI con valori forniti, e test degli schemi       | Disponibile                                             |
+| Metadati IA su moduli e campi                                      | Disponibile: letti dagli strumenti, ignorati dal motore |
+| Comandi per compilare un record o modificare uno schema, da codice | Disponibile                                             |
+| Compilare un modulo dal terminale o da uno script                  | Anteprima                                               |
+| IA nella CLI: modificare uno schema, compilare un record           | Anteprima                                               |
+| Adattatori per gli strumenti e i protocolli usati dagli agenti     | Proposto (Orizzonte 01)                                 |
+| Riferimenti alle evidenze e alla provenienza dei valori proposti   | Proposto, nell'applicazione host (Orizzonte 02)         |
+| Valutazioni fornite da strumenti e macchine                        | Esplorazione a lungo termine (Orizzonte 03)             |
 
 ## Domande
 
@@ -220,9 +247,9 @@ stesso modo qualunque sia il modello o l'interfaccia che ha prodotto i valori.
 
 ### Gli agenti IA possono lavorare con form0 senza guardare un modulo grafico?
 
-Sì, a un livello di base. form0-core valuta gli schemi in modalità headless e la CLI esegue gli
-schemi con valori forniti. Un protocollo dedicato agli agenti è una direzione, non ancora
-un'interfaccia disponibile a tutti.
+Sì. Un agente può leggere il modulo, dare risposte e vedere che cosa ha cambiato ognuna tramite i
+[comandi](/it/core/form-commands), e la CLI ha una modalità IA costruita su di essi. Gli adattatori pronti per i
+protocolli usati dagli agenti sono una direzione, non ancora qualcosa che puoi installare.
 
 ### form0 è pensato per interpretare foto, voce o dati di sensori?
 
@@ -247,8 +274,7 @@ macchina né di svolgere da sé la percezione.
 form0 è sviluppato in modo aperto. Per discutere questa direzione, segnalare una lacuna o proporre
 un'interfaccia, apri una issue su GitHub:
 
-- [form0-core](https://github.com/paqu-io/form0-core): il motore, lo schema e la futura vista per gli
-  agenti.
+- [form0-core](https://github.com/paqu-io/form0-core): il motore, lo schema e i comandi.
 - [form0-cli](https://github.com/paqu-io/form0-cli): creazione, esecuzioni, test e futuri
   adattatori.
 - [form0-docs-zudoku](https://github.com/paqu-io/form0-docs-zudoku): questa documentazione.

@@ -92,14 +92,14 @@ da integrare nella propria applicazione fino alle piattaforme complete di raccol
 
 ### Logica dei moduli
 
-| Progetto          | Calcoli e condizioni                                                                      | Dati ripetuti                                                                             | Modello di reazione                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **form0**         | Espressioni JavaScript per calcoli, visibilità, obbligatorietà e sola lettura             | Logica limitata alla riga; l'aggregazione tra righe per ora non è integrata               | I gestori `ON` restituiscono operazioni che l'host applica                                           |
-| **SurveyJS**      | Espressioni e valori calcolati di SurveyJS                                                | Pannelli dinamici e matrici, con funzioni di aggregazione come `sumInArray()`             | Espressioni e trigger possono aggiornare il modello del questionario                                 |
-| **Form.io**       | Calcoli, condizioni e logica dei componenti in JavaScript o JSON Logic                    | Data Grid ed Edit Grid; il codice di calcolo personalizzato può leggere i dati della riga | I trigger della logica eseguono azioni su componenti o valori                                        |
-| **ODK (XLSForm)** | Calcoli, pertinenza, vincoli e obbligatorietà espressi in XPath                           | Ripetizioni con funzioni XPath come `sum()`                                               | I valori referenziati possono provocare un nuovo calcolo                                             |
-| **JSON Forms**    | Validazione JSON Schema e regole della UI schema; i calcoli richiedono codice applicativo | Array JSON Schema; l'aggregazione avanzata richiede codice applicativo                    | Le regole dell'interfaccia reagiscono in modo dichiarativo; `onChange` notifica le modifiche ai dati |
-| **RJSF**          | Condizioni JSON Schema e UI schema dinamica; i calcoli richiedono codice applicativo      | Array JSON Schema; l'aggregazione avanzata richiede codice applicativo                    | Callback `onChange` gestite dall'applicazione                                                        |
+| Progetto          | Calcoli e condizioni                                                                      | Dati ripetuti                                                                              | Modello di reazione                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| **form0**         | Espressioni JavaScript per calcoli, visibilità, obbligatorietà e sola lettura             | Logica all'interno di ogni riga; `REPEATABLESUM()` e `REPEATABLEVALUES()` le leggono tutte | I gestori `ON` restituiscono operazioni che l'host applica                                           |
+| **SurveyJS**      | Espressioni e valori calcolati di SurveyJS                                                | Pannelli dinamici e matrici, con funzioni di aggregazione come `sumInArray()`              | Espressioni e trigger possono aggiornare il modello del questionario                                 |
+| **Form.io**       | Calcoli, condizioni e logica dei componenti in JavaScript o JSON Logic                    | Data Grid ed Edit Grid; il codice di calcolo personalizzato può leggere i dati della riga  | I trigger della logica eseguono azioni su componenti o valori                                        |
+| **ODK (XLSForm)** | Calcoli, pertinenza, vincoli e obbligatorietà espressi in XPath                           | Ripetizioni con funzioni XPath come `sum()`                                                | I valori referenziati possono provocare un nuovo calcolo                                             |
+| **JSON Forms**    | Validazione JSON Schema e regole della UI schema; i calcoli richiedono codice applicativo | Array JSON Schema; l'aggregazione avanzata richiede codice applicativo                     | Le regole dell'interfaccia reagiscono in modo dichiarativo; `onChange` notifica le modifiche ai dati |
+| **RJSF**          | Condizioni JSON Schema e UI schema dinamica; i calcoli richiedono codice applicativo      | Array JSON Schema; l'aggregazione avanzata richiede codice applicativo                     | Callback `onChange` gestite dall'applicazione                                                        |
 
 ### Licenze e creazione visuale
 
@@ -176,9 +176,10 @@ dipendere da un runtime commerciale.
 
 ## Quando un altro progetto può essere più adatto
 
-- **Ti serve già oggi un'aggregazione tra righe ripetute definita nello schema.** SurveyJS e ODK
-  offrono funzioni di aggregazione documentate. Form.io può implementare l'aggregazione con codice di
-  calcolo personalizzato. form0 per ora non offre un'aggregazione tra righe integrata.
+- **Vuoi una funzione per il valore più alto, più basso o medio tra le righe.** SurveyJS ha funzioni come
+  `maxInArray()` e `avgInArray()`, e ODK ha `max()`, `min()` e `count()`. form0 ha `REPEATABLESUM()` per il
+  totale. Per il resto, scrivi una riga di JavaScript sull'elenco che ti dà
+  [`REPEATABLEVALUES()`](/it/core/builtins/calculations-expressions-overview#raccolte-ripetibili).
 - **Vuoi uno strumento di creazione visuale incluso nella libreria.** Form.io include un editor
   visuale open source, mentre SurveyJS offre Survey Creator con licenza commerciale. form0 per ora
   usa schemi JSON e la creazione assistita dalla CLI. [reform](https://reformapp.io) è una
@@ -206,6 +207,7 @@ dipendere da un runtime commerciale.
   [logica e condizioni](https://help.form.io/form-building/logic-and-conditions)
 - ODK e XLSForm: [XLSForm](https://xlsform.org/en/),
   [logica dei moduli ODK](https://docs.getodk.org/form-logic/),
+  [funzioni di ODK](https://docs.getodk.org/form-operators-functions/),
   [ODK Web Forms](https://docs.getodk.org/web-forms-intro/),
   [ODK Collect](https://github.com/getodk/collect) e
   [ODK Central](https://github.com/getodk/central)

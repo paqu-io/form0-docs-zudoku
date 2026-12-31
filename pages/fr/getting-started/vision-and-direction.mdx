@@ -77,7 +77,35 @@ form0-core évalue déjà des schémas en mode headless, dans Node.js et dans le
 
 Le CLI fait de même avec les valeurs que vous fournissez, ce qui est utile pour les tests et l'automatisation. Consultez [Exécuter avec des valeurs](/fr/cli/schemas/run-values).
 
-Ce qui manque encore, c'est une vue compacte de cet état pensée pour les machines : ce qui manque, ce qui est autorisé et ce qui peut être fait ensuite. C'est là que commence l'Horizon 01.
+Un programme qui remplit un formulaire a besoin de plus que ses valeurs : il doit savoir ce qui manque, ce
+qu’un champ accepte et ce que sa dernière réponse a changé. Les [commandes](/fr/core/form-commands) le lui
+disent. S’il répond `urgent` là où les choix sont Low et High, il reçoit ceci, sans les parties vides, et peut
+se corriger :
+
+```json
+{
+  "command": "set",
+  "status": "refused",
+  "issues": [
+    {
+      "code": "not_choice",
+      "message": "priority has no choice urgent.",
+      "field": "priority",
+      "expected": {
+        "type": "SingleChoiceField",
+        "choices": [
+          { "value": "low", "label": "Low" },
+          { "value": "high", "label": "High" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+form0-cli utilise les mêmes commandes pour [remplir un formulaire](/fr/cli/fill-in-forms) depuis le terminal ou
+un script, et pour laisser [un modèle d’IA le remplir](/fr/cli/ai-authoring/fill-in-forms) sous vos yeux. Les
+deux sont en préversion.
 
 ## Horizon 01 : Un langage commun pour les humains et les agents IA
 
@@ -90,21 +118,18 @@ Fondations qui existent aujourd'hui :
 - Une évaluation pilotée par schéma qui s'exécute en mode headless dans Node.js, dans le navigateur
   et dans React Native.
 - Des conditions, des calculs, une validation et des événements, évalués par un seul moteur.
-- La définition de valeurs et la lecture de l'état évalué depuis le code.
+- Des [commandes](/fr/core/form-commands) qui remplissent un enregistrement ou modifient un schéma. Chacune
+  vérifie ce qu’elle reçoit et répond par des données : ce qui a changé, ce que le formulaire demande
+  maintenant et ce qui ne va pas, avec un code stable.
+- Une description de ces commandes, prête à être donnée à un modèle comme outils.
 - Des exécutions du CLI avec des valeurs fournies, et des tests de schéma.
 - Des [métadonnées d'IA](/fr/core/ai-metadata) facultatives sur les formulaires et les champs, que
   le moteur ignore et que les outils peuvent lire.
-- La [création assistée par IA](/fr/cli/ai-authoring/overview) dans le CLI, actuellement en
-  préversion.
+- L’[IA dans le CLI](/fr/cli/ai-authoring/overview), actuellement en préversion : elle modifie un schéma ou
+  remplit un enregistrement.
 
 Travaux proposés :
 
-- Une vue explicite du schéma destinée aux agents : types pris en charge, signification des champs,
-  opérations autorisées et exigences applicables à un instant donné.
-- Des cycles d'exécution lisibles par machine : inspecter, proposer ou définir des valeurs, évaluer,
-  recevoir des diagnostics, résoudre les données manquantes et récupérer le résultat.
-- Des erreurs structurées stables et des deltas d'état couvrant la visibilité, les exigences, les
-  règles de lecture seule, les options autorisées et les champs calculés.
 - Des adaptateurs légers pour les outils et les protocoles qu'utilisent les agents, le moteur form0-core restant la seule référence.
 - Des tests de parité qui font passer une même évaluation par React, React Native et l'usage
   headless, sections répétables comprises, en documentant les écarts.
@@ -116,12 +141,15 @@ Travaux proposés :
 d'images, de vidéos ou d'instruments, avec des personnes qui les vérifient et les corrigent quand
 c'est important.
 
+Tout commence par le texte. Dans le CLI, un modèle peut déjà transformer vos notes écrites en réponses et vous
+demander ce qui manque. Voir [Remplir des formulaires avec IA](/fr/cli/ai-authoring/fill-in-forms), en
+préversion.
+
 Intégrations possibles :
 
 - Des descriptions orales converties en valeurs candidates.
 - L'interprétation d'images ou de vidéos convertie en observations typées.
 - Des données de capteurs et de localisation accompagnées d'unités, d'horodatages et de contexte.
-- Des questions de suivi pour les données manquantes, guidées par les mêmes règles de schéma.
 - Des références aux preuves sources transmises à l'application hôte.
 - Une revue, une correction et une approbation avant tout usage à fort enjeu.
 
@@ -158,8 +186,7 @@ Ce qui reste dans form0 :
 - Les diagnostics, les tests et l'évaluation par programme.
 - La forme portable de l'enregistrement, et les adaptateurs qui exposent le moteur à différents
   environnements.
-- Lorsqu'elles seront développées, des descriptions compactes et lisibles par machine des actions
-  valides et de l'état évalué.
+- Les commandes : celles qu’un formulaire accepte, et ce que chacune a fait.
 
 Ce qui reste dans votre application, ou dans reform, la plateforme hébergée construite sur form0 :
 
@@ -201,19 +228,19 @@ avant d'exécuter des schémas que vous n'avez pas écrits.
 
 ## Disponible aujourd'hui et proposé
 
-| Capacité                                                                    | Statut                                                   |
-| --------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Évaluation headless dans Node.js et le navigateur                           | Disponible                                               |
-| Conditions, calculs, validation et événements                               | Disponible                                               |
-| Bindings React et React Native                                              | Disponible                                               |
-| Exécutions du CLI avec des valeurs fournies, et tests de schéma             | Disponible                                               |
-| Métadonnées d'IA sur les formulaires et les champs                          | Disponible : lues par les outils, ignorées par le moteur |
-| Création de schémas assistée par IA dans le CLI                             | Préversion                                               |
-| Vue destinée aux agents des champs, des exigences et des prochaines actions | Proposé (Horizon 01)                                     |
-| Erreurs structurées stables et deltas d'état                                | Proposé (Horizon 01)                                     |
-| Adaptateurs pour les outils et les protocoles qu'utilisent les agents       | Proposé (Horizon 01)                                     |
-| Références aux preuves et à la provenance des valeurs proposées             | Proposé, dans l'application hôte (Horizon 02)            |
-| Évaluations fournies par des instruments et des machines                    | Exploration à long terme (Horizon 03)                    |
+| Capacité                                                                       | Statut                                                   |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Évaluation headless dans Node.js et le navigateur                              | Disponible                                               |
+| Conditions, calculs, validation et événements                                  | Disponible                                               |
+| Bindings React et React Native                                                 | Disponible                                               |
+| Exécutions du CLI avec des valeurs fournies, et tests de schéma                | Disponible                                               |
+| Métadonnées d'IA sur les formulaires et les champs                             | Disponible : lues par les outils, ignorées par le moteur |
+| Commandes pour remplir un enregistrement ou modifier un schéma, depuis le code | Disponible                                               |
+| Remplir un formulaire depuis le terminal ou un script                          | Préversion                                               |
+| IA dans le CLI : modifier un schéma, remplir un enregistrement                 | Préversion                                               |
+| Adaptateurs pour les outils et les protocoles qu'utilisent les agents          | Proposé (Horizon 01)                                     |
+| Références aux preuves et à la provenance des valeurs proposées                | Proposé, dans l'application hôte (Horizon 02)            |
+| Évaluations fournies par des instruments et des machines                       | Exploration à long terme (Horizon 03)                    |
 
 ## Questions
 
@@ -226,9 +253,9 @@ valeurs.
 
 ### Les agents IA peuvent-ils travailler avec form0 sans regarder un formulaire graphique ?
 
-Oui, à un niveau de base. form0-core évalue les schémas en mode headless, et le CLI exécute des
-schémas avec des valeurs fournies. Un protocole dédié aux agents est une orientation, pas encore une
-interface disponible pour tous.
+Oui. Un agent peut lire le formulaire, donner des réponses et voir ce que chacune a changé grâce aux
+[commandes](/fr/core/form-commands), et le CLI a un mode IA construit dessus. Des adaptateurs prêts à l’emploi
+pour les protocoles des agents sont une orientation, pas encore quelque chose que vous pouvez installer.
 
 ### form0 est-il conçu pour interpréter des photos, la voix ou des données de capteurs ?
 
@@ -253,8 +280,7 @@ machine ni de réaliser lui-même la perception.
 form0 est développé de manière ouverte. Pour discuter de cette orientation, signaler un manque ou
 proposer une interface, ouvrez une issue sur GitHub :
 
-- [form0-core](https://github.com/paqu-io/form0-core) : le moteur, le schéma et la future vue
-  destinée aux agents.
+- [form0-core](https://github.com/paqu-io/form0-core) : le moteur, le schéma et les commandes.
 - [form0-cli](https://github.com/paqu-io/form0-cli) : la création, les exécutions, les tests et les
   futurs adaptateurs.
 - [form0-docs-zudoku](https://github.com/paqu-io/form0-docs-zudoku) : cette documentation.

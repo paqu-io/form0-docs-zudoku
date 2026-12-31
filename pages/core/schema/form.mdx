@@ -11,6 +11,8 @@ Every schema starts with a `form` object. It defines metadata, special fields, a
 
 ## Attributes
 
+Only `elements` is required. Give your form a `name` too, so that people can tell it from the others.
+
 <Callout type="info" title="Application-level attributes">
   Attributes marked with ✓ in the **App-level** column are application-level metadata not processed
   directly by the engine. They can be used when integrating with [reform](https://reformapp.io) SaaS
@@ -19,9 +21,9 @@ Every schema starts with a `form` object. It defines metadata, special fields, a
 
 | Attribute               |  Type   | Required | App&#8209;level | Notes                                                                                                             |
 | ----------------------- | :-----: | :------: | :-------------: | ----------------------------------------------------------------------------------------------------------------- |
-| `name`                  | string  |    ✓     |                 | Human-friendly form name.                                                                                         |
+| `name`                  | string  |          |                 | Human-friendly form name.                                                                                         |
 | `description`           | string  |          |                 | Form description.                                                                                                 |
-| `id`                    | string  |    ✓     |                 | Unique form identifier.                                                                                           |
+| `id`                    | string  |          |                 | Unique form identifier.                                                                                           |
 | `record_count`          | number  |          |        ✓        | Platform-owned operational counter. Number of records in the form.                                                |
 | `record_last_change_at` | string  |          |        ✓        | Platform-owned operational counter. Last record change date/time (ISO 8601).                                      |
 | `form_created_at`       | string  |          |        ✓        | Form creation date/time (ISO 8601).                                                                               |
@@ -37,8 +39,8 @@ Every schema starts with a `form` object. It defines metadata, special fields, a
 | `project_id`            | string  |          |        ✓        | Project ID.                                                                                                       |
 | `project_metadata`      | object  |          |        ✓        | Project metadata fields.                                                                                          |
 | `ai`                    | object  |          |                 | AI metadata for form-level guidance (see [AI metadata](/core/ai-metadata)).                                       |
-| `status_field`          | object  |    ✓     |                 | Special status field definition (see [Meta fields](/core/fields/meta-fields#statusfield)).                        |
-| `title_field`           | object  |    ✓     |                 | Special title field definition (see [Meta fields](/core/fields/meta-fields#titlefield)).                          |
+| `status_field`          | object  |          |                 | Special status field definition (see [Meta fields](/core/fields/meta-fields#statusfield)).                        |
+| `title_field`           | object  |          |                 | Special title field definition (see [Meta fields](/core/fields/meta-fields#titlefield)).                          |
 | `bounding_box`          |  array  |          |        ✓        | `[min_lat, min_lng, max_lat, max_lng]` containing all records.                                                    |
 | `location_enabled`      | boolean |          |        ✓        | Enables location capture.                                                                                         |
 | `location_required`     | boolean |          |        ✓        | Requires location data when enabled.                                                                              |
@@ -64,20 +66,42 @@ validated like standard field types but have fixed behaviors. See [Meta fields](
 
 ## Example
 
+This form has one question, and a message that shows when a record opens. You can copy it and start from there:
+
 ```json
 {
   "form": {
-    "name": "Inspection",
-    "description": "Weekly inspection form",
+    "name": "Weekly inspection",
+    "description": "One for each building, every Monday.",
     "id": "form_001",
-    "status": "active",
-    "version": "1",
-    "location_enabled": true,
-    "location_required": false,
-    "status_field": { "type": "StatusField", "label": "Status", "choices": [] },
-    "title_field": { "type": "TitleField", "label": "Title", "elements": [] },
-    "events": { "code": "ON('load-record', function (e) { ALERT('Ready'); })" },
-    "elements": []
+    "events": {
+      "code": "ON('load-record', function () { ALERT('Before you start', 'Check your safety equipment.'); })"
+    },
+    "elements": [
+      {
+        "type": "TextField",
+        "key": "inspector",
+        "data_name": "inspector",
+        "label": "Inspector",
+        "display": "default",
+        "description": null,
+        "description_mode": null,
+        "required": true,
+        "required_conditions": null,
+        "visible": true,
+        "visible_conditions": null,
+        "read_only": false,
+        "read_only_conditions": null,
+        "default_value": null,
+        "pattern": null,
+        "pattern_description": null,
+        "supporting_image": false,
+        "supporting_image_path": null,
+        "supporting_image_display": null
+      }
+    ]
   }
 }
 ```
+
+To give the records a status or a title, add the fields in [Meta fields](/core/fields/meta-fields).

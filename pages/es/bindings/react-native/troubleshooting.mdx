@@ -7,11 +7,14 @@ description: Diagnostica problemas habituales de form0-react-native con la insta
 
 ## Metro no puede resolver una dependencia peer
 
-Instala versiones compatibles de `lucide-react-native`, `react-native-svg` y
-`@shopify/react-native-skia`. En Expo, usa
-`npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font`
-para que los paquetes
-nativos instalados coincidan con el SDK activo y, después, reinicia Metro.
+Instala versiones de `react-native-svg` y `@shopify/react-native-skia` que funcionen con tu React Native. En
+Expo, este comando elige las que corresponden al SDK de tu proyecto:
+
+```bash
+npx expo install @shopify/react-native-skia react-native-svg react-native-safe-area-context expo-font
+```
+
+Después, reinicia Metro.
 
 ## El plano del edificio va lento o no tiene 3D
 

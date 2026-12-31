@@ -23,6 +23,7 @@ non elencato non è interessato.
 
 | Data         | Modifica                                                                                                                                                                    | Versioni                                                   |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [`applyFormMutationBatch()` ora è `applySchemaCommandBatch()`](#applyformmutationbatch-ora-è-applyschemacommandbatch)                                                       | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [React Native richiede React 19, React Native 0.79 e Skia](#react-native-richiede-react-19-react-native-079-e-skia)                                                         | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [Un campo numerico inizia con il suo valore predefinito 0](#un-campo-numerico-inizia-con-il-suo-valore-predefinito-0)                                                       | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
 | `YYYY-MM-DD` | [Un campo rinominato mantiene la sua chiave](#un-campo-rinominato-mantiene-la-sua-chiave)                                                                                   | core X.Y.Z, cli X.Y.Z                                      |
@@ -43,34 +44,44 @@ Ogni binding dipende da una versione corrispondente di `form0-core`, quindi inst
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
 
-## Nomi dei comandi uniformi (non pubblicato)
+## `applyFormMutationBatch()` ora è `applySchemaCommandBatch()`
 
-Questa modifica delle interfacce prima del lancio riguarda i prossimi pacchetti core e CLI.
-Aggiornali insieme; le versioni di pubblicazione non sono ancora state assegnate. Schemi e record
-salvati non cambiano.
+**Pubblicato:** YYYY-MM-DD
 
-Nel codice che usa le interfacce dei comandi:
+**Si applica da:** `form0-core` X.Y.Z
 
-- Sostituisci `applyFormMutationBatch` con `applySchemaCommandBatch`.
-- Sostituisci `createFormCommands`, `FORM_COMMANDS` e `describeFormCommands` con
-  `createRecordCommands`, `RECORD_COMMANDS` e `describeRecordCommands`.
-- Nei comandi dello schema, sostituisci `op` con `command` e nomi come `addField` con `add_field`.
-- Usa `field_key`, `parent_key`, `plan_node`, `plan_key`, `before_key` e `after_key` per gli argomenti
-  dei comandi. Non rinominare le proprietà dello schema o i valori dei tuoi campi.
-- Leggi `getFormAuthoringContext({ schema }).commands`: ogni definizione ha un `name`; il suo esempio
-  usa `command`. Il `contractVersion` di authoring è 4. I vecchi nomi non sono alias.
+**Intervieni se** il tuo codice modifica schemi con `applyFormMutationBatch()`. La funzione e le sue operazioni ora
+hanno altri nomi, e i vecchi non funzionano più. I tuoi schemi e i tuoi record restano come sono.
 
-Le proposte sullo schema rimangono batch; i comandi su record e geometria rimangono sequenziali.
-Le opzioni JavaScript come `baseRevision` e `allowKnownErrors`, e le proprietà dei risultati come
-`semanticDiff`, mantengono i loro nomi. Gli strumenti AI sono `form0_schema_propose` e
-`form0_record_execute`.
+**Cosa fare:** Cambia i nomi nel tuo codice:
 
-Le conversazioni AI sugli schemi ripartono da zero con questo contratto. Le precedenti rimangono su
-disco, ma non vengono riprese con nomi di strumenti incompatibili. Nessuno schema o record viene
-eliminato.
+| Prima                                                     | Ora                                                       |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| `applyFormMutationBatch()`                                | `applySchemaCommandBatch()`                               |
+| `op`                                                      | `command`                                                 |
+| `addField`, `updateField`, `setTitleField` e gli altri    | `add_field`, `update_field`, `set_title_field` e così via |
+| `fieldKey`, `parentKey`                                   | `field_key`, `parent_key`                                 |
+| `beforeKey`, `afterKey` in `position`                     | `before_key`, `after_key`                                 |
+| `mutationOperationCatalog` in `getFormAuthoringContext()` | `commands`                                                |
 
-**Verifica:** Prova la modifica dello schema tramite comandi, una proposta AI seguita da `/apply`
-e un record con una stanza nella planimetria. Vedi [Comandi da codice](/core/form-commands).
+```js
+// Before
+applyFormMutationBatch({
+  schema,
+  baseRevision,
+  operations: [{ op: "updateField", fieldKey: "note", changes: { label: "Notes" } }],
+})
+
+// Now
+applySchemaCommandBatch({
+  schema,
+  baseRevision,
+  operations: [{ command: "update_field", field_key: "note", changes: { label: "Notes" } }],
+})
+```
+
+**Verifica:** Esegui una delle tue modifiche e conferma che il risultato abbia `valid: true`. Un'operazione con un
+vecchio nome viene rifiutata, e `diagnostics` dice quale.
 
 ## React Native richiede React 19, React Native 0.79 e Skia
 
@@ -89,6 +100,9 @@ compila di nuovo l'applicazione, perché ha una parte nativa:
 ```bash
 npx expo install @shopify/react-native-skia
 ```
+
+Il pacchetto non ha più bisogno di `lucide-react-native`. Se nemmeno la tua applicazione lo usa, puoi
+disinstallarlo.
 
 Per mostrare le piante in 3D, passa anche `buildingPlanGLView`; consulta
 [Piante di edifici in React Native](/it/bindings/react-native/building-plans#mostrare-una-pianta).
@@ -116,7 +130,7 @@ che è disegnata come SVG.
 
 **Intervieni se** è vera una di queste condizioni:
 
-- La tua applicazione cambia un `data_name` con `applySchemaCommandBatch()` e poi usa la nuova chiave del campo.
+- La tua applicazione cambia un `data_name` con `applyFormMutationBatch()` e poi usa la nuova chiave del campo.
 - Hai rinominato un campo con `schema edit` o `form0 ai` e hai record precedenti alla modifica.
 
 Prima, rinominare un campo gli dava un'altra `key`. I record salvano le risposte per chiave, quindi il campo non mostrava più le risposte salvate prima. Ora mantiene la sua chiave.

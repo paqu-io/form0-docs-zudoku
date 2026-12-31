@@ -10,10 +10,19 @@ fields via their own `elements` array.
 
 ## Keys and data names
 
-- `data_name`: human-readable identifier used as the value key in engine state (unique, lowercase a-z, 0-9, underscore only, maximum 42 characters)
-- `key`: internal identifier, typically derived from `data_name` when the field is created (unique, hexadecimal, 8 characters). Keep it when you rename the field: records store answers by key.
+Every field has two names, and no two fields in a form can have the same one:
 
-When referencing fields in conditions or `title_field.elements`, you can use either `key` or `data_name`. Using `data_name` is often more practical when writing schemas manually since it's more memorable.
+- **`data_name`** is the one you work with: in calculations, conditions and events, and in the values your application
+  gives to a form. It takes lowercase letters, digits and underscores, up to 42 characters.
+- **`key`** is the one saved records use to store the answer. Any text will do. form0-cli and the
+  [schema commands](/core/form-commands#change-a-schema) make one for you, such as `fbbf2ac1`. When you write a schema
+  by hand, you can use the `data_name` for both.
+
+You can [rename a field](/core/form-commands#rename-a-field) later, but leave its `key` alone. With another key, the
+form no longer finds the answers in the records you've saved.
+
+Conditions and titles can name a field either way. The examples in these pages use the `data_name`, which is easier to
+read.
 
 ## Containers
 
@@ -26,39 +35,16 @@ The following field types can contain nested elements:
 
 ## Example
 
-```json
-{
-  "type": "Section",
-  "key": "personal_section",
-  "data_name": "personal_section",
-  "label": "Personal info",
-  "display": "inline",
-  "description": null,
-  "description_mode": null,
-  "visible": true,
-  "visible_conditions": null,
-  "elements": [
-    {
-      "type": "TextField",
-      "key": "first_name",
-      "data_name": "first_name",
-      "label": "First name",
-      "display": "default",
-      "description": null,
-      "description_mode": null,
-      "required": true,
-      "required_conditions": null,
-      "visible": true,
-      "visible_conditions": null,
-      "read_only": false,
-      "read_only_conditions": null,
-      "default_value": null,
-      "pattern": null,
-      "pattern_description": null,
-      "supporting_image": false,
-      "supporting_image_path": null,
-      "supporting_image_display": null
-    }
-  ]
-}
+```text
+form.elements
+├── building_name          TextField
+└── visit                  Section
+    ├── visit_date         DateField
+    └── defects            RepeatableSection
+        └── defect_note    TextField
 ```
+
+The section only keeps its fields together: `visit_date` is an answer of the form, just like `building_name`. The
+repeatable section is different. Each of its rows has a `defect_note` of its own.
+
+[Containers](/core/fields/containers) has the JSON for both.

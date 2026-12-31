@@ -66,15 +66,18 @@ Additional attributes:
   "visible_conditions": null,
   "read_only": false,
   "read_only_conditions": null,
-  "default_value": "pending",
+  "default_value": "open",
   "choices": [
-    { "label": "Open", "value": "open" },
-    { "label": "Closed", "value": "closed" }
+    { "label": "Open", "value": "open", "color": "#2563eb" },
+    { "label": "Closed", "value": "closed", "color": "#16a34a" }
   ]
 }
 ```
 
 StatusField is defined under `form.status_field` (not inside `elements`).
+
+Each choice needs a `label`, a `value` and a `color`, written as `#2563eb` or `#26e`. `default_value` is the `value` of
+one of them, or `null`.
 
 ## TitleField
 
@@ -94,7 +97,10 @@ StatusField is defined under `form.status_field` (not inside `elements`).
 }
 ```
 
-TitleField uses ordered field keys (preferred) or `data_name` values. Non-empty display values are
+This one is for a form that has the fields `first_name` and `last_name`. Put the names of your own fields there: core
+refuses a title that names a field the form doesn't have.
+
+TitleField takes the fields in order, each by its `key` or its `data_name`. Non-empty display values are
 joined with `", "`; choice fields use their current schema labels, and the result is `null` when no
 part resolves.
 

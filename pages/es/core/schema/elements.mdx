@@ -10,10 +10,20 @@ campos mediante su propio array `elements`.
 
 ## Claves y nombres de datos
 
-- `data_name`: identificador legible que se usa como clave del valor en el estado del motor (único; solo minúsculas a-z, 0-9 y guion bajo; máximo 42 caracteres)
-- `key`: identificador interno, normalmente derivado de `data_name` cuando se crea el campo (único, hexadecimal, 8 caracteres). Consérvalo al renombrar el campo: los registros guardan las respuestas por clave.
+Cada campo tiene dos nombres, que no pueden repetirse en otro campo del formulario:
 
-Para hacer referencia a campos en condiciones o en `title_field.elements`, puedes usar `key` o `data_name`. Al escribir esquemas a mano, `data_name` suele ser más práctico porque es más fácil de recordar.
+- **`data_name`** es el que usas al trabajar: en cálculos, condiciones y eventos, y en los valores que tu
+  aplicación le da a un formulario. Admite minúsculas (a-z), cifras y guiones bajos, hasta 42 caracteres.
+- **`key`** es el que usan los registros guardados para conservar la respuesta. Sirve cualquier texto.
+  form0-cli y los [comandos del esquema](/es/core/form-commands#cambia-un-esquema) crean uno por ti, como
+  `fbbf2ac1`. Si escribes un esquema a mano, puedes usar el `data_name` para ambos.
+
+Puedes [cambiar el nombre de un campo](/es/core/form-commands#cambia-el-nombre-de-un-campo) más adelante,
+pero no toques su `key`. Con otra clave, el formulario ya no encuentra las respuestas en los registros que
+has guardado.
+
+Las condiciones y los títulos pueden nombrar un campo de las dos formas. Los ejemplos de estas páginas usan
+el `data_name`, que es más fácil de leer.
 
 ## Contenedores
 
@@ -27,39 +37,16 @@ Los siguientes tipos de campos pueden contener elementos anidados:
 
 ## Ejemplo
 
-```json
-{
-  "type": "Section",
-  "key": "personal_section",
-  "data_name": "personal_section",
-  "label": "Personal info",
-  "display": "inline",
-  "description": null,
-  "description_mode": null,
-  "visible": true,
-  "visible_conditions": null,
-  "elements": [
-    {
-      "type": "TextField",
-      "key": "first_name",
-      "data_name": "first_name",
-      "label": "First name",
-      "display": "default",
-      "description": null,
-      "description_mode": null,
-      "required": true,
-      "required_conditions": null,
-      "visible": true,
-      "visible_conditions": null,
-      "read_only": false,
-      "read_only_conditions": null,
-      "default_value": null,
-      "pattern": null,
-      "pattern_description": null,
-      "supporting_image": false,
-      "supporting_image_path": null,
-      "supporting_image_display": null
-    }
-  ]
-}
+```text
+form.elements
+├── building_name          TextField
+└── visit                  Section
+    ├── visit_date         DateField
+    └── defects            RepeatableSection
+        └── defect_note    TextField
 ```
+
+La sección solo mantiene juntos sus campos: `visit_date` es una respuesta del formulario, igual que
+`building_name`. La sección repetible es distinta. Cada una de sus filas tiene su propio `defect_note`.
+
+En [Contenedores](/es/core/fields/containers) está el JSON de ambas.

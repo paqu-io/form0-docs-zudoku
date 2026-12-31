@@ -10,10 +10,22 @@ d'autres champs grâce à leur propre tableau `elements`.
 
 ## Clés et noms de données
 
-- `data_name` : identifiant lisible utilisé comme clé de la valeur dans l'état du moteur (unique ; uniquement minuscules a-z, 0-9 et tiret bas ; 42 caractères maximum)
-- `key` : identifiant interne, généralement dérivé de `data_name` à la création du champ (unique, hexadécimal, 8 caractères). Gardez-le quand vous renommez le champ : les enregistrements stockent les réponses par clé.
+Chaque champ a deux noms, qui ne peuvent pas se répéter dans un autre champ du formulaire :
 
-Pour faire référence à des champs dans des conditions ou dans `title_field.elements`, vous pouvez utiliser `key` ou `data_name`. Lorsque vous écrivez un schéma à la main, `data_name` est souvent plus pratique, car plus facile à retenir.
+- **`data_name`** est celui avec lequel vous travaillez : dans les calculs, les conditions et les événements,
+  et dans les valeurs que votre application donne à un formulaire. Il accepte des minuscules (a-z), des
+  chiffres et des tirets bas, jusqu’à 42 caractères.
+- **`key`** est celui que les enregistrements sauvegardés utilisent pour stocker la réponse. N’importe quel
+  texte convient. form0-cli et les [commandes de schéma](/fr/core/form-commands#modifier-un-schéma) en créent
+  un pour vous, comme `fbbf2ac1`. Si vous écrivez un schéma à la main, vous pouvez utiliser le `data_name`
+  pour les deux.
+
+Vous pouvez [renommer un champ](/fr/core/form-commands#renommer-un-champ) plus tard, mais ne touchez pas à sa
+`key`. Avec une autre clé, le formulaire ne retrouve plus les réponses dans les enregistrements que vous avez
+sauvegardés.
+
+Les conditions et les titres peuvent désigner un champ par l’un ou par l’autre. Les exemples de ces pages
+utilisent le `data_name`, plus facile à lire.
 
 ## Conteneurs
 
@@ -27,39 +39,16 @@ Les types de champs suivants peuvent contenir des éléments imbriqués :
 
 ## Exemple
 
-```json
-{
-  "type": "Section",
-  "key": "personal_section",
-  "data_name": "personal_section",
-  "label": "Personal info",
-  "display": "inline",
-  "description": null,
-  "description_mode": null,
-  "visible": true,
-  "visible_conditions": null,
-  "elements": [
-    {
-      "type": "TextField",
-      "key": "first_name",
-      "data_name": "first_name",
-      "label": "First name",
-      "display": "default",
-      "description": null,
-      "description_mode": null,
-      "required": true,
-      "required_conditions": null,
-      "visible": true,
-      "visible_conditions": null,
-      "read_only": false,
-      "read_only_conditions": null,
-      "default_value": null,
-      "pattern": null,
-      "pattern_description": null,
-      "supporting_image": false,
-      "supporting_image_path": null,
-      "supporting_image_display": null
-    }
-  ]
-}
+```text
+form.elements
+├── building_name          TextField
+└── visit                  Section
+    ├── visit_date         DateField
+    └── defects            RepeatableSection
+        └── defect_note    TextField
 ```
+
+La section ne fait que réunir ses champs : `visit_date` est une réponse du formulaire, tout comme
+`building_name`. La section répétable est différente. Chacune de ses lignes a son propre `defect_note`.
+
+Le JSON des deux se trouve dans [Conteneurs](/fr/core/fields/containers).
