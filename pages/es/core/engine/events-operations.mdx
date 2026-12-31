@@ -12,8 +12,8 @@ la carga de un registro o el cambio de un campo. Un manejador nunca modifica el 
 directamente. Describe lo que debe ocurrir como una lista de operaciones, y el renderer o tu aplicación las aplica. Esta página explica cómo se registran los manejadores, qué pueden leer y cómo se aplican sus
 operaciones.
 
-Para saber qué eventos despachan los renderers oficiales, consulta
-[Despacho de eventos en los bindings oficiales](/es/core/builtins/events-overview).
+Para ver la lista de eventos y cuándo se ejecuta cada uno, consulta
+[Todos los eventos](/es/core/builtins/events-overview#todos-los-eventos).
 
 ## Registrar manejadores
 
@@ -222,11 +222,8 @@ sustituir las propiedades propias del evento, como su tipo o su ámbito.
 
 ### Qué puede hacer cada tipo de manejador
 
-| Manejadores                              | Pueden                      | No pueden                                                |
-| ---------------------------------------- | --------------------------- | -------------------------------------------------------- |
-| `validate-record`, `validate-repeatable` | Llamar a `INVALID(message)` | Cambiar valores, mostrar alertas ni devolver promesas    |
-| `cancel-record`, `cancel-repeatable`     | Leer valores                | Cambiar valores, llamar a `INVALID()` ni mostrar alertas |
-| `unload-record`, `unload-repeatable`     | Leer valores                | Cambiar valores, llamar a `INVALID()` ni mostrar alertas |
+Las funciones que puede llamar un manejador dependen de su evento. Consulta
+[Qué funciona dentro de cada evento](/es/core/builtins/events-overview#qué-funciona-dentro-de-cada-evento).
 
 `save-record` y `save-repeatable` se ejecutan antes de guardar. No existen eventos de esquema
 `saved-*`. Las aplicaciones se encargan de guardar, de los mensajes de éxito y de cerrar el editor.

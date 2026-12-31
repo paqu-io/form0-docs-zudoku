@@ -110,8 +110,7 @@ Los bindings oficiales de React y React Native despachan por defecto los eventos
 de registros y repetibles. Los manejadores de fila se ejecutan en el ámbito de su fila, y abrir una
 fila no vuelve a ejecutar los manejadores de carga del registro principal. Para desactivar estos
 eventos, establece `engineOptions.events.lifecycle` en `false`. Consulta
-[Despacho de eventos en los bindings oficiales](/es/core/builtins/events-overview) para conocer los
-momentos y los metadatos.
+[Todos los eventos](/es/core/builtins/events-overview#todos-los-eventos) para saber cuándo se ejecuta cada uno.
 
 Los eventos de registro, como `load-record`, solo pueden leer campos raíz. Los manejadores de
 eventos de campo y repetibles siguen su ámbito declarado: pueden leer los campos de sus padres y

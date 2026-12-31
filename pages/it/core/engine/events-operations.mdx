@@ -12,8 +12,8 @@ caricamento di un record o la modifica di un campo. Un gestore non modifica mai 
 modulo. Descrive cosa deve succedere sotto forma di un elenco di operazioni, e il renderer o la tua applicazione le applica. Questa pagina spiega come vengono registrati i gestori, cosa possono leggere e come vengono
 applicate le loro operazioni.
 
-Per sapere quali eventi attivano i renderer ufficiali, vedi
-[Attivazione degli eventi nei binding ufficiali](/it/core/builtins/events-overview).
+Per l'elenco degli eventi e quando viene eseguito ciascuno, vedi
+[Tutti gli eventi](/it/core/builtins/events-overview#tutti-gli-eventi).
 
 ## Registrare i gestori
 
@@ -221,11 +221,8 @@ sostituire le proprietà dell'evento stesso, come il tipo o l'ambito.
 
 ### Cosa può fare ogni tipo di gestore
 
-| Gestori                                  | Possono                     | Non possono                                             |
-| ---------------------------------------- | --------------------------- | ------------------------------------------------------- |
-| `validate-record`, `validate-repeatable` | Chiamare `INVALID(message)` | Cambiare valori, mostrare avvisi o restituire promise   |
-| `cancel-record`, `cancel-repeatable`     | Leggere valori              | Cambiare valori, chiamare `INVALID()` o mostrare avvisi |
-| `unload-record`, `unload-repeatable`     | Leggere valori              | Cambiare valori, chiamare `INVALID()` o mostrare avvisi |
+Le funzioni che un gestore può chiamare dipendono dal suo evento. Vedi
+[Che cosa funziona dentro ogni evento](/it/core/builtins/events-overview#che-cosa-funziona-dentro-ogni-evento).
 
 `save-record` e `save-repeatable` vengono eseguiti prima di un salvataggio. Non esistono eventi di
 schema `saved-*`. Le applicazioni gestiscono il salvataggio, i messaggi di conferma e la chiusura

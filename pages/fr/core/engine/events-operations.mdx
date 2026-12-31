@@ -13,8 +13,8 @@ ne modifie jamais directement le formulaire. Il décrit ce qui doit se passer so
 d'opérations, et le renderer ou votre application les applique. Cette page explique comment les gestionnaires sont
 enregistrés, ce qu'ils peuvent lire et comment leurs opérations sont appliquées.
 
-Pour savoir quels événements les renderers officiels déclenchent, voir
-[Déclenchement des événements dans les bindings officiels](/fr/core/builtins/events-overview).
+Pour la liste des événements et le moment où chacun s’exécute, voir
+[Tous les événements](/fr/core/builtins/events-overview#tous-les-événements).
 
 ## Enregistrer des gestionnaires
 
@@ -231,11 +231,8 @@ sa portée.
 
 ### Ce que chaque type de gestionnaire peut faire
 
-| Gestionnaires                            | Peuvent                    | Ne peuvent pas                                                       |
-| ---------------------------------------- | -------------------------- | -------------------------------------------------------------------- |
-| `validate-record`, `validate-repeatable` | Appeler `INVALID(message)` | Modifier des valeurs, afficher des alertes ou renvoyer des promesses |
-| `cancel-record`, `cancel-repeatable`     | Lire des valeurs           | Modifier des valeurs, appeler `INVALID()` ou afficher des alertes    |
-| `unload-record`, `unload-repeatable`     | Lire des valeurs           | Modifier des valeurs, appeler `INVALID()` ou afficher des alertes    |
+Les fonctions qu’un gestionnaire peut appeler dépendent de son événement. Voir
+[Ce qui fonctionne dans chaque événement](/fr/core/builtins/events-overview#ce-qui-fonctionne-dans-chaque-événement).
 
 `save-record` et `save-repeatable` s’exécutent avant une sauvegarde. Il n’existe pas d’événements de
 schéma `saved-*`. Les applications gèrent la sauvegarde, les messages de réussite et la fermeture de

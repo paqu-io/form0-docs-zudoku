@@ -107,8 +107,7 @@ again.
 The official React and React Native bindings dispatch record and repeatable lifecycle events by
 default. Row handlers run in the scope of their row, and opening a row does not run the main
 record's load handlers again. To turn these events off, set `engineOptions.events.lifecycle` to
-`false`. See [Event dispatch in official bindings](/core/builtins/events-overview) for timing and
-metadata.
+`false`. See [All the events](/core/builtins/events-overview#all-the-events) for when each one runs.
 
 Record events, such as `load-record`, can read only main-form fields. Field and repeatable event
 handlers follow their declared scope: they can read parent fields and write only to their own

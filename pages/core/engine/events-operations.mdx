@@ -12,8 +12,8 @@ changing. A handler never changes the form directly. It describes what should ha
 operations, and the renderer or your application applies them. This page explains how handlers are registered,
 what they can read, and how their operations are applied.
 
-For which events the official renderers dispatch, see
-[Event dispatch in official bindings](/core/builtins/events-overview).
+For the list of events, and when each one runs, see
+[All the events](/core/builtins/events-overview#all-the-events).
 
 ## Registering handlers
 
@@ -213,11 +213,8 @@ or scope.
 
 ### What each kind of handler can do
 
-| Handlers                                 | Can                     | Cannot                                          |
-| ---------------------------------------- | ----------------------- | ----------------------------------------------- |
-| `validate-record`, `validate-repeatable` | Call `INVALID(message)` | Change values, show alerts, or return promises  |
-| `cancel-record`, `cancel-repeatable`     | Read values             | Change values, call `INVALID()`, or show alerts |
-| `unload-record`, `unload-repeatable`     | Read values             | Change values, call `INVALID()`, or show alerts |
+Which functions a handler can call depends on its event. See
+[What works inside each event](/core/builtins/events-overview#what-works-inside-each-event).
 
 `save-record` and `save-repeatable` run before a save. There are no `saved-*` schema events.
 Applications own saving, success messages, and closing the editor.

@@ -1,114 +1,213 @@
 ---
 title: Événements
-description: Builtins disponibles dans les événements du formulaire.
+description: Affichez un message, remplissez un autre champ ou arrêtez une sauvegarde quand quelque chose se passe dans le formulaire.
 ---
 
 <PageBadges />
 
-import { Badge } from "zudoku/ui/Badge"
+import { Callout } from "zudoku/ui/Callout"
 
-Les événements sont définis dans `form.events.code` et évalués à l'exécution. Utilisez `ON` pour
-enregistrer des gestionnaires et `SETVALUE`/`ALERT` pour interagir avec le formulaire.
+Un inspecteur trouve une poutre fissurée et indique que le dommage est urgent. Vous voulez que le formulaire lui dise
+d’appeler tout de suite le chef de chantier, avant que quelqu’un lise le rapport. C’est à cela que servent les événements :
+quelque chose se passe dans le formulaire, et votre propre code y répond.
 
-Lors de la création du moteur, `events.code` s'exécute une fois afin d'enregistrer les gestionnaires.
-Cela ne déclenche aucun événement. Un événement s'exécute uniquement lorsque votre application appelle
-`engine.trigger(...)` ou lorsqu'un binding le déclenche en réponse à une interaction utilisateur ou
-à une transition du cycle de vie de l'application.
-
-## Exemple rapide
+Ce code s’écrit dans le formulaire lui-même, dans `form.events.code`. `ON` dit ce qu’il faut attendre, et quoi faire alors :
 
 ```js
-ON("change", "age", function (event) {
-  if ($age >= 18) {
-    // can_vote is a TextField in this example
-    SETVALUE("can_vote", "yes")
+ON("change", "severity", function () {
+  if (CHOICEVALUE($severity) === "urgent") {
+    ALERT("Call the site manager", "Don't wait for the report to be read.")
   }
 })
 ```
 
-## Déclenchement des événements dans les bindings officiels
+`change` est l’événement, et `severity` est le `data_name` du champ. `$severity` est sa réponse, comme dans un calcul. Si vous
+n’indiquez pas de champ, le code s’exécute pour tous les champs.
 
-Par défaut, `FormRenderer` dans `form0-react` et `form0-react-native` déclenche ces événements :
-
-| Événement         | Quand il s’exécute                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `load-record`     | Chaque fois qu’un enregistrement s’ouvre, en modification ou en lecture seule                                                                     |
-| `new-record`      | Un nouvel enregistrement passe en modification                                                                                                    |
-| `edit-record`     | Un enregistrement existant passe en modification                                                                                                  |
-| `change`          | Un utilisateur modifie un champ, ou ajoute, modifie ou supprime une [ligne d’une section répétable](/fr/core/fields/containers#repeatablesection) |
-| `focus`, `blur`   | Un champ texte ou numérique gagne ou perd le focus                                                                                                |
-| `validate-record` | Un utilisateur soumet le formulaire ou sauvegarde un brouillon                                                                                    |
-| `save-record`     | Après la validation, une fois par tentative de sauvegarde                                                                                         |
-| `cancel-record`   | Un utilisateur confirme l’annulation d’un enregistrement                                                                                          |
-| `unload-record`   | Un enregistrement se ferme                                                                                                                        |
-| `change-status`   | Un utilisateur modifie le champ de statut, s’il est activé                                                                                        |
-
-Les lignes ont leurs propres événements : `load-repeatable`, `new-repeatable`, `edit-repeatable`,
-`validate-repeatable`, `save-repeatable`, `cancel-repeatable`, `unload-repeatable`. Une ligne
-n’exécute jamais les événements de l’enregistrement principal.
-
-Les champs de choix signalent les changements avec `change`, pas avec `focus` ou `blur`. `click` est
-disponible, mais aucun contrôle intégré ne l’émet : déclenchez-le donc vous-même. Les valeurs par
-défaut, les calculs et `SETVALUE` ne déclenchent pas `change`.
-
-Utilisez `engineOptions.events` pour modifier ce comportement. `lifecycle: false` ne garde que
-`load-record`, `edit-record` et `change` pour les champs de l’enregistrement principal.
-`fieldInteractions: []` désactive `focus` et `blur`.
-
-Si vous utilisez `form0-core` directement, rien n’est déclenché à votre place. Appelez
-`engine.trigger(eventType, fieldKey, metadata)` au bon moment dans votre application. Enregistrer un
-gestionnaire avec `ON` ne fait pas s’exécuter son événement.
-
-## Événements dans un plan de construction
-
-Dans un formulaire avec un [BuildingPlanSection](/fr/core/building-plans/overview),
-les événements utilisent les noms écrits dans le schéma : les éléments du plan par leurs noms dans
-`node_overrides` (`floors`, `rooms`, `walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`,
-`objects`), les champs que vous leur ajoutez et les champs système du plan, comme `room_name` ou
-`door_width`. Le moteur traduit ces noms dans les cibles de `ON` et `OFF`, dans les références
-`$name` et dans les noms de champs écrits comme texte dans `SETVALUE`. Un nom construit pendant
-l’exécution de l’événement, comme `"room_" + suffix`, n’est pas traduit.
+Tous les événements fonctionnent ainsi, avec `ON`. Quand l’événement concerne tout le formulaire, il n’y a pas de champ à
+indiquer. Celui-ci s’exécute quand quelqu’un soumet le formulaire, et l’arrête s’il manque quelque chose :
 
 ```js
-// room_note and room_log are TextFields added to rooms in node_overrides
-ON("edit-repeatable", "rooms", function () {
-  SETVALUE("room_log", "Opened")
-})
-ON("change", "room_note", function () {
-  SETVALUE("room_log", "Note: " + $room_note)
+ON("validate-record", function () {
+  if (CHOICEVALUE($severity) === "urgent" && !$phone) {
+    INVALID("Add a phone number, so the site manager can call back.")
+  }
 })
 ```
 
-Un nom utilisé dans les événements doit appartenir à un seul champ, ou à une seule section
-répétable, du formulaire. Si deux éléments du plan ont un champ de ce nom, ou si le formulaire en a
-un hors du plan, le schéma est refusé avec un message qui les nomme tous les deux. Dans un
-formulaire avec deux plans, chaque plan a les mêmes champs système et les mêmes noms d’éléments : les
-événements ne peuvent donc utiliser que les noms qui apparaissent une seule fois dans le formulaire.
+## Tous les événements
 
-`walls` désigne les lignes de mur d’une pièce, ouvertes depuis la pièce, et `doors`, `windows` et
-`wall_beams` désignent les lignes listées dans un mur d’une pièce. `new-repeatable` s’exécute pour
-une ligne ajoutée avec Add dans une liste, et pour un niveau ajouté depuis le canevas. Dessiner un
-élément sur le canevas n’ouvre rien, donc aucun événement ne s’exécute ; la première fois que
-quelqu’un ouvre sa ligne, `load-repeatable` et `edit-repeatable` s’exécutent, comme pour une ligne
-enregistrée. Dans un gestionnaire, `event.fieldKey` contient le nom interne du plan.
+Il y en a 19. form0 les exécute pour vous dans React, dans React Native et dans l’aperçu de la CLI, sauf `click`.
 
-En développement, au chargement du formulaire, le moteur affiche un avertissement dans la console
-pour chaque événement qui nomme un champ absent du formulaire, ou qui modifie un champ écrit par le
-plan, comme sa géométrie, ses identifiants, ses références de mur et ses mesures.
+| Événement             | Concerne      | Quand il s’exécute                                                                         |
+| --------------------- | ------------- | ------------------------------------------------------------------------------------------ |
+| `load-record`         | Le formulaire | Il s’ouvre, pour le remplir ou seulement pour le lire                                      |
+| `new-record`          | Le formulaire | Juste après, si quelqu’un remplit un nouvel enregistrement                                 |
+| `edit-record`         | Le formulaire | Juste après, si l’on modifie un enregistrement sauvegardé, ou quand on appuie sur **Edit** |
+| `change-status`       | Le formulaire | Quelqu’un choisit un autre statut                                                          |
+| `validate-record`     | Le formulaire | Quelqu’un le soumet, ou sauvegarde un brouillon                                            |
+| `save-record`         | Le formulaire | Juste après, si rien n’empêche la sauvegarde                                               |
+| `cancel-record`       | Le formulaire | Quelqu’un le quitte sans sauvegarder                                                       |
+| `unload-record`       | Le formulaire | Il se ferme, sauvegardé ou non                                                             |
+| `change`              | Un champ      | Quelqu’un change sa réponse                                                                |
+| `focus`               | Un champ      | Quelqu’un entre dans un champ de texte ou numérique                                        |
+| `blur`                | Un champ      | Il en sort                                                                                 |
+| `click`               | Un champ      | Votre application l’envoie. Aucun champ de form0 ne le fait                                |
+| `load-repeatable`     | Une ligne     | Elle s’ouvre, pour la remplir ou seulement pour la lire                                    |
+| `new-repeatable`      | Une ligne     | Juste après, si quelqu’un est en train de l’ajouter                                        |
+| `edit-repeatable`     | Une ligne     | Juste après, si elle existait déjà et qu’on la modifie                                     |
+| `validate-repeatable` | Une ligne     | Quelqu’un la sauvegarde                                                                    |
+| `save-repeatable`     | Une ligne     | Juste après, si rien n’empêche la sauvegarde                                               |
+| `cancel-repeatable`   | Une ligne     | Quelqu’un la ferme sans sauvegarder                                                        |
+| `unload-repeatable`   | Une ligne     | Elle se ferme, sauvegardée ou non                                                          |
 
-## Builtins d'événement
+Une ligne est ici une [ligne d’une section répétable](/fr/core/fields/containers#repeatablesection), comme une pièce dans une
+liste de pièces.
 
-### <Badge variant="secondary">Événements</Badge>
+<Callout type="tip" title="change s’exécute à chaque touche">
+  Quand quelqu’un tape 15 dans un champ numérique, `change` s’exécute deux fois, d’abord avec 1,
+  puis avec 15. Si votre code doit attendre la fin de la saisie, utilisez `blur`. Les choix, les
+  dates et les autres champs n’ont que `change`.
+</Callout>
 
-- [`ON`](/fr/core/builtins/events/on)
-- [`OFF`](/fr/core/builtins/events/off)
-- [`ALERT`](/fr/core/builtins/events/alert)
-- [`SETVALUE`](/fr/core/builtins/events/setvalue)
-- [`INVALID`](/fr/core/builtins/events/invalid)
+Seul ce que fait une personne compte comme un changement. Une réponse qui vient d’une valeur par défaut, d’un calcul ou de
+`SETVALUE` n’exécute pas `change` : votre code ne peut donc pas déclencher une chaîne d’événements en remplissant un champ.
 
-Pour l'enregistrement, l'ordre d'exécution, la portée des gestionnaires et le traitement des
-opérations, voir [Événements et opérations](/fr/core/engine/events-operations).
+### Dans quel ordre ils s’exécutent
 
-Les gestionnaires d'événements peuvent aussi utiliser les builtins d'expression partagés listés dans
-[Calculs et expressions](/fr/core/builtins/calculations-expressions-overview). Les builtins réservés
-aux calculs, comme `SETRESULT`, ne sont pas disponibles dans les gestionnaires d'événements.
+| Quand quelqu’un                                     | S’exécutent, dans cet ordre                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Ouvre un nouveau formulaire                         | `load-record`, `new-record`                                                                                  |
+| Ouvre un enregistrement sauvegardé pour le modifier | `load-record`, `edit-record`                                                                                 |
+| L’ouvre pour le lire, puis appuie sur Edit          | `load-record`, et plus tard `edit-record`                                                                    |
+| Remplit un champ de texte                           | `focus`, `change` à chaque touche, `blur`                                                                    |
+| Soumet le formulaire alors qu’il reste une erreur   | `validate-record`                                                                                            |
+| Soumet le formulaire et tout est correct            | `validate-record`, `save-record`                                                                             |
+| Ajoute une ligne et la sauvegarde                   | `load-repeatable`, `new-repeatable`, `validate-repeatable`, `save-repeatable`, `change`, `unload-repeatable` |
+| Ouvre une ligne, puis annule                        | `load-repeatable`, `edit-repeatable`, `cancel-repeatable`, `unload-repeatable`                               |
+| Annule le formulaire                                | `cancel-record`, `unload-record`                                                                             |
+
+Un brouillon peut être sauvegardé même s’il reste une erreur : `save-record` s’exécute donc quand même. Et si votre code de
+`save-record` change une réponse, form0 vérifie de nouveau le formulaire : `validate-record` s’exécute une deuxième fois, mais
+pas `save-record`.
+
+Il n’y a pas d’événement pour « sauvegardé ». form0 prépare l’enregistrement et votre application le sauvegarde : un message
+« Sauvegardé » relève donc de votre application.
+
+## Ce que votre code peut faire
+
+| Fonction                                            | Ce qu’elle fait                                                           |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`ON`](/fr/core/builtins/events/on)                 | Exécute votre code quand un événement se produit, n’importe lequel des 19 |
+| [`OFF`](/fr/core/builtins/events/off)               | Fait en sorte qu’il ne s’exécute plus                                     |
+| [`ALERT`](/fr/core/builtins/events/alert)           | Affiche un message                                                        |
+| [`MESSAGEBOX`](/fr/core/builtins/events/messagebox) | Pose une question, avec des boutons et un texte si besoin                 |
+| [`SETVALUE`](/fr/core/builtins/events/setvalue)     | Remplit un champ                                                          |
+| [`INVALID`](/fr/core/builtins/events/invalid)       | Empêche la sauvegarde et dit pourquoi                                     |
+
+Les [fonctions pour les calculs](/fr/core/builtins/calculations-expressions-overview), comme `IF` et `CHOICEVALUE`, fonctionnent
+ici aussi. Les quelques-unes qui n’ont de sens que dans un calcul, non, comme `SETRESULT`.
+
+### Ce qui fonctionne dans chaque événement
+
+`ON` fonctionne avec les 19 événements. Ce que vous pouvez appeler dans la fonction que vous lui donnez dépend de
+l’événement. Pendant que form0 vérifie un formulaire, par exemple, une réponse ne peut pas changer :
+
+| Dans la fonction pour                                                      | `SETVALUE` | `ALERT`, `MESSAGEBOX` | `INVALID` |
+| -------------------------------------------------------------------------- | ---------- | --------------------- | --------- |
+| `validate-record`, `validate-repeatable`                                   | Non        | Non                   | Oui       |
+| `cancel-record`, `cancel-repeatable`, `unload-record`, `unload-repeatable` | Non        | Non                   | Non       |
+| Tout autre événement                                                       | Oui        | Oui                   | Non       |
+| Tout autre événement, dans un formulaire ouvert seulement pour le lire     | Non        | Oui                   | Non       |
+
+Dans tous, vous pouvez lire les réponses. Là où `ALERT` fonctionne, vous pouvez aussi appeler `ON` et `OFF`, pour activer ou
+arrêter une autre fonction pendant que le formulaire est ouvert.
+
+Si votre code en utilise une là où il ne peut pas, rien de ce que cet événement a demandé n’a lieu, même ce qui était correct.
+Une sauvegarde ou une annulation s’arrête là aussi : avec un `SETVALUE` dans `cancel-record`, le formulaire reste ouvert.
+
+<Callout type="caution" title="Mettez tout dans la fonction">
+  form0 exécute chaque fonction séparément. Un `const` écrit au-dessus de `ON` n’existe pas quand
+  l’événement se produit : mettez-le donc à l’intérieur. [Événements et
+  opérations](/fr/core/engine/events-operations) explique comment votre code s’exécute et ce qu’il
+  peut lire.
+</Callout>
+
+## Événements dans une ligne
+
+Pour les événements d’une ligne, indiquez la section répétable à laquelle elle appartient :
+
+```js
+ON("new-repeatable", "rooms", function () {
+  SETVALUE("checked_by", $inspector)
+})
+```
+
+Désormais, chaque nouvelle pièce commence avec le nom de l’inspecteur, qui est un champ du formulaire principal. Le code d’une
+ligne peut lire les réponses du formulaire qui la contient, mais il ne peut remplir que les siennes.
+
+Quand quelqu’un ajoute, modifie ou supprime une ligne, la section change aussi. Vous pouvez l’attendre depuis le formulaire
+principal, où `event.action` vaut `add`, `edit` ou `remove` :
+
+```js
+ON("change", "rooms", function (event) {
+  if (event.action === "remove") {
+    ALERT("Room removed", "Check the total area.")
+  }
+})
+```
+
+## Événements dans un plan de bâtiment
+
+Un [plan de bâtiment](/fr/core/building-plans/overview) exécute des événements comme le reste du formulaire. Ses niveaux, pièces,
+murs et portes sont des lignes, et vous utilisez les noms que vous voyez dans le schéma. Ce code signale une porte étroite :
+
+```js
+ON("blur", "door_width", function () {
+  if ($door_width && $door_width < 0.8) {
+    ALERT("Narrow door", "A wheelchair needs about 0.8 m.")
+  }
+})
+```
+
+Ici, les longueurs sont en mètres, même si le formulaire affiche des
+[pieds et pouces](/fr/core/building-plans/units).
+
+| Vous pouvez nommer          | Par exemple                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------- |
+| Ses listes                  | `floors`, `rooms`, `walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`, `objects`         |
+| Ses propres champs          | `room_name`, `door_width` et [les autres](/fr/core/building-plans/saved-record#les-noms-des-champs) |
+| Les champs que vous ajoutez | Un `room_note` que vous avez ajouté à `rooms`                                                       |
+
+Certaines choses diffèrent d’une liste ordinaire :
+
+- **Dessiner n’est pas ouvrir.** Quand quelqu’un dessine une pièce, rien ne s’ouvre, donc aucun événement ne s’exécute. La
+  première fois qu’on l’ouvre, `load-repeatable` et `edit-repeatable` s’exécutent, comme si elle avait toujours été là.
+  `new-repeatable` est pour une ligne ajoutée avec **Add** dans une liste, et pour un nouveau niveau.
+- **`walls` désigne les murs d’une pièce**, tels qu’on les voit de l’intérieur. `doors`, `windows` et `wall_beams` désignent
+  ce qui se trouve dans ces murs.
+- **Un nom doit désigner une seule chose.** Si vous ajoutez un `note` à la fois aux pièces et aux portes, form0 refuse le
+  formulaire dès qu’un événement utilise `note`, et indique les deux qu’il a trouvés. Avec deux plans dans un formulaire, il en
+  va de même pour tous leurs propres noms.
+- **Écrivez les noms en entier.** form0 les cherche dans votre code avant de l’exécuter : il trouve `"room_note"`, mais pas
+  `"room_" + name`. Dans l’`event` que vous recevez, `event.fieldKey` est le nom interne du plan.
+
+Pendant le développement, la console vous avertit quand un événement nomme un champ que le formulaire n’a pas, ou remplit
+quelque chose que le plan calcule lui-même, comme la surface d’une pièce.
+
+## Désactiver des événements, ou envoyer les vôtres
+
+Votre application peut désactiver certains événements avec `engineOptions.events` :
+
+| Réglage                 | Ce qui s’exécute encore                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lifecycle: false`      | Dans le formulaire principal, `load-record`, `edit-record` (pour un nouvel enregistrement aussi) et `change` (pour un nouveau statut aussi). Partout, `focus` et `blur` |
+| `fieldInteractions: []` | Tout sauf `focus` et `blur`                                                                                                                                             |
+
+Elle peut aussi en envoyer un, comme `click` depuis un de vos boutons. Et si elle ferme un formulaire elle-même, sans
+**Cancel**, elle devrait d’abord envoyer `unload-record`, car form0 ne peut pas le savoir. Les deux sont décrits dans les pages
+de [React](/fr/bindings/react/form-renderer#événements-et-validation-personnalisée) et de
+[React Native](/fr/bindings/react-native/form-renderer#événements-et-validation-personnalisée).
+
+Avec `form0-core` seul, rien ne s’exécute de soi-même : votre application envoie chaque événement avec
+[`engine.trigger`](/fr/core/engine/events-operations#quand-les-gestionnaires-sexécutent).

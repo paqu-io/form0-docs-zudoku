@@ -1,110 +1,210 @@
 ---
 title: Events
-description: Builtins available in form events.
+description: Show a message, fill in another field or stop a save when something happens in the form.
 ---
 
 <PageBadges />
 
-import { Badge } from "zudoku/ui/Badge"
+import { Callout } from "zudoku/ui/Callout"
 
-Events live in `form.events.code` and are evaluated at runtime. Use `ON` to register handlers
-and `SETVALUE`/`ALERT` to interact with the form.
+An inspector finds a cracked beam and marks the damage as urgent. You'd like the form to tell them to call the
+site manager now, before anyone reads the report. That's what events are for: something happens in the form,
+and your own code answers.
 
-Creating an engine runs `events.code` once to register handlers. It does not dispatch an event.
-An event runs only when your application calls `engine.trigger(...)` or a binding dispatches it for a user
-interaction or application lifecycle transition.
-
-## Quick example
+You write that code in the form itself, in `form.events.code`. `ON` says what to wait for, and what to do then:
 
 ```js
-ON("change", "age", function (event) {
-  if ($age >= 18) {
-    // can_vote is a TextField in this example
-    SETVALUE("can_vote", "yes")
+ON("change", "severity", function () {
+  if (CHOICEVALUE($severity) === "urgent") {
+    ALERT("Call the site manager", "Don't wait for the report to be read.")
   }
 })
 ```
 
-## Event dispatch in official bindings
+`change` is the event, and `severity` is the `data_name` of the field. `$severity` is its answer, as in a
+calculation. If you leave the field out, the code runs for every field.
 
-By default, `FormRenderer` in `form0-react` and `form0-react-native` dispatches these events:
-
-| Event             | When it runs                                                                                                           |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `load-record`     | Each time a record opens, for editing or read-only                                                                     |
-| `new-record`      | A new record starts editing                                                                                            |
-| `edit-record`     | An existing record starts editing                                                                                      |
-| `change`          | A user edits a field, or adds, edits, or removes a [repeatable section row](/core/fields/containers#repeatablesection) |
-| `focus`, `blur`   | A text or numeric input gains or loses focus                                                                           |
-| `validate-record` | A user submits the form or saves a draft                                                                               |
-| `save-record`     | After validation, once for each save attempt                                                                           |
-| `cancel-record`   | A user confirms cancelling a record                                                                                    |
-| `unload-record`   | A record closes                                                                                                        |
-| `change-status`   | A user changes the status field, if it is enabled                                                                      |
-
-Rows have their own events: `load-repeatable`, `new-repeatable`, `edit-repeatable`,
-`validate-repeatable`, `save-repeatable`, `cancel-repeatable`, `unload-repeatable`. A row never runs
-the main record's events.
-
-Choice fields report changes through `change`, not `focus` or `blur`. `click` is available, but no
-built-in control emits it, so dispatch it yourself. Defaults, calculations, and `SETVALUE` do not
-dispatch `change`.
-
-Use `engineOptions.events` to change this. `lifecycle: false` keeps only `load-record`,
-`edit-record`, and `change` for main-record fields. `fieldInteractions: []` turns off `focus` and
-`blur`.
-
-If you use `form0-core` directly, nothing is dispatched for you. Call
-`engine.trigger(eventType, fieldKey, metadata)` at the right point in your application. Registering
-a handler with `ON` does not make its event run.
-
-## Events in a building plan
-
-In a form with a [BuildingPlanSection](/core/building-plans/overview), events use the
-names written in the schema: the plan's elements by their `node_overrides` names (`floors`, `rooms`,
-`walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`, `objects`), the fields you add to
-them, and the plan's system fields, such as `room_name` or `door_width`. The engine translates these
-names in `ON` and `OFF` targets, in `$name` references, and in field names written as text in
-`SETVALUE`. A name built while the event runs, such as `"room_" + suffix`, is not translated.
+Every event works this way, with `ON`. When it's about the whole form, there's no field to name. This one runs when
+someone submits, and stops them if something is missing:
 
 ```js
-// room_note and room_log are TextFields added to rooms in node_overrides
-ON("edit-repeatable", "rooms", function () {
-  SETVALUE("room_log", "Opened")
-})
-ON("change", "room_note", function () {
-  SETVALUE("room_log", "Note: " + $room_note)
+ON("validate-record", function () {
+  if (CHOICEVALUE($severity) === "urgent" && !$phone) {
+    INVALID("Add a phone number, so the site manager can call back.")
+  }
 })
 ```
 
-A name used in events must belong to one field, or one repeatable section, of the form. If two
-elements of the plan have a field with that name, or the form has one outside the plan, the schema
-is refused with a message naming both. In a form with two plans, each plan has the same system
-fields and element names, so events can use only the names that appear once in the form.
+## All the events
 
-`walls` names a room's wall rows, opened from the room, and `doors`, `windows` and `wall_beams` name
-the rows listed in a room's wall. `new-repeatable` runs for a row added with Add in a list, and for
-a floor added from the canvas. Drawing an element on the canvas opens nothing, so no event runs; the
-first time someone opens its row, it runs `load-repeatable` and `edit-repeatable`, like a saved
-row. Inside a handler, `event.fieldKey` holds the plan's internal name.
+There are 19. form0 runs them for you in React, in React Native and in the CLI preview, except `click`.
 
-In development, the engine prints a console warning when the form loads for an event that names a
-field the form doesn't have, or that sets a field the plan writes, such as its geometry, ids, wall
-references and measures.
+| Event                 | About    | When it runs                                                             |
+| --------------------- | -------- | ------------------------------------------------------------------------ |
+| `load-record`         | The form | It opens, to fill it in or only to read it                               |
+| `new-record`          | The form | Right after, if someone is filling in a new record                       |
+| `edit-record`         | The form | Right after, if they're editing a saved one, or when they press **Edit** |
+| `change-status`       | The form | Someone picks another status                                             |
+| `validate-record`     | The form | Someone submits it, or saves a draft                                     |
+| `save-record`         | The form | Right after, if nothing stops the save                                   |
+| `cancel-record`       | The form | Someone leaves without saving                                            |
+| `unload-record`       | The form | It closes, saved or not                                                  |
+| `change`              | A field  | Someone changes its answer                                               |
+| `focus`               | A field  | Someone goes into a text or number field                                 |
+| `blur`                | A field  | They leave it                                                            |
+| `click`               | A field  | Your application sends it. No field of form0 does                        |
+| `load-repeatable`     | A row    | It opens, to fill it in or only to read it                               |
+| `new-repeatable`      | A row    | Right after, if someone is adding it                                     |
+| `edit-repeatable`     | A row    | Right after, if it was already there and they're editing it              |
+| `validate-repeatable` | A row    | Someone saves it                                                         |
+| `save-repeatable`     | A row    | Right after, if nothing stops the save                                   |
+| `cancel-repeatable`   | A row    | Someone closes it without saving                                         |
+| `unload-repeatable`   | A row    | It closes, saved or not                                                  |
 
-## Event builtins
+A row here is a [repeatable section row](/core/fields/containers#repeatablesection), such as one room in a list
+of rooms.
 
-### <Badge variant="secondary">Events</Badge>
+<Callout type="tip" title="change runs at every key">
+  Someone who types 15 in a number field runs `change` twice, first with 1 and then with 15. If your
+  code should wait until they've finished, use `blur`. Choices, dates and the other fields only have
+  `change`.
+</Callout>
 
-- [`ON`](/core/builtins/events/on)
-- [`OFF`](/core/builtins/events/off)
-- [`ALERT`](/core/builtins/events/alert)
-- [`SETVALUE`](/core/builtins/events/setvalue)
-- [`INVALID`](/core/builtins/events/invalid)
+Only what a person does counts as a change. An answer that comes from a default, a calculation or `SETVALUE`
+doesn't run `change`, so your code can't set off a chain of events by filling in a field.
 
-For registration, execution order, handler scope, and operation handling, see
-[Events and operations](/core/engine/events-operations).
+### In which order they run
 
-Event handlers can also use the shared expression builtins listed in
-[Calculations & expressions](/core/builtins/calculations-expressions-overview). Calculation-only
-builtins such as `SETRESULT` are not available in event handlers.
+| When someone                        | These run, in this order                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Opens a new form                    | `load-record`, `new-record`                                                                                  |
+| Opens a saved record to edit it     | `load-record`, `edit-record`                                                                                 |
+| Opens it to read, then presses Edit | `load-record`, and later `edit-record`                                                                       |
+| Fills in a text field               | `focus`, `change` at every key, `blur`                                                                       |
+| Submits, with something still wrong | `validate-record`                                                                                            |
+| Submits, and all is right           | `validate-record`, `save-record`                                                                             |
+| Adds a row and saves it             | `load-repeatable`, `new-repeatable`, `validate-repeatable`, `save-repeatable`, `change`, `unload-repeatable` |
+| Opens a row, then cancels           | `load-repeatable`, `edit-repeatable`, `cancel-repeatable`, `unload-repeatable`                               |
+| Cancels the form                    | `cancel-record`, `unload-record`                                                                             |
+
+A draft can be saved with something still wrong, so `save-record` runs for it anyway. And if your `save-record`
+code changes an answer, form0 checks the form again: `validate-record` runs a second time, `save-record` doesn't.
+
+There's no event for "saved". form0 prepares the record and your application saves it, so a "Saved" message
+belongs in your application.
+
+## What your code can do
+
+| Function                                         | What it does                                            |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| [`ON`](/core/builtins/events/on)                 | Runs your code when an event happens, any of the 19     |
+| [`OFF`](/core/builtins/events/off)               | Stops it from running again                             |
+| [`ALERT`](/core/builtins/events/alert)           | Shows a message                                         |
+| [`MESSAGEBOX`](/core/builtins/events/messagebox) | Asks a question, with buttons and a text if you need it |
+| [`SETVALUE`](/core/builtins/events/setvalue)     | Fills in a field                                        |
+| [`INVALID`](/core/builtins/events/invalid)       | Stops the save and says why                             |
+
+The [functions for calculations](/core/builtins/calculations-expressions-overview), such as `IF` and
+`CHOICEVALUE`, work here too. The few that only make sense in a calculation don't, such as `SETRESULT`.
+
+### What works inside each event
+
+`ON` itself works with all 19 events. What you can call inside the function you give it depends on the event. While form0
+checks a form, for example, an answer can't change under it:
+
+| Inside the function for                                                    | `SETVALUE` | `ALERT`, `MESSAGEBOX` | `INVALID` |
+| -------------------------------------------------------------------------- | ---------- | --------------------- | --------- |
+| `validate-record`, `validate-repeatable`                                   | No         | No                    | Yes       |
+| `cancel-record`, `cancel-repeatable`, `unload-record`, `unload-repeatable` | No         | No                    | No        |
+| Any other event                                                            | Yes        | Yes                   | No        |
+| Any other event, in a form open only to read                               | No         | Yes                   | No        |
+
+You can read the answers in all of them. Where `ALERT` works, you can also call `ON` and `OFF`, to start or stop another
+function while the form is open.
+
+If your code uses one where it can't, nothing that event asked for happens, not even the parts that were fine. A
+save or a cancel stops there too: with a `SETVALUE` in `cancel-record`, the form stays open.
+
+<Callout type="caution" title="Keep everything inside the function">
+  form0 runs each function on its own. A `const` you write above `ON` isn't there when the event
+  happens, so put it inside. [Events and operations](/core/engine/events-operations) says how your
+  code runs, and what it can read.
+</Callout>
+
+## Events in a row
+
+For the events of a row, name the repeatable section it belongs to:
+
+```js
+ON("new-repeatable", "rooms", function () {
+  SETVALUE("checked_by", $inspector)
+})
+```
+
+Now every new room starts with the name of the inspector, which is a field of the main form. Code in a row can read
+the answers of the form around it, but it can only fill in its own.
+
+When someone adds, edits or removes a row, the section changes too. You can wait for that from the main form, where
+`event.action` is `add`, `edit` or `remove`:
+
+```js
+ON("change", "rooms", function (event) {
+  if (event.action === "remove") {
+    ALERT("Room removed", "Check the total area.")
+  }
+})
+```
+
+## Events in a building plan
+
+A [building plan](/core/building-plans/overview) runs events like the rest of the form. Its floors, rooms, walls and
+doors are rows, and you use the names you see in the schema. This warns about a narrow door:
+
+```js
+ON("blur", "door_width", function () {
+  if ($door_width && $door_width < 0.8) {
+    ALERT("Narrow door", "A wheelchair needs about 0.8 m.")
+  }
+})
+```
+
+Lengths are in metres here, even if the form shows
+[feet and inches](/core/building-plans/units).
+
+| You can name       | For example                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| Its lists          | `floors`, `rooms`, `walls`, `doors`, `windows`, `wall_beams`, `columns`, `beams`, `objects`            |
+| Its own fields     | `room_name`, `door_width`, and [the others](/core/building-plans/saved-record#the-names-of-the-fields) |
+| The fields you add | A `room_note` you added to `rooms`                                                                     |
+
+A few things are different from an ordinary list:
+
+- **Drawing isn't opening.** When someone draws a room, nothing opens, so no event runs. The first time they open it,
+  it runs `load-repeatable` and `edit-repeatable`, as if it had always been there. `new-repeatable` is for a row added with **Add**
+  in a list, and for a new floor.
+- **`walls` are the walls of a room**, as you see them from inside it. `doors`, `windows` and `wall_beams` are the
+  ones in those walls.
+- **A name has to mean one thing.** If you add a `note` to both rooms and doors, form0 refuses the form as soon as an
+  event uses `note`, and says which two it found. With two plans in a form, that goes for all their own names.
+- **Write names out in full.** form0 looks for them in your code before it runs, so it finds `"room_note"` but not
+  `"room_" + name`. In the `event` you receive, `event.fieldKey` is the plan's internal name.
+
+While you're developing, the console warns you when an event names a field the form doesn't have, or
+fills in something the plan works out by itself, such as the area of a room.
+
+## Turn events off, or send your own
+
+Your application can turn some events off, with `engineOptions.events`:
+
+| Setting                 | What still runs                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `lifecycle: false`      | In the main form, `load-record`, `edit-record` (for a new record too) and `change` (for a new status too). Everywhere, `focus` and `blur` |
+| `fieldInteractions: []` | Everything but `focus` and `blur`                                                                                                         |
+
+It can also send one, such as `click` from a button of yours. And if it closes a form by itself, without **Cancel**, it
+should send `unload-record` first, because form0 can't know. Both are in
+[React's](/bindings/react/form-renderer#events-and-custom-validation) and
+[React Native's](/bindings/react-native/form-renderer#events-and-custom-validation) pages.
+
+With `form0-core` alone nothing runs by itself: your application sends every event, with
+[`engine.trigger`](/core/engine/events-operations#when-handlers-run).
