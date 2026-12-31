@@ -18,6 +18,18 @@ para que el encabezado integrado incluya el margen superior del área segura. Si
 aplica el relleno del área segura, establece `showHeader={false}` y proporciona tú mismo la
 navegación que lo rodea.
 
+## Mantén la aplicación pequeña
+
+Si tu propio código usa form0-core, por ejemplo para comprobar un esquema, importa desde `form0-core/runtime`:
+
+```js
+import { validateSchema } from "form0-core/runtime"
+```
+
+Tiene todo lo necesario para mostrar, rellenar y guardar un formulario. `form0-core` tiene eso y más: los
+[comandos](/es/core/form-commands), y las herramientas para un editor de esquemas. Metro lo mete todo en tu aplicación,
+aunque importes una sola función. El binding ya usa `form0-core/runtime`.
+
 ## Límites del modo sin conexión
 
 El binding puede funcionar sin conexión porque el esquema se evalúa en local, pero no es una capa de

@@ -18,8 +18,9 @@ definiti dal [Catalogo dei campi](/it/core/fields/catalog).
 | Firma                                 | `SignatureField`                                        |
 | Foto e video                          | `PhotoField`, `VideoField`                              |
 
-`Section` e `RepeatableSection` sono nodi strutturali. `FormRenderer` li gestisce con la navigazione
-inline o drilldown, non tramite il registro dei campi.
+`Section`, `RepeatableSection` e `BuildingPlanSection` contengono altri campi. `FormRenderer` li mostra da sé, nel modulo o
+in una schermata a parte, quindi non sono nel registro dei campi. Per una pianta, vedi
+[Piante di edifici in React Native](/it/bindings/react-native/building-plans).
 
 `FormLinkField` non è ancora supportato e mostra un segnaposto. Fornisci un renderer
 dell'applicazione prima di usarlo in produzione.

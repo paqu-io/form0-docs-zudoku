@@ -17,8 +17,9 @@ Schema behavior and accepted attributes remain defined by the [Field catalog](/c
 | Signature                   | `SignatureField`                                        |
 | Photo and video             | `PhotoField`, `VideoField`                              |
 
-`Section` and `RepeatableSection` are structural nodes handled by `FormRenderer` through inline or
-drilldown navigation rather than the field registry.
+`Section`, `RepeatableSection` and `BuildingPlanSection` hold other fields. `FormRenderer` shows them itself, in the form
+or on a screen of their own, so they aren't in the field registry. For a plan, see
+[Building plans in React Native](/bindings/react-native/building-plans).
 
 `FormLinkField` is not supported yet and uses a placeholder. Provide an application renderer before
 relying on it in production.

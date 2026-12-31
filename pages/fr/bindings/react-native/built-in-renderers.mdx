@@ -18,8 +18,9 @@ définis par le [Catalogue des champs](/fr/core/fields/catalog).
 | Signature                                 | `SignatureField`                                        |
 | Photo et vidéo                            | `PhotoField`, `VideoField`                              |
 
-`Section` et `RepeatableSection` sont des nœuds structurels. `FormRenderer` les gère par une
-navigation en ligne ou drilldown, et non par le registre des champs.
+`Section`, `RepeatableSection` et `BuildingPlanSection` contiennent d’autres champs. `FormRenderer` les affiche lui-même,
+dans le formulaire ou sur un écran à part : ils ne sont donc pas dans le registre des champs. Pour un plan, voir
+[Plans de bâtiments dans React Native](/fr/bindings/react-native/building-plans).
 
 `FormLinkField` n’est pas encore pris en charge et affiche un espace réservé. Fournissez un renderer
 propre à l’application avant de l’utiliser en production.

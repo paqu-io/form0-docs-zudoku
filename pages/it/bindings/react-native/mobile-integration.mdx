@@ -18,6 +18,18 @@ Installa `react-native-safe-area-context` e avvolgi la radice dell'applicazione 
 l'applicazione applica già il padding dell'area sicura, imposta `showHeader={false}` e fornisci tu
 la navigazione circostante.
 
+## Mantenere piccola l'applicazione
+
+Se il tuo codice usa form0-core, per esempio per controllare uno schema, importa da `form0-core/runtime`:
+
+```js
+import { validateSchema } from "form0-core/runtime"
+```
+
+Contiene tutto il necessario per mostrare, compilare e salvare un modulo. `form0-core` contiene questo e altro: i
+[comandi](/it/core/form-commands), e gli strumenti per un editor di schemi. Metro mette tutto nella tua applicazione, anche se
+importi una sola funzione. Il binding usa già `form0-core/runtime`.
+
 ## Limiti del funzionamento offline
 
 Il binding può funzionare offline perché lo schema viene valutato in locale, ma non è un livello di

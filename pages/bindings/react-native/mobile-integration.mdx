@@ -15,6 +15,18 @@ Install `react-native-safe-area-context` and wrap the application root in `SafeA
 the built-in header include the top safe-area inset. If the application already applies safe-area
 padding, set `showHeader={false}` and provide the surrounding navigation itself.
 
+## Keep the app small
+
+If your own code uses form0-core, for example to check a schema, import from `form0-core/runtime`:
+
+```js
+import { validateSchema } from "form0-core/runtime"
+```
+
+It has everything to show, fill in and save a form. `form0-core` has that and more: the
+[commands](/core/form-commands), and the tools for a schema editor. Metro puts all of it in your app, even if you
+import one function. The binding already uses `form0-core/runtime`.
+
 ## Offline boundary
 
 The binding is offline-capable because schema evaluation is local, but it is not a persistence or

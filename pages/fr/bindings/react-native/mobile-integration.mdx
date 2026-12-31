@@ -17,6 +17,18 @@ Installez `react-native-safe-area-context` et enveloppez la racine de l’applic
 sécurité. Si l’application applique déjà cette marge, définissez `showHeader={false}` et fournissez
 vous-même la navigation environnante.
 
+## Garder une application légère
+
+Si votre propre code utilise form0-core, par exemple pour vérifier un schéma, importez depuis `form0-core/runtime` :
+
+```js
+import { validateSchema } from "form0-core/runtime"
+```
+
+Il contient tout pour afficher, remplir et sauvegarder un formulaire. `form0-core` contient cela et plus encore : les
+[commandes](/fr/core/form-commands), et les outils pour un éditeur de schémas. Metro met le tout dans votre application, même
+si vous importez une seule fonction. Le binding utilise déjà `form0-core/runtime`.
+
 ## Limites du mode hors ligne
 
 Le binding fonctionne hors ligne, car l’évaluation du schéma est locale, mais ce n’est pas une

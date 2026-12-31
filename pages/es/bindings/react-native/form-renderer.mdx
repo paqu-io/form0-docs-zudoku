@@ -37,8 +37,10 @@ secciones nativos y genera registros estructurados o snapshots restaurables.
 | `eventDiagnostics`      | Controla los [informes de eventos fallidos](/es/bindings/events#cuando-un-evento-falla) (activos).                                                                                                                     |
 | `onSave`                | Recibe un snapshot sin exigir que el formulario sea válido.                                                                                                                                                            |
 | `onSnapshotChange`      | Observa los snapshots iniciales y los de cambios del usuario.                                                                                                                                                          |
+| `fieldKeyMode`          | Los nombres que usa el registro guardado: `"prefer-key"` (el valor predeterminado) para la `key` de cada campo, o `"data-name"`. Consulta [Modo de clave de campo](/es/core/output-records#modo-de-clave-de-campo).    |
 | `mode`                  | Empieza en modo `edit` o `readonly`.                                                                                                                                                                                   |
 | `repeatableEntryMode`   | Apertura de [filas de secciones repetibles](/es/core/fields/containers#repeatablesection) existentes: `readonly` o `edit`; de forma predeterminada el modo actual del registro; las nuevas se abren en edición.        |
+| `keyboardToolbar`       | La barra sobre el teclado, para ir al campo anterior o al siguiente, o cerrar el teclado. `false` la quita.                                                                                                            |
 | `buildingPlanGLView`    | La vista que dibuja un plano de edificio en 3D, como `GLView` de `expo-gl`. Sin ella, el plano no tiene 3D. Consulta [Planos de edificios en React Native](/es/bindings/react-native/building-plans#mostrar-un-plano). |
 
 ## Integración con tu aplicación

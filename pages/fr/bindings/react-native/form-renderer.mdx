@@ -37,8 +37,10 @@ sections natifs, et produit des enregistrements structurés ou des snapshots res
 | `eventDiagnostics`      | Contrôle les [rapports d’événements en échec](/fr/bindings/events#quand-un-événement-échoue) (activés).                                                                                                                   |
 | `onSave`                | Reçoit un snapshot sans exiger que le formulaire soit valide.                                                                                                                                                             |
 | `onSnapshotChange`      | Observe les snapshots d’initialisation et de modification par l’utilisateur.                                                                                                                                              |
+| `fieldKeyMode`          | Les noms qu’utilise l’enregistrement sauvegardé : `"prefer-key"` (la valeur par défaut) pour la `key` de chaque champ, ou `"data-name"`. Voir [Mode des clés de champ](/fr/core/output-records#mode-des-clés-de-champ).   |
 | `mode`                  | Démarre en mode `edit` ou `readonly`.                                                                                                                                                                                     |
 | `repeatableEntryMode`   | Ouverture des [lignes de sections répétables](/fr/core/fields/containers#repeatablesection) existantes : `readonly` ou `edit` ; par défaut le mode courant de l’enregistrement ; les nouvelles s’ouvrent en modification. |
+| `keyboardToolbar`       | La barre au-dessus du clavier, pour aller au champ précédent ou suivant, ou fermer le clavier. `false` la retire.                                                                                                         |
 | `buildingPlanGLView`    | La vue qui dessine un plan de bâtiment en 3D, comme `GLView` de `expo-gl`. Sans elle, le plan n’a pas de 3D. Voir [Plans de bâtiments dans React Native](/fr/bindings/react-native/building-plans#afficher-un-plan).      |
 
 ## Intégration avec votre application
