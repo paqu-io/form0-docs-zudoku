@@ -41,4 +41,20 @@ export const REDIRECTS = [
     from: "/it/bindings/react-native/values-snapshots-submission",
     to: "/it/bindings/values-saving",
   },
+  {
+    from: "/core/builtins/calculations-expressions/form",
+    to: "/core/builtins/calculations-expressions-overview",
+  },
+  {
+    from: "/es/core/builtins/calculations-expressions/form",
+    to: "/es/core/builtins/calculations-expressions-overview",
+  },
+  {
+    from: "/fr/core/builtins/calculations-expressions/form",
+    to: "/fr/core/builtins/calculations-expressions-overview",
+  },
+  {
+    from: "/it/core/builtins/calculations-expressions/form",
+    to: "/it/core/builtins/calculations-expressions-overview",
+  },
 ]

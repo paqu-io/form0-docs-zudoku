@@ -29,7 +29,6 @@ const calculationDocs = [
   ["choicelabels", "CHOICELABELS"],
   ["hasother", "HASOTHER"],
   ["other", "OTHER"],
-  ["form", "FORM"],
   ["datanames", "DATANAMES", { badge: { label: "New", color: "purple" } }],
   ["setresult", "SETRESULT"],
   ["eval", "EVAL"],
