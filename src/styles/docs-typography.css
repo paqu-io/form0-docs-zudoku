@@ -38,3 +38,9 @@
     color: color-mix(in oklch, var(--foreground) 90%, transparent);
   }
 }
+
+/* Zudoku's text column is 1fr, which never gets narrower than its longest line of code. Near
+   1280 px that pushed "On this page" out of the window and the page scrolled sideways. */
+[data-pagefind-filter="section:markdown"] {
+  --sidecar-grid-cols: minmax(0, 1fr) minmax(200px, 260px);
+}
