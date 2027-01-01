@@ -304,7 +304,11 @@ const documentationItems = [
   ),
   category(
     "Exporters",
-    [doc("exporters/overview", "Overview"), doc("exporters/ifc", "IFC", { icon: "nav-building" })],
+    [
+      doc("exporters/overview", "Overview"),
+      doc("exporters/ifc", "IFC", { icon: "nav-building" }),
+      doc("exporters/bot", "BOT", { icon: "nav-link" }),
+    ],
     {
       icon: "nav-file-output",
     },

@@ -6803,6 +6803,33 @@
       }
     ]
   },
+  "/es/exporters/bot": {
+    "pathname": "/es/exporters/bot",
+    "translationKey": "/exporters/bot",
+    "locale": "es",
+    "title": "Exportador BOT",
+    "description": "Exporta un plano de edificio de form0 como datos enlazados, con sus habitaciones, muros, puertas y ventanas, y cómo se conectan.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/exporters/bot"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/exporters/bot"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/exporters/bot"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/exporters/bot"
+      }
+    ]
+  },
   "/es/exporters/ifc": {
     "pathname": "/es/exporters/ifc",
     "translationKey": "/exporters/ifc",
@@ -6835,7 +6862,7 @@
     "translationKey": "/exporters/overview",
     "locale": "es",
     "title": "Visión general de exportadores",
-    "description": "Convierte un BuildingPlan guardado en archivos que abren otras herramientas.",
+    "description": "Convierte un plano de edificio guardado en archivos que otras herramientas pueden abrir.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -7478,6 +7505,33 @@
       }
     ]
   },
+  "/exporters/bot": {
+    "pathname": "/exporters/bot",
+    "translationKey": "/exporters/bot",
+    "locale": "en",
+    "title": "BOT exporter",
+    "description": "Export a form0 building plan as linked data, with its rooms, walls, doors and windows, and how they connect.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/exporters/bot"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/exporters/bot"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/exporters/bot"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/exporters/bot"
+      }
+    ]
+  },
   "/exporters/ifc": {
     "pathname": "/exporters/ifc",
     "translationKey": "/exporters/ifc",
@@ -7510,7 +7564,7 @@
     "translationKey": "/exporters/overview",
     "locale": "en",
     "title": "Exporters overview",
-    "description": "Turn a saved BuildingPlan into files that other tools open.",
+    "description": "Turn a saved building plan into files that other tools can open.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -10934,6 +10988,33 @@
       }
     ]
   },
+  "/fr/exporters/bot": {
+    "pathname": "/fr/exporters/bot",
+    "translationKey": "/exporters/bot",
+    "locale": "fr",
+    "title": "Exporteur BOT",
+    "description": "Exportez un plan de bâtiment form0 en données liées, avec ses pièces, ses murs, ses portes et ses fenêtres, et la façon dont ils sont reliés.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/exporters/bot"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/exporters/bot"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/exporters/bot"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/exporters/bot"
+      }
+    ]
+  },
   "/fr/exporters/ifc": {
     "pathname": "/fr/exporters/ifc",
     "translationKey": "/exporters/ifc",
@@ -10966,7 +11047,7 @@
     "translationKey": "/exporters/overview",
     "locale": "fr",
     "title": "Vue d’ensemble des exporteurs",
-    "description": "Transformez un BuildingPlan sauvegardé en fichiers que d’autres outils ouvrent.",
+    "description": "Transformez un plan de bâtiment sauvegardé en fichiers que d’autres outils peuvent ouvrir.",
     "indexable": true,
     "status": "published",
     "alternates": [
@@ -15200,6 +15281,33 @@
       }
     ]
   },
+  "/it/exporters/bot": {
+    "pathname": "/it/exporters/bot",
+    "translationKey": "/exporters/bot",
+    "locale": "it",
+    "title": "Esportatore BOT",
+    "description": "Esporta la pianta di un edificio di form0 come dati collegati, con le sue stanze, pareti, porte e finestre, e come sono collegate.",
+    "indexable": true,
+    "status": "published",
+    "alternates": [
+      {
+        "locale": "en",
+        "pathname": "/exporters/bot"
+      },
+      {
+        "locale": "es",
+        "pathname": "/es/exporters/bot"
+      },
+      {
+        "locale": "fr",
+        "pathname": "/fr/exporters/bot"
+      },
+      {
+        "locale": "it",
+        "pathname": "/it/exporters/bot"
+      }
+    ]
+  },
   "/it/exporters/ifc": {
     "pathname": "/it/exporters/ifc",
     "translationKey": "/exporters/ifc",
@@ -15232,7 +15340,7 @@
     "translationKey": "/exporters/overview",
     "locale": "it",
     "title": "Panoramica degli esportatori",
-    "description": "Trasforma un BuildingPlan salvato in file che altri strumenti aprono.",
+    "description": "Trasforma la pianta salvata di un edificio in file che altri strumenti possono aprire.",
     "indexable": true,
     "status": "published",
     "alternates": [

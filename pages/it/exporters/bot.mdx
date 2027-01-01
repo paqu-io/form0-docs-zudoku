@@ -1,0 +1,117 @@
+---
+title: Esportatore BOT
+description: Esporta la pianta di un edificio di form0 come dati collegati, con le sue stanze, pareti, porte e finestre, e come sono collegate.
+---
+
+<PageBadges />
+
+Quali due stanze collega questa porta? Quali pareti ha la cucina? Un disegno te lo mostra, ma un programma non sa leggerlo.
+`form0-exporter-bot` scrive i piani, le stanze, le pareti, le porte e le finestre di una pianta come dati collegati, così
+puoi chiederlo.
+
+Usa la [Building Topology Ontology](https://w3c-lbd-cg.github.io/bot/) (BOT), i nomi abituali per le parti di un edificio nei
+dati collegati. Il file è RDF, in Turtle. Dice come sono collegate le cose, non che aspetto hanno: per aprire la casa in un
+software BIM, usa l'[esportatore IFC](/it/exporters/ifc).
+
+## Esportare una pianta
+
+Ti serve Node.js 22 o successivo.
+
+```bash
+npm install form0-exporter-bot
+```
+
+```js
+import { writeFile } from "node:fs/promises"
+import { exportBuildingPlanGeometry } from "form0-core"
+import { convertBuildingPlanToBot } from "form0-exporter-bot"
+
+const plan = exportBuildingPlanGeometry({ schema, record })
+const { conforms, turtle, diagnostics } = await convertBuildingPlanToBot(plan, {
+  scopeIri: "https://survey.example.org/plans/house-1",
+})
+
+if (conforms) await writeFile("house.ttl", turtle, { flag: "wx" })
+else console.error(diagnostics)
+```
+
+`schema` e `record` sono il modulo e un record salvato, come in [Il JSON della pianta](/it/exporters/overview#il-json-della-pianta).
+
+### Dai a ogni pianta il suo indirizzo
+
+Nei dati collegati ogni cosa ha un nome che sembra un indirizzo web. `scopeIri` è l'inizio di tutti i nomi di questa pianta.
+Usa il tuo dominio, e un indirizzo diverso per ogni pianta. Quando esporti di nuovo la stessa pianta, tieni il suo indirizzo,
+e ogni stanza e ogni parete tiene il suo nome.
+
+Non serve che lì ci sia una pagina: form0 non la apre mai. Comincia con `http://` o `https://`, e non ha `?` né `#`.
+
+## Dalla CLI
+
+```bash
+form0 export bot house-plan.json --scope-iri https://survey.example.org/plans/house-1 -o house.ttl
+```
+
+`house-plan.json` è la pianta nel [formato compatto](/it/exporters/overview#il-json-della-pianta). Senza `-o`, il file viene scritto lì
+accanto, con l'estensione `.ttl`. Un file esistente non viene mai sovrascritto. Nella shell interattiva, digita `export bot`
+con gli stessi argomenti.
+
+## Fagli una domanda
+
+Qualsiasi strumento che legge RDF può aprire il file. Questa domanda, in SPARQL, chiede dove si trovano ogni porta e ogni
+finestra:
+
+```sparql
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?opening ?wall ?room WHERE {
+  ?w bot:hasSubElement ?o ; rdfs:label ?wall .
+  ?o rdfs:label ?opening .
+  ?r a bot:Space ; bot:adjacentElement ?w ; rdfs:label ?room .
+}
+ORDER BY ?opening ?room
+```
+
+Per una cucina e un ingresso con una porta in mezzo, e una finestra in cucina, la risposta è:
+
+| opening  | wall | room    |
+| -------- | ---- | ------- |
+| Door 1   | W2   | Hall    |
+| Door 1   | W2   | Kitchen |
+| Window 1 | W1   | Kitchen |
+
+La parete tra le due stanze è nel file una volta sola, quindi la sua porta ha entrambe le stanze.
+
+## Cosa contiene il file
+
+| Nella pianta                        | Nel file                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| L'edificio e i suoi piani           | `bot:Building`, con un `bot:Storey` per ogni piano                                                      |
+| Una stanza                          | `bot:Space`, con `bot:adjacentElement` per ogni parete che la circonda                                  |
+| Una parete                          | `bot:Element`, una volta sola, anche quando la condividono due stanze                                   |
+| Il lato di una parete in una stanza | `bot:Interface`, che unisce la stanza e la parete, e dice di quale parte della parete si tratta         |
+| Una parete libera                   | Gli stessi `bot:Element` e `bot:Interface`, senza `bot:adjacentElement`, perché non circonda una stanza |
+| Una porta o una finestra            | `bot:Element`, che la sua parete ha come `bot:hasSubElement`. `bp:openingKind` dice `door` o `window`   |
+
+Ogni parte ha il suo nome in `rdfs:label`, e il suo id nel record in `bp:sourceId`. Usa l'id per trovare le risposte alle tue
+domande, che restano nel record. I pilastri, le travi e gli oggetti non sono nel file.
+
+`bp:` è il vocabolario di form0, `https://form0.dev/ns/building-plan-bot/v1#`, per quello che BOT non nomina.
+
+## Quando qualcosa non va
+
+Prima di darti il file, l'esportatore lo controlla con le regole di form0, scritte in SHACL. Se il controllo non riesce,
+`conforms` è `false`, `turtle` è `null`, e `diagnostics` dice che cosa non va e dove. Se quello che passi non è una pianta nel
+formato compatto, ricevi un `TypeError` con il codice `invalid_building_plan` e il `path` del problema.
+
+## Di' da quale versione viene
+
+Se tieni le vecchie versioni dei tuoi record, puoi scrivere nel file da quale viene:
+
+| Opzione          | Nel file                  | A che cosa serve                                              |
+| ---------------- | ------------------------- | ------------------------------------------------------------- |
+| `sourceRevision` | `bp:sourceRecordRevision` | Il tuo id per quella versione del record                      |
+| `sourcePlanIri`  | `bp:sourceCompactPlan`    | L'indirizzo web dove tieni il JSON della pianta che hai usato |
+
+Nella CLI sono `--source-revision` e `--source-plan-iri`. Il file ha sempre `bp:sourcePlanSha256`, un codice che è diverso
+non appena cambia qualcosa nella pianta.

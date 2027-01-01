@@ -1,33 +1,23 @@
 ---
 title: Exporters overview
-description: Turn a saved BuildingPlan into files that other tools open.
+description: Turn a saved building plan into files that other tools can open.
 ---
 
 <PageBadges />
 
-Exporters turn a BuildingPlan into a file for other tools, such as a BIM model. Each one is a
-Node.js package that runs in your own process. It reads the plan JSON that form0-core exports, not
-the form record, and returns the file's text with diagnostics about what it left out. Your
-application reads the saved record, writes the file and shows the diagnostics.
+Once someone has drawn a [building plan](/core/building-plans/overview) in your form, you can open it in other tools.
+Take IFC to work on the house in BIM software, and BOT to ask questions about its rooms and walls with linked data.
 
-| Package                                                                  | Format       | Documentation                  | Source                                                  |
-| ------------------------------------------------------------------------ | ------------ | ------------------------------ | ------------------------------------------------------- |
-| [`form0-exporter-ifc`](https://www.npmjs.com/package/form0-exporter-ifc) | IFC4, IFC2x3 | [IFC exporter](/exporters/ifc) | [GitHub](https://github.com/paqu-io/form0-exporter-ifc) |
+Each exporter is a Node.js package, and the CLI has both.
+
+| Package                                                                  | Format             | Documentation                  | Source                                                  |
+| ------------------------------------------------------------------------ | ------------------ | ------------------------------ | ------------------------------------------------------- |
+| [`form0-exporter-ifc`](https://www.npmjs.com/package/form0-exporter-ifc) | IFC4, IFC2x3       | [IFC exporter](/exporters/ifc) | [GitHub](https://github.com/paqu-io/form0-exporter-ifc) |
+| [`form0-exporter-bot`](https://www.npmjs.com/package/form0-exporter-bot) | BOT, in RDF Turtle | [BOT exporter](/exporters/bot) | [GitHub](https://github.com/paqu-io/form0-exporter-bot) |
 
 ## The plan JSON
 
-form0-core exports a saved plan in two shapes. Both are in metres, with x to the right and y
-pointing down, as on the canvas:
-
-- `exportBuildingPlan({ schema, record })` returns the full plan: its floors, rooms and walls with
-  everything on them, each element's answers in `values`, and each wall's footprint and junctions.
-- `exportBuildingPlanGeometry({ schema, record })` returns the compact `building-plan-geometry`
-  format: the same geometry, with each element's other answers in `attributes`.
-
-`schema` is the form's schema and `record` a saved record with its `form_values` (see
-[Output and records](/core/output-records)). A form with several BuildingPlanSections needs
-`sectionKey`, the plan's key or data name. A plan inside a repeatable section with several filled
-rows needs `ownerId`, the id of the row that holds it.
+Exporters don't read the record itself. They read the plan inside it, which form0-core takes out for you:
 
 ```js
 import { exportBuildingPlanGeometry } from "form0-core"
@@ -35,4 +25,14 @@ import { exportBuildingPlanGeometry } from "form0-core"
 const plan = exportBuildingPlanGeometry({ schema, record })
 ```
 
-Exporters accept either shape. The CLI's `form0 export` commands read it from a JSON file.
+`schema` is the form's schema and `record` a saved record with its `form_values` (see
+[Output and records](/core/output-records)). Lengths are in metres, with `x` to the right and `y` down, as on the canvas.
+
+- If the form has more than one plan, add `sectionKey`, the plan's key or data name.
+- If the plan is in a repeatable section with several rows, add `ownerId`, the id of the row.
+
+To use an exporter from the CLI, save `plan` to a JSON file first.
+
+This is the compact format, and both exporters take it. The IFC exporter also takes the full plan, from
+[`exportBuildingPlan()`](/core/building-plans/saved-record#read-a-plan-from-your-code), which is easier to read in your own
+code. The BOT exporter doesn't.

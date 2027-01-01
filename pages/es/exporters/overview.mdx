@@ -1,36 +1,24 @@
 ---
 title: Visión general de exportadores
-description: Convierte un BuildingPlan guardado en archivos que abren otras herramientas.
+description: Convierte un plano de edificio guardado en archivos que otras herramientas pueden abrir.
 ---
 
 <PageBadges />
 
-Los exportadores convierten un BuildingPlan en un archivo para otras herramientas, como un modelo
-BIM. Cada uno es un paquete de Node.js que se ejecuta en tu propio proceso. Lee el JSON del plano
-que exporta form0-core, no el registro del formulario, y devuelve el texto del archivo con
-diagnósticos sobre lo que dejó fuera. Tu aplicación lee el registro guardado, escribe el archivo y
-muestra los diagnósticos.
+Cuando alguien ha dibujado un [plano de edificio](/es/core/building-plans/overview) en tu formulario, puedes abrirlo en otras
+herramientas. Elige IFC para trabajar con la casa en un programa BIM, y BOT para hacer preguntas sobre sus habitaciones y
+muros con datos enlazados.
 
-| Paquete                                                                  | Formato      | Documentación                       | Código fuente                                           |
-| ------------------------------------------------------------------------ | ------------ | ----------------------------------- | ------------------------------------------------------- |
-| [`form0-exporter-ifc`](https://www.npmjs.com/package/form0-exporter-ifc) | IFC4, IFC2x3 | [Exportador IFC](/es/exporters/ifc) | [GitHub](https://github.com/paqu-io/form0-exporter-ifc) |
+Cada exportador es un paquete de Node.js, y la CLI incluye los dos.
+
+| Paquete                                                                  | Formato            | Documentación                       | Código fuente                                           |
+| ------------------------------------------------------------------------ | ------------------ | ----------------------------------- | ------------------------------------------------------- |
+| [`form0-exporter-ifc`](https://www.npmjs.com/package/form0-exporter-ifc) | IFC4, IFC2x3       | [Exportador IFC](/es/exporters/ifc) | [GitHub](https://github.com/paqu-io/form0-exporter-ifc) |
+| [`form0-exporter-bot`](https://www.npmjs.com/package/form0-exporter-bot) | BOT, en RDF Turtle | [Exportador BOT](/es/exporters/bot) | [GitHub](https://github.com/paqu-io/form0-exporter-bot) |
 
 ## El JSON del plano
 
-form0-core exporta un plano guardado de dos formas. Las dos están en metros, con x hacia la derecha
-e y hacia abajo, como en el lienzo:
-
-- `exportBuildingPlan({ schema, record })` devuelve el plano completo: sus plantas, habitaciones y
-  muros con todo lo que contienen, las respuestas de cada elemento en `values`, y la huella y las
-  uniones de cada muro.
-- `exportBuildingPlanGeometry({ schema, record })` devuelve el formato compacto
-  `building-plan-geometry`: la misma geometría, con las demás respuestas de cada elemento en
-  `attributes`.
-
-`schema` es el esquema del formulario y `record` un registro guardado con sus `form_values` (ver
-[Salida y registros](/es/core/output-records)). Un formulario con varias BuildingPlanSections
-necesita `sectionKey`, la clave o el nombre de datos del plano. Un plano dentro de una sección
-repetible con varias filas rellenas necesita `ownerId`, el id de la fila que lo contiene.
+Los exportadores no leen el registro. Leen el plano que hay dentro, y form0-core te lo saca:
 
 ```js
 import { exportBuildingPlanGeometry } from "form0-core"
@@ -38,5 +26,15 @@ import { exportBuildingPlanGeometry } from "form0-core"
 const plan = exportBuildingPlanGeometry({ schema, record })
 ```
 
-Los exportadores aceptan cualquiera de las dos formas. Los comandos `form0 export` de la CLI la
-leen de un archivo JSON.
+`schema` es el esquema del formulario y `record` un registro guardado con sus `form_values` (consulta
+[Salida y registros](/es/core/output-records)). Las longitudes están en metros, con `x` hacia la derecha e `y` hacia abajo, como
+en el lienzo.
+
+- Si el formulario tiene más de un plano, añade `sectionKey`, la key o el data name del plano.
+- Si el plano está en una sección repetible con varias filas, añade `ownerId`, el id de la fila.
+
+Para usar un exportador desde la CLI, guarda antes `plan` en un archivo JSON.
+
+Este es el formato compacto, y los dos exportadores lo aceptan. El exportador IFC acepta también el plano completo, el de
+[`exportBuildingPlan()`](/es/core/building-plans/saved-record#lee-un-plano-desde-tu-código), que es más fácil de leer en tu propio
+código. El exportador BOT no.

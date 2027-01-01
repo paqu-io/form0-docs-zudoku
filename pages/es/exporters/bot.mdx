@@ -1,0 +1,117 @@
+---
+title: Exportador BOT
+description: Exporta un plano de edificio de form0 como datos enlazados, con sus habitaciones, muros, puertas y ventanas, y cómo se conectan.
+---
+
+<PageBadges />
+
+¿Qué dos habitaciones conecta esta puerta? ¿Qué muros tiene la cocina? Un dibujo te lo muestra, pero un programa no puede
+leerlo. `form0-exporter-bot` escribe las plantas, habitaciones, muros, puertas y ventanas de un plano como datos enlazados,
+para que puedas preguntar.
+
+Usa la [Building Topology Ontology](https://w3c-lbd-cg.github.io/bot/) (BOT), los nombres habituales para las partes de un
+edificio en los datos enlazados. El archivo es RDF, en Turtle. Dice cómo se conectan las cosas, no qué aspecto tienen: para
+abrir la casa en un programa BIM, usa el [exportador IFC](/es/exporters/ifc).
+
+## Exportar un plano
+
+Necesitas Node.js 22 o posterior.
+
+```bash
+npm install form0-exporter-bot
+```
+
+```js
+import { writeFile } from "node:fs/promises"
+import { exportBuildingPlanGeometry } from "form0-core"
+import { convertBuildingPlanToBot } from "form0-exporter-bot"
+
+const plan = exportBuildingPlanGeometry({ schema, record })
+const { conforms, turtle, diagnostics } = await convertBuildingPlanToBot(plan, {
+  scopeIri: "https://survey.example.org/plans/house-1",
+})
+
+if (conforms) await writeFile("house.ttl", turtle, { flag: "wx" })
+else console.error(diagnostics)
+```
+
+`schema` y `record` son el formulario y un registro guardado, como en [El JSON del plano](/es/exporters/overview#el-json-del-plano).
+
+### Da a cada plano su propia dirección
+
+En los datos enlazados, todo tiene un nombre que parece una dirección web. `scopeIri` es el principio de todos los nombres
+de este plano. Usa tu propio dominio y una dirección distinta para cada plano. Cuando vuelvas a exportar el mismo plano,
+conserva su dirección, y cada habitación y cada muro conservará su nombre.
+
+No hace falta que haya una página ahí: form0 nunca la abre. Empieza por `http://` o `https://`, y no lleva `?` ni `#`.
+
+## Desde la CLI
+
+```bash
+form0 export bot house-plan.json --scope-iri https://survey.example.org/plans/house-1 -o house.ttl
+```
+
+`house-plan.json` es el plano en el [formato compacto](/es/exporters/overview#el-json-del-plano). Sin `-o`, el archivo se escribe a
+su lado, con la extensión `.ttl`. Un archivo existente nunca se sobrescribe. En el shell interactivo, escribe `export bot`
+con los mismos argumentos.
+
+## Hazle una pregunta
+
+Cualquier herramienta que lea RDF puede abrir el archivo. Esta pregunta, en SPARQL, pide dónde está cada puerta y cada
+ventana:
+
+```sparql
+PREFIX bot: <https://w3id.org/bot#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?opening ?wall ?room WHERE {
+  ?w bot:hasSubElement ?o ; rdfs:label ?wall .
+  ?o rdfs:label ?opening .
+  ?r a bot:Space ; bot:adjacentElement ?w ; rdfs:label ?room .
+}
+ORDER BY ?opening ?room
+```
+
+Para una cocina y un vestíbulo con una puerta entre ellos, y una ventana en la cocina, la respuesta es:
+
+| opening  | wall | room    |
+| -------- | ---- | ------- |
+| Door 1   | W2   | Hall    |
+| Door 1   | W2   | Kitchen |
+| Window 1 | W1   | Kitchen |
+
+El muro entre las dos habitaciones está una sola vez en el archivo, así que su puerta tiene las dos habitaciones.
+
+## Qué contiene el archivo
+
+| En el plano                          | En el archivo                                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| El edificio y sus plantas            | `bot:Building`, con un `bot:Storey` por cada planta                                                   |
+| Una habitación                       | `bot:Space`, con `bot:adjacentElement` por cada muro que la rodea                                     |
+| Un muro                              | `bot:Element`, una sola vez, también cuando lo comparten dos habitaciones                             |
+| El lado de un muro en una habitación | `bot:Interface`, que une la habitación y el muro, y dice de qué parte del muro se trata               |
+| Un muro libre                        | Los mismos `bot:Element` y `bot:Interface`, sin `bot:adjacentElement`, porque no rodea una habitación |
+| Una puerta o una ventana             | `bot:Element`, que su muro tiene como `bot:hasSubElement`. `bp:openingKind` dice `door` o `window`    |
+
+Cada parte tiene su nombre en `rdfs:label`, y su id del registro en `bp:sourceId`. Usa el id para encontrar las respuestas a
+tus propias preguntas, que se quedan en el registro. Los pilares, las vigas y los objetos no están en el archivo.
+
+`bp:` es el vocabulario propio de form0, `https://form0.dev/ns/building-plan-bot/v1#`, para lo que BOT no nombra.
+
+## Cuando algo va mal
+
+Antes de darte el archivo, el exportador lo comprueba con las reglas propias de form0, escritas en SHACL. Si no las cumple,
+`conforms` es `false`, `turtle` es `null`, y `diagnostics` dice qué falla y dónde. Si lo que pasas no es un plano en el
+formato compacto, recibes un `TypeError` con el código `invalid_building_plan` y el `path` del problema.
+
+## Indica de qué versión sale
+
+Si conservas las versiones antiguas de tus registros, puedes escribir en el archivo de cuál sale:
+
+| Opción           | En el archivo             | Para qué sirve                                                 |
+| ---------------- | ------------------------- | -------------------------------------------------------------- |
+| `sourceRevision` | `bp:sourceRecordRevision` | Tu propio id para esa versión del registro                     |
+| `sourcePlanIri`  | `bp:sourceCompactPlan`    | La dirección web donde guardas el JSON del plano que has usado |
+
+En la CLI son `--source-revision` y `--source-plan-iri`. El archivo siempre tiene `bp:sourcePlanSha256`, un código que es
+distinto en cuanto cambia algo del plano.
