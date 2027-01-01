@@ -1,0 +1,183 @@
+---
+title: Fai il rilievo di una casa con una pianta
+description: Disegna due stanze in un modulo, trova quelle da riparare e apri la casa in un software BIM.
+---
+
+<PageBadges />
+
+import { Stepper } from "zudoku/ui/Stepper"
+
+Visiti una casa e devi tornare con le sue stanze, le sue pareti e quello che c'è da riparare. In questa guida disegni una
+cucina e un ingresso in un modulo, li salvi e usi quello che hai salvato:
+
+- uno script elenca le stanze e il loro stato;
+- un file IFC si apre in un software BIM;
+- un file BOT risponde a domande sulle stanze e sulle pareti.
+
+Non ti serve un'applicazione per farlo. Tutto gira sul tuo computer, dal terminale.
+
+**Tempo:** circa 15 minuti.
+
+## Prima di iniziare
+
+- **Node.js** `22.19.0+`
+- **form0-cli**, installato con `npm install --global form0-cli`
+
+Crea una cartella vuota e mettici il modulo e form0-core:
+
+```bash
+mkdir house-survey
+cd house-survey
+npm init -y
+npm install form0-core
+curl -O https://docs.form0.dev/examples/house-survey.form0.json
+```
+
+Il modulo ha la pianta di un edificio e fa una domanda su ogni stanza: il suo stato (**Condition**), buono (**Good**) o da
+riparare (**Needs repair**). [Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form) spiega com'è fatto.
+
+## Disegna la casa
+
+Sul posto si disegna con il mouse o con un dito. Qui la scrivi, così ottieni la stessa casa di questa guida.
+
+<Stepper>
+
+1. Apri il modulo nel terminale:
+
+   ```bash
+   form0 form fill house-survey.form0.json
+   ```
+
+1. Aggiungi il piano terra, con l'altezza delle sue stanze in metri e lo spessore delle sue pareti in millimetri:
+
+   ```ansi
+   form> add floor floor_name=ground_floor floor_elevation=0 floor_structural_clear_height=2.7 floor_interior_wall_thickness=100 floor_exterior_wall_thickness=300
+   ```
+
+1. Aggiungi una cucina di 4 metri per 3 e un ingresso alla sua destra. Con `--attach` condividono la parete che li separa:
+
+   ```ansi
+   form> add room --rectangle 0 0 4 3 room_name=kitchen room_condition=good
+   form> add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall room_condition=repair
+   ```
+
+1. Guardala:
+
+   ```ansi
+   form> draw
+   ```
+
+   ```text
+   floor #1 Ground floor
+   +------------------#3-------------------++-----#8-------+
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |#6            Kitchen #2             #4||#11 Hall #7 #9|
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   +------------------#5-------------------++-----#10------+
+   one character is 0.1 m wide, one line 0.2 m high
+   Shared wall W2: Kitchen #2 ↔ Hall #7; 100 mm
+   Room-facing sides: #4, #11.
+   ```
+
+   `#4` è la parete tra le due stanze, e `#3` è la parete in alto della cucina.
+
+1. Metti una porta nella parete che le separa e una finestra in alto nella cucina:
+
+   ```ansi
+   form> add door #4 --width 0.8
+   form> add window #3 --width 1.2
+   ```
+
+1. Salva il record ed esci:
+
+   ```ansi
+   form> save house.json
+   form> exit
+   ```
+
+</Stepper>
+
+`house.json` è il record completo, disegno compreso. È lo stesso record che la tua applicazione riceve da
+[`onSubmit`](/it/bindings/values-saving) quando qualcuno disegna la casa in un browser o su un telefono.
+
+Per disegnarla con il mouse, esegui `form0 serve house-survey.form0.json` e apri `http://localhost:3030`.
+
+## Trova quello che c'è da riparare
+
+Crea `read-house.mjs`. Elenca le stanze, poi salva la pianta per gli esportatori:
+
+```js title="read-house.mjs"
+import { readFile, writeFile } from "node:fs/promises"
+import { exportBuildingPlan, exportBuildingPlanGeometry } from "form0-core"
+
+const readJson = async (file) => JSON.parse(await readFile(file, "utf8"))
+const schema = await readJson("house-survey.form0.json")
+const record = await readJson("house.json")
+
+const text = ({ choice, other }) => [...choice, ...other].map(({ label }) => label).join(", ")
+
+const plan = exportBuildingPlan({ schema, record })
+for (const floor of plan.floors) {
+  for (const room of floor.rooms) {
+    console.log(`${text(room.values.room_name)}: ${text(room.values.room_condition)}`)
+  }
+}
+
+const compact = exportBuildingPlanGeometry({ schema, record })
+await writeFile("house-plan.json", JSON.stringify(compact))
+```
+
+Eseguilo:
+
+```bash
+node read-house.mjs
+```
+
+```text
+Kitchen: Good
+Hall: Needs repair
+```
+
+Che cos'altro c'è, come la superficie di ogni stanza, è in [Cosa salva una pianta](/it/core/building-plans/saved-record).
+
+## Aprila in un software BIM
+
+```bash
+form0 export ifc house-plan.json -o house.ifc
+```
+
+Apri `house.ifc` in un programma che legge i file IFC, come Revit. Ci trovi un piano, con la cucina e l'ingresso, le loro
+sette pareti, la porta e la finestra. Il comando mostra anche due note, perché il modulo non dice quanto sono spesse una porta
+o una finestra, e l'esportatore deve scegliere. [Esportatore IFC](/it/exporters/ifc) descrive tutto quello che c'è nel file.
+
+## Chiedi quali stanze collega una porta
+
+```bash
+form0 export bot house-plan.json --scope-iri https://survey.example.org/plans/house-1 -o house.ttl
+```
+
+`house.ttl` ha le stesse stanze e le stesse pareti come dati collegati, senza il disegno. Chiedigli dov'è la porta, e la
+risposta è la cucina e l'ingresso. [Esportatore BOT](/it/exporters/bot#fagli-una-domanda) ha la domanda da fare e spiega
+`--scope-iri`.
+
+Lo stato delle stanze non è in nessuno dei due file. Le risposte alle tue domande restano nel record.
+
+## Dove andare ora
+
+| Se vuoi                                                             | Leggi                                                                                                                          |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Fare domande sulle pareti, o compilare un intero piano in una volta | [Aggiungere una pianta a un modulo](/it/core/building-plans/add-to-a-form#fare-domande-sulle-pareti)                           |
+| Far disegnare le persone nella tua applicazione                     | [Piante di edifici in React](/it/bindings/react/building-plans), o [in React Native](/it/bindings/react-native/building-plans) |
+| Descrivere la casa a un'IA e lasciare che la disegni                | [Compilare i moduli con IA](/it/cli/ai-authoring/fill-in-forms)                                                                |
+| Vedere tutti i comandi che disegnano                                | [Comandi](/it/core/building-plans/commands)                                                                                    |

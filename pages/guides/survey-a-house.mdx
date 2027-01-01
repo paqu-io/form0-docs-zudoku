@@ -1,0 +1,183 @@
+---
+title: Survey a house with a building plan
+description: Draw two rooms in a form, find the ones that need repair, and open the house in BIM software.
+---
+
+<PageBadges />
+
+import { Stepper } from "zudoku/ui/Stepper"
+
+You visit a house and need to come back with its rooms, its walls and what has to be repaired. In this guide, you draw a
+kitchen and a hall in a form, save them, and use what you saved:
+
+- a script lists the rooms and their condition;
+- an IFC file opens in BIM software; and
+- a BOT file answers questions about the rooms and walls.
+
+You don't need an application for this. Everything runs on your computer, from the terminal.
+
+**Time:** about 15 minutes.
+
+## Before you start
+
+- **Node.js** `22.19.0+`
+- **form0-cli**, installed with `npm install --global form0-cli`
+
+Make an empty folder, and get the form and form0-core in it:
+
+```bash
+mkdir house-survey
+cd house-survey
+npm init -y
+npm install form0-core
+curl -O https://docs.form0.dev/examples/house-survey.form0.json
+```
+
+The form has a building plan, and asks one question about each room: its **Condition**, **Good** or **Needs repair**.
+[Add a plan to a form](/core/building-plans/add-to-a-form) explains how it's made.
+
+## Draw the house
+
+On site, people draw with the mouse or a finger. Here you type it, so that you get the same house as in this guide.
+
+<Stepper>
+
+1. Open the form in the terminal:
+
+   ```bash
+   form0 form fill house-survey.form0.json
+   ```
+
+1. Add the ground floor, with the height of its rooms in metres and the thickness of its walls in millimetres:
+
+   ```ansi
+   form> add floor floor_name=ground_floor floor_elevation=0 floor_structural_clear_height=2.7 floor_interior_wall_thickness=100 floor_exterior_wall_thickness=300
+   ```
+
+1. Add a kitchen of 4 by 3 metres, and a hall on its right. `--attach` makes them share the wall between them:
+
+   ```ansi
+   form> add room --rectangle 0 0 4 3 room_name=kitchen room_condition=good
+   form> add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall room_condition=repair
+   ```
+
+1. Look at it:
+
+   ```ansi
+   form> draw
+   ```
+
+   ```text
+   floor #1 Ground floor
+   +------------------#3-------------------++-----#8-------+
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |#6            Kitchen #2             #4||#11 Hall #7 #9|
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   +------------------#5-------------------++-----#10------+
+   one character is 0.1 m wide, one line 0.2 m high
+   Shared wall W2: Kitchen #2 ↔ Hall #7; 100 mm
+   Room-facing sides: #4, #11.
+   ```
+
+   `#4` is the wall between the two rooms, and `#3` is the top wall of the kitchen.
+
+1. Put a door in the wall between them, and a window at the top of the kitchen:
+
+   ```ansi
+   form> add door #4 --width 0.8
+   form> add window #3 --width 1.2
+   ```
+
+1. Save the record, and leave:
+
+   ```ansi
+   form> save house.json
+   form> exit
+   ```
+
+</Stepper>
+
+`house.json` is the whole record, drawing included. It's the same record that your application gets from
+[`onSubmit`](/bindings/values-saving) when someone draws the house in a browser or on a phone.
+
+To draw it with the mouse instead, run `form0 serve house-survey.form0.json` and open `http://localhost:3030`.
+
+## Find what needs repair
+
+Create `read-house.mjs`. It lists the rooms, then saves the plan for the exporters:
+
+```js title="read-house.mjs"
+import { readFile, writeFile } from "node:fs/promises"
+import { exportBuildingPlan, exportBuildingPlanGeometry } from "form0-core"
+
+const readJson = async (file) => JSON.parse(await readFile(file, "utf8"))
+const schema = await readJson("house-survey.form0.json")
+const record = await readJson("house.json")
+
+const text = ({ choice, other }) => [...choice, ...other].map(({ label }) => label).join(", ")
+
+const plan = exportBuildingPlan({ schema, record })
+for (const floor of plan.floors) {
+  for (const room of floor.rooms) {
+    console.log(`${text(room.values.room_name)}: ${text(room.values.room_condition)}`)
+  }
+}
+
+const compact = exportBuildingPlanGeometry({ schema, record })
+await writeFile("house-plan.json", JSON.stringify(compact))
+```
+
+Run it:
+
+```bash
+node read-house.mjs
+```
+
+```text
+Kitchen: Good
+Hall: Needs repair
+```
+
+What else is in there, such as the area of each room, is in [What a plan saves](/core/building-plans/saved-record).
+
+## Open it in BIM software
+
+```bash
+form0 export ifc house-plan.json -o house.ifc
+```
+
+Open `house.ifc` in a program that reads IFC, such as Revit. You'll find one floor, with the kitchen and the hall, their
+seven walls, the door and the window. The command also prints two notes, because a survey doesn't say how thick a door or a
+window is, and the exporter has to choose. [IFC exporter](/exporters/ifc) has everything that's in the file.
+
+## Ask which rooms a door connects
+
+```bash
+form0 export bot house-plan.json --scope-iri https://survey.example.org/plans/house-1 -o house.ttl
+```
+
+`house.ttl` has the same rooms and walls as linked data, without the drawing. Ask it where the door is, and the answer is
+the kitchen and the hall. [BOT exporter](/exporters/bot#ask-it-a-question) has the question to ask, and explains
+`--scope-iri`.
+
+The condition of the rooms isn't in either file. Answers to your own questions stay in the record.
+
+## Where to go next
+
+| If you want to                                    | Read                                                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Ask about walls, or fill in a whole floor at once | [Add a plan to a form](/core/building-plans/add-to-a-form#ask-about-walls)                                             |
+| Let people draw in your application               | [Building plans in React](/bindings/react/building-plans), or [in React Native](/bindings/react-native/building-plans) |
+| Describe the house to an AI, and let it draw      | [Fill in forms with AI](/cli/ai-authoring/fill-in-forms)                                                               |
+| See all the commands that draw                    | [Commands](/core/building-plans/commands)                                                                              |

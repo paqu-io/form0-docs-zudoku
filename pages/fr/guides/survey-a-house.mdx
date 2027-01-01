@@ -1,0 +1,186 @@
+---
+title: Faire le relevé d’une maison avec un plan
+description: Dessinez deux pièces dans un formulaire, trouvez celles qui ont besoin de réparations et ouvrez la maison dans un logiciel BIM.
+---
+
+<PageBadges />
+
+import { Stepper } from "zudoku/ui/Stepper"
+
+Vous visitez une maison et devez revenir avec ses pièces, ses murs et ce qu’il faut réparer. Dans ce guide, vous dessinez une
+cuisine et une entrée dans un formulaire, vous les enregistrez, puis vous utilisez ce que vous avez enregistré :
+
+- un script fait la liste des pièces et de leur état ;
+- un fichier IFC s’ouvre dans un logiciel BIM ;
+- un fichier BOT répond à des questions sur les pièces et les murs.
+
+Vous n’avez pas besoin d’une application pour cela. Tout s’exécute sur votre ordinateur, depuis le terminal.
+
+**Durée :** environ 15 minutes.
+
+## Avant de commencer
+
+- **Node.js** `22.19.0+`
+- **form0-cli**, installé avec `npm install --global form0-cli`
+
+Créez un dossier vide, et mettez-y le formulaire et form0-core :
+
+```bash
+mkdir house-survey
+cd house-survey
+npm init -y
+npm install form0-core
+curl -O https://docs.form0.dev/examples/house-survey.form0.json
+```
+
+Le formulaire contient un plan de bâtiment et pose une question sur chaque pièce : son état (**Condition**), bon (**Good**)
+ou à réparer (**Needs repair**). [Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form) explique comment il
+est fait.
+
+## Dessiner la maison
+
+Sur place, on dessine à la souris ou au doigt. Ici, vous tapez des commandes, pour obtenir la même maison que dans ce guide.
+
+<Stepper>
+
+1. Ouvrez le formulaire dans le terminal :
+
+   ```bash
+   form0 form fill house-survey.form0.json
+   ```
+
+1. Ajoutez le rez-de-chaussée, avec la hauteur de ses pièces en mètres et l’épaisseur de ses murs en millimètres :
+
+   ```ansi
+   form> add floor floor_name=ground_floor floor_elevation=0 floor_structural_clear_height=2.7 floor_interior_wall_thickness=100 floor_exterior_wall_thickness=300
+   ```
+
+1. Ajoutez une cuisine de 4 mètres sur 3, et une entrée à sa droite. Avec `--attach`, elles partagent le mur qui les sépare :
+
+   ```ansi
+   form> add room --rectangle 0 0 4 3 room_name=kitchen room_condition=good
+   form> add room --rectangle 4 0 1.5 3 --attach room_name=other:Hall room_condition=repair
+   ```
+
+1. Regardez le résultat :
+
+   ```ansi
+   form> draw
+   ```
+
+   ```text
+   floor #1 Ground floor
+   +------------------#3-------------------++-----#8-------+
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |#6            Kitchen #2             #4||#11 Hall #7 #9|
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   |                                       ||              |
+   +------------------#5-------------------++-----#10------+
+   one character is 0.1 m wide, one line 0.2 m high
+   Shared wall W2: Kitchen #2 ↔ Hall #7; 100 mm
+   Room-facing sides: #4, #11.
+   ```
+
+   `#4` est le mur entre les deux pièces, et `#3` est le mur du haut de la cuisine.
+
+1. Placez une porte dans le mur qui les sépare, et une fenêtre en haut de la cuisine :
+
+   ```ansi
+   form> add door #4 --width 0.8
+   form> add window #3 --width 1.2
+   ```
+
+1. Sauvegardez l’enregistrement, puis quittez :
+
+   ```ansi
+   form> save house.json
+   form> exit
+   ```
+
+</Stepper>
+
+`house.json` est l’enregistrement complet, dessin compris. C’est le même enregistrement que votre application reçoit de
+[`onSubmit`](/fr/bindings/values-saving) quand quelqu’un dessine la maison dans un navigateur ou sur un téléphone.
+
+Pour la dessiner à la souris, lancez `form0 serve house-survey.form0.json` et ouvrez `http://localhost:3030`.
+
+## Trouver ce qu’il faut réparer
+
+Créez `read-house.mjs`. Il fait la liste des pièces, puis sauvegarde le plan pour les exporteurs :
+
+```js title="read-house.mjs"
+import { readFile, writeFile } from "node:fs/promises"
+import { exportBuildingPlan, exportBuildingPlanGeometry } from "form0-core"
+
+const readJson = async (file) => JSON.parse(await readFile(file, "utf8"))
+const schema = await readJson("house-survey.form0.json")
+const record = await readJson("house.json")
+
+const text = ({ choice, other }) => [...choice, ...other].map(({ label }) => label).join(", ")
+
+const plan = exportBuildingPlan({ schema, record })
+for (const floor of plan.floors) {
+  for (const room of floor.rooms) {
+    console.log(`${text(room.values.room_name)}: ${text(room.values.room_condition)}`)
+  }
+}
+
+const compact = exportBuildingPlanGeometry({ schema, record })
+await writeFile("house-plan.json", JSON.stringify(compact))
+```
+
+Exécutez-le :
+
+```bash
+node read-house.mjs
+```
+
+```text
+Kitchen: Good
+Hall: Needs repair
+```
+
+Le reste de ce qui s’y trouve, comme la surface de chaque pièce, est dans
+[Ce qu’un plan enregistre](/fr/core/building-plans/saved-record).
+
+## L’ouvrir dans un logiciel BIM
+
+```bash
+form0 export ifc house-plan.json -o house.ifc
+```
+
+Ouvrez `house.ifc` dans un logiciel qui lit l’IFC, comme Revit. Vous y trouverez un niveau, avec la cuisine et l’entrée, leurs
+sept murs, la porte et la fenêtre. La commande affiche aussi deux remarques : le formulaire ne dit pas quelle est l’épaisseur
+d’une porte ou d’une fenêtre, et l’exporteur doit donc en choisir une. [Exporteur IFC](/fr/exporters/ifc) décrit tout ce que
+contient le fichier.
+
+## Demander quelles pièces une porte relie
+
+```bash
+form0 export bot house-plan.json --scope-iri https://survey.example.org/plans/house-1 -o house.ttl
+```
+
+`house.ttl` contient les mêmes pièces et les mêmes murs sous forme de données liées, sans le dessin. Demandez-lui où est la
+porte, et la réponse est la cuisine et l’entrée. [Exporteur BOT](/fr/exporters/bot#lui-poser-une-question) donne la question à poser
+et explique `--scope-iri`.
+
+L’état des pièces n’est dans aucun des deux fichiers. Les réponses à vos propres questions restent dans l’enregistrement.
+
+## Pour aller plus loin
+
+| Si vous voulez                                                        | Lisez                                                                                                                                |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Poser des questions sur les murs, ou remplir tout un niveau d’un coup | [Ajouter un plan à un formulaire](/fr/core/building-plans/add-to-a-form#poser-des-questions-sur-les-murs)                            |
+| Permettre de dessiner dans votre application                          | [Plans de bâtiments dans React](/fr/bindings/react/building-plans), ou [dans React Native](/fr/bindings/react-native/building-plans) |
+| Décrire la maison à une IA et la laisser dessiner                     | [Remplir des formulaires avec IA](/fr/cli/ai-authoring/fill-in-forms)                                                                |
+| Voir toutes les commandes qui dessinent                               | [Commandes](/fr/core/building-plans/commands)                                                                                        |
