@@ -18,7 +18,7 @@ Para ver la lista de eventos y cuándo se ejecuta cada uno, consulta
 ## Registrar manejadores
 
 El código de `form.events.code` se ejecuta una vez, al crear el motor. Cada llamada a `ON` registra
-un manejador y cada llamada a `OFF` elimina uno:
+un manejador y [`OFF`](/es/core/builtins/events/off) elimina manejadores:
 
 ```js
 ON("change", "age", function onAgeChange(event) {
@@ -62,6 +62,9 @@ ON("change", "age", function onAgeChange(event) {
   }
 })
 ```
+
+Aun así, puedes dar una función del nivel superior, por su nombre, a `ON`, [`OFF`](/es/core/builtins/events/off) o
+`MESSAGEBOX`.
 
 Dentro de un manejador, lee los valores del formulario con `$data_name`. Para la lógica que
 comparten varios manejadores, pasa una función en la opción `helpers` del motor.

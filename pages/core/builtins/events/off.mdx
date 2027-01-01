@@ -10,14 +10,40 @@ Your code runs every time its event happens. `OFF` stops it, until the form is o
 ## Example
 
 ```js
-OFF("change", "city")
+function warn() {
+  ALERT("Check the delivery address")
+}
+
+ON("change", "city", warn)
+
+ON("change", "country", function () {
+  OFF("change", "city", warn)
+})
 ```
 
-This stops all the functions that wait for a change of `city`. `OFF("change")` only stops those you gave no field, so
-the ones for `city` still run.
+The message shows each time the city changes. Once someone changes the country, it doesn't show any more.
 
-To stop only one of them, give its function too: `OFF("change", "city", warn)`. That works where your code can see
-`warn`, next to its `ON`. form0 runs the function of each event on its own, so inside another one `warn` isn't there.
+| To stop                                     | Write                         |
+| ------------------------------------------- | ----------------------------- |
+| One function                                | `OFF("change", "city", warn)` |
+| All the functions of a field                | `OFF("change", "city")`       |
+| All the functions of an event, in any field | `OFF("change")`               |
+
+To stop one function, it needs a name, like `warn`. Write it outside the others, and you can give it to `ON`, `OFF` and
+[`MESSAGEBOX`](/core/builtins/events/messagebox) anywhere in the form's code. You can't call it with `warn()` from
+another function, because [form0 runs each one on its own](/core/engine/events-operations#how-handler-code-runs).
+
+A function can also stop itself. This one shows its message only the first time:
+
+```js
+ON("change", "city", function once() {
+  ALERT("Check the delivery address")
+  OFF("change", "city", once)
+})
+```
+
+An open [row](/core/builtins/events-overview#events-in-a-row) has its own copy of the form's code. `OFF` in a row stops a
+function for that row only, until it's closed.
 
 ## Parameters
 

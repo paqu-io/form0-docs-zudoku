@@ -10,15 +10,41 @@ Tu código se ejecuta cada vez que ocurre su evento. `OFF` lo detiene, hasta que
 ## Ejemplo
 
 ```js
-OFF("change", "city")
+function warn() {
+  ALERT("Check the delivery address")
+}
+
+ON("change", "city", warn)
+
+ON("change", "country", function () {
+  OFF("change", "city", warn)
+})
 ```
 
-Esto detiene todas las funciones que esperan un cambio de `city`. `OFF("change")` solo detiene las que no tienen
-campo, así que las de `city` se siguen ejecutando.
+El mensaje aparece cada vez que cambia la ciudad. Cuando alguien cambia el país, deja de aparecer.
 
-Para detener solo una de ellas, da también su función: `OFF("change", "city", warn)`. Eso funciona donde tu código
-puede ver `warn`, junto a su `ON`. form0 ejecuta la función de cada evento por separado, así que dentro de otra `warn`
-no está.
+| Para detener                                         | Escribe                       |
+| ---------------------------------------------------- | ----------------------------- |
+| Una función                                          | `OFF("change", "city", warn)` |
+| Todas las funciones de un campo                      | `OFF("change", "city")`       |
+| Todas las funciones de un evento, en cualquier campo | `OFF("change")`               |
+
+Para detener una sola función, necesita un nombre, como `warn`. Escríbela fuera de las demás, y podrás dársela a `ON`, `OFF`
+y [`MESSAGEBOX`](/es/core/builtins/events/messagebox) en cualquier parte del código del formulario. No puedes llamarla con
+`warn()` desde otra función, porque
+[form0 ejecuta cada una por separado](/es/core/engine/events-operations#cómo-se-ejecuta-el-código-de-los-manejadores).
+
+Una función también puede detenerse a sí misma. Esta muestra su mensaje solo la primera vez:
+
+```js
+ON("change", "city", function once() {
+  ALERT("Check the delivery address")
+  OFF("change", "city", once)
+})
+```
+
+Una [fila](/es/core/builtins/events-overview#eventos-en-una-fila) abierta tiene su propia copia del código del formulario. `OFF` en una fila
+detiene una función solo para esa fila, hasta que se cierre.
 
 ## Parámetros
 

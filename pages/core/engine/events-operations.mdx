@@ -18,7 +18,7 @@ For the list of events, and when each one runs, see
 ## Registering handlers
 
 The code in `form.events.code` runs once, when the engine is created. Each `ON` call in it
-registers a handler, and each `OFF` call removes one:
+registers a handler, and [`OFF`](/core/builtins/events/off) removes handlers:
 
 ```js
 ON("change", "age", function onAgeChange(event) {
@@ -62,6 +62,9 @@ ON("change", "age", function onAgeChange(event) {
   }
 })
 ```
+
+You can still give a function from the top level, by its name, to `ON`, [`OFF`](/core/builtins/events/off) or
+`MESSAGEBOX`.
 
 Inside a handler, read form values with `$data_name`. For logic shared by several handlers, pass a
 function in the engine's `helpers` option.

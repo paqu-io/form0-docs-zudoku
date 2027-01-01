@@ -24,6 +24,7 @@ changement. Un paquet absent de la ligne n’est pas concerné.
 
 | Date         | Changement                                                                                                                                                                            | Versions                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [`OFF()` sans champ arrête l’événement dans tous les champs](#off-sans-champ-arrête-lévénement-dans-tous-les-champs)                                                                  | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [`applyFormMutationBatch()` devient `applySchemaCommandBatch()`](#applyformmutationbatch-devient-applyschemacommandbatch)                                                             | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [React Native exige React 19, React Native 0.79 et Skia](#react-native-exige-react-19-react-native-079-et-skia)                                                                       | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [Un champ numérique commence avec sa valeur par défaut 0](#un-champ-numérique-commence-avec-sa-valeur-par-défaut-0)                                                                   | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
@@ -44,6 +45,25 @@ Chaque binding dépend d’une version correspondante de `form0-core` : installe
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## `OFF()` sans champ arrête l’événement dans tous les champs
+
+**Publié :** YYYY-MM-DD
+
+**S’applique à partir de :** `form0-core` X.Y.Z
+
+**Agissez si** le code d’un formulaire appelle `OFF("change")`, `OFF("focus")`, `OFF("blur")` ou `OFF("click")` sans champ.
+Avant, cela n’arrêtait que les fonctions données à `ON` sans champ. Désormais, cela arrête aussi celles de tous les champs.
+Avec un événement de lignes, comme `OFF("load-repeatable")`, c’est la même chose.
+
+**Que faire :** Dites ce que vous voulez arrêter. `OFF("change", "city")` arrête les fonctions d’un champ, et
+`OFF("change", warn)` n’arrête que `warn`. [`OFF`](/fr/core/builtins/events/off) montre comment nommer une fonction.
+
+De plus, `OFF` avec une fonction l’arrête désormais complètement si `ON` l’a reçue deux fois. Avant, l’une des deux
+continuait.
+
+**Vérifiez :** Cherchez `OFF(` dans vos schémas, puis ouvrez le formulaire, faites exécuter chacun d’eux et confirmez que les
+autres fonctions s’exécutent toujours.
 
 ## `applyFormMutationBatch()` devient `applySchemaCommandBatch()`
 

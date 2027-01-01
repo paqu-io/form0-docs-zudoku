@@ -18,7 +18,7 @@ Per l'elenco degli eventi e quando viene eseguito ciascuno, vedi
 ## Registrare i gestori
 
 Il codice in `form.events.code` viene eseguito una volta, quando il motore viene creato. Ogni chiamata
-`ON` al suo interno registra un gestore e ogni chiamata `OFF` ne rimuove uno:
+`ON` al suo interno registra un gestore e [`OFF`](/it/core/builtins/events/off) rimuove gestori:
 
 ```js
 ON("change", "age", function onAgeChange(event) {
@@ -62,6 +62,9 @@ ON("change", "age", function onAgeChange(event) {
   }
 })
 ```
+
+Puoi comunque dare una funzione del livello principale, con il suo nome, a `ON`, [`OFF`](/it/core/builtins/events/off) o
+`MESSAGEBOX`.
 
 All'interno di un gestore, leggi i valori del modulo con `$data_name`. Per la logica condivisa da
 più gestori, passa una funzione nell'opzione `helpers` del motore.

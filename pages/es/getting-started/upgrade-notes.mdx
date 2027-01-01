@@ -23,6 +23,7 @@ no se ve afectado.
 
 | Fecha        | Cambio                                                                                                                                                                  | Versiones                                                  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [`OFF()` sin campo detiene el evento en todos los campos](#off-sin-campo-detiene-el-evento-en-todos-los-campos)                                                         | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [`applyFormMutationBatch()` ahora es `applySchemaCommandBatch()`](#applyformmutationbatch-ahora-es-applyschemacommandbatch)                                             | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [React Native requiere React 19, React Native 0.79 y Skia](#react-native-requiere-react-19-react-native-079-y-skia)                                                     | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [Un campo numérico empieza con su valor predeterminado 0](#un-campo-numérico-empieza-con-su-valor-predeterminado-0)                                                     | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
@@ -43,6 +44,24 @@ Cada binding depende de una versión concreta de `form0-core`, así que instála
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## `OFF()` sin campo detiene el evento en todos los campos
+
+**Publicado:** YYYY-MM-DD
+
+**Se aplica desde:** `form0-core` X.Y.Z
+
+**Actúa si** el código de un formulario llama a `OFF("change")`, `OFF("focus")`, `OFF("blur")` u `OFF("click")` sin un campo.
+Antes detenía solo las funciones que `ON` recibió sin campo. Ahora detiene también las de todos los campos. Con un evento de
+filas, como `OFF("load-repeatable")`, pasa lo mismo.
+
+**Qué hacer:** Di qué quieres detener. `OFF("change", "city")` detiene las funciones de un campo, y `OFF("change", warn)`
+detiene solo `warn`. [`OFF`](/es/core/builtins/events/off) muestra cómo dar un nombre a una función.
+
+Además, `OFF` con una función ahora la detiene por completo si `ON` la recibió dos veces. Antes, una de las dos seguía.
+
+**Compruébalo:** Busca `OFF(` en tus esquemas, abre el formulario, haz que se ejecute cada uno y confirma que las demás
+funciones se siguen ejecutando.
 
 ## `applyFormMutationBatch()` ahora es `applySchemaCommandBatch()`
 

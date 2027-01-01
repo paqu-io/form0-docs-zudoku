@@ -19,7 +19,7 @@ Pour la liste des événements et le moment où chacun s’exécute, voir
 ## Enregistrer des gestionnaires
 
 Le code de `form.events.code` s'exécute une fois, à la création du moteur. Chaque appel à `ON`
-enregistre un gestionnaire, et chaque appel à `OFF` en supprime un :
+enregistre un gestionnaire, et [`OFF`](/fr/core/builtins/events/off) supprime des gestionnaires :
 
 ```js
 ON("change", "age", function onAgeChange(event) {
@@ -65,6 +65,9 @@ ON("change", "age", function onAgeChange(event) {
   }
 })
 ```
+
+Vous pouvez tout de même donner une fonction du niveau supérieur, par son nom, à `ON`, [`OFF`](/fr/core/builtins/events/off) ou
+`MESSAGEBOX`.
 
 Dans un gestionnaire, lisez les valeurs du formulaire avec `$data_name`. Pour une logique partagée
 par plusieurs gestionnaires, passez une fonction dans l'option `helpers` du moteur.

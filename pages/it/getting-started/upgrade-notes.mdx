@@ -23,6 +23,7 @@ non elencato non è interessato.
 
 | Data         | Modifica                                                                                                                                                                    | Versioni                                                   |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [`OFF()` senza campo ferma l'evento in tutti i campi](#off-senza-campo-ferma-levento-in-tutti-i-campi)                                                                      | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [`applyFormMutationBatch()` ora è `applySchemaCommandBatch()`](#applyformmutationbatch-ora-è-applyschemacommandbatch)                                                       | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [React Native richiede React 19, React Native 0.79 e Skia](#react-native-richiede-react-19-react-native-079-e-skia)                                                         | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [Un campo numerico inizia con il suo valore predefinito 0](#un-campo-numerico-inizia-con-il-suo-valore-predefinito-0)                                                       | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
@@ -43,6 +44,24 @@ Ogni binding dipende da una versione corrispondente di `form0-core`, quindi inst
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## `OFF()` senza campo ferma l'evento in tutti i campi
+
+**Pubblicato:** YYYY-MM-DD
+
+**Si applica da:** `form0-core` X.Y.Z
+
+**Intervieni se** il codice di un modulo chiama `OFF("change")`, `OFF("focus")`, `OFF("blur")` o `OFF("click")` senza un campo.
+Prima fermava solo le funzioni date a `ON` senza campo. Ora ferma anche quelle di tutti i campi. Con un evento di righe, come
+`OFF("load-repeatable")`, è lo stesso.
+
+**Cosa fare:** Di' che cosa vuoi fermare. `OFF("change", "city")` ferma le funzioni di un campo, e `OFF("change", warn)` ferma
+solo `warn`. [`OFF`](/it/core/builtins/events/off) mostra come dare un nome a una funzione.
+
+Inoltre, `OFF` con una funzione ora la ferma del tutto se `ON` l'ha ricevuta due volte. Prima, una delle due continuava.
+
+**Verifica:** Cerca `OFF(` nei tuoi schemi, poi apri il modulo, fai eseguire ognuno e conferma che le altre funzioni vengano
+ancora eseguite.
 
 ## `applyFormMutationBatch()` ora è `applySchemaCommandBatch()`
 

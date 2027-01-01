@@ -10,14 +10,40 @@ Il tuo codice viene eseguito ogni volta che succede il suo evento. `OFF` lo ferm
 ## Esempio
 
 ```js
-OFF("change", "city")
+function warn() {
+  ALERT("Check the delivery address")
+}
+
+ON("change", "city", warn)
+
+ON("change", "country", function () {
+  OFF("change", "city", warn)
+})
 ```
 
-Questo ferma tutte le funzioni che aspettano una modifica di `city`. `OFF("change")` ferma solo quelle senza campo, quindi
-quelle di `city` vengono ancora eseguite.
+Il messaggio compare ogni volta che cambia la città. Quando qualcuno cambia il paese, non compare più.
 
-Per fermarne solo una, dai anche la sua funzione: `OFF("change", "city", warn)`. Funziona dove il tuo codice può vedere
-`warn`, accanto al suo `ON`. form0 esegue la funzione di ogni evento per conto suo, quindi dentro un'altra `warn` non c'è.
+| Per fermare                                        | Scrivi                        |
+| -------------------------------------------------- | ----------------------------- |
+| Una funzione                                       | `OFF("change", "city", warn)` |
+| Tutte le funzioni di un campo                      | `OFF("change", "city")`       |
+| Tutte le funzioni di un evento, in qualsiasi campo | `OFF("change")`               |
+
+Per fermare una sola funzione, serve che abbia un nome, come `warn`. Scrivila fuori dalle altre, e puoi darla a `ON`, `OFF` e
+[`MESSAGEBOX`](/it/core/builtins/events/messagebox) ovunque nel codice del modulo. Non puoi chiamarla con `warn()` da un'altra
+funzione, perché [form0 esegue ognuna per conto suo](/it/core/engine/events-operations#come-viene-eseguito-il-codice-dei-gestori).
+
+Una funzione può anche fermare sé stessa. Questa mostra il suo messaggio solo la prima volta:
+
+```js
+ON("change", "city", function once() {
+  ALERT("Check the delivery address")
+  OFF("change", "city", once)
+})
+```
+
+Una [riga](/it/core/builtins/events-overview#eventi-in-una-riga) aperta ha la sua copia del codice del modulo. `OFF` in una riga ferma una
+funzione solo per quella riga, finché non viene chiusa.
 
 ## Parametri
 

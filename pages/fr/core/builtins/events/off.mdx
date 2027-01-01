@@ -11,15 +11,41 @@ formulaire.
 ## Exemple
 
 ```js
-OFF("change", "city")
+function warn() {
+  ALERT("Check the delivery address")
+}
+
+ON("change", "city", warn)
+
+ON("change", "country", function () {
+  OFF("change", "city", warn)
+})
 ```
 
-Cela arrête toutes les fonctions qui attendent un changement de `city`. `OFF("change")` n’arrête que celles qui n’ont pas
-de champ : celles de `city` s’exécutent toujours.
+Le message s’affiche chaque fois que la ville change. Dès que quelqu’un change le pays, il ne s’affiche plus.
 
-Pour n’en arrêter qu’une, donnez aussi sa fonction : `OFF("change", "city", warn)`. Cela fonctionne là où votre code peut
-voir `warn`, à côté de son `ON`. form0 exécute la fonction de chaque événement à part : dans une autre, `warn` n’existe
-pas.
+| Pour arrêter                                              | Écrivez                       |
+| --------------------------------------------------------- | ----------------------------- |
+| Une fonction                                              | `OFF("change", "city", warn)` |
+| Toutes les fonctions d’un champ                           | `OFF("change", "city")`       |
+| Toutes les fonctions d’un événement, dans tous les champs | `OFF("change")`               |
+
+Pour arrêter une seule fonction, il lui faut un nom, comme `warn`. Écrivez-la en dehors des autres, et vous pouvez la donner
+à `ON`, `OFF` et [`MESSAGEBOX`](/fr/core/builtins/events/messagebox) partout dans le code du formulaire. Vous ne pouvez pas
+l’appeler avec `warn()` depuis une autre fonction, car
+[form0 exécute chacune à part](/fr/core/engine/events-operations#comment-sexécute-le-code-des-gestionnaires).
+
+Une fonction peut aussi s’arrêter elle-même. Celle-ci n’affiche son message que la première fois :
+
+```js
+ON("change", "city", function once() {
+  ALERT("Check the delivery address")
+  OFF("change", "city", once)
+})
+```
+
+Une [ligne](/fr/core/builtins/events-overview#événements-dans-une-ligne) ouverte a sa propre copie du code du formulaire. `OFF` dans une ligne
+arrête une fonction pour cette ligne seulement, jusqu’à sa fermeture.
 
 ## Paramètres
 

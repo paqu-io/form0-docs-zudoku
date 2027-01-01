@@ -23,6 +23,7 @@ is not affected.
 
 | Date         | Change                                                                                                                        | Versions                                                   |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `YYYY-MM-DD` | [`OFF()` without a field stops the event in every field](#off-without-a-field-stops-the-event-in-every-field)                 | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [`applyFormMutationBatch()` is now `applySchemaCommandBatch()`](#applyformmutationbatch-is-now-applyschemacommandbatch)       | core X.Y.Z                                                 |
 | `YYYY-MM-DD` | [React Native needs React 19, React Native 0.79 and Skia](#react-native-needs-react-19-react-native-079-and-skia)             | react-native X.Y.Z                                         |
 | `YYYY-MM-DD` | [A number field starts with its default of 0](#a-number-field-starts-with-its-default-of-0)                                   | core X.Y.Z, react X.Y.Z, react-native X.Y.Z, cli X.Y.Z     |
@@ -43,6 +44,24 @@ Each binding depends on a matching `form0-core` version, so install them at the 
 - React: `npm install form0-react@latest form0-core@latest`
 - React Native: `npm install form0-react-native@latest form0-core@latest`
 - CLI: `npm install --global form0-cli@latest`
+
+## `OFF()` without a field stops the event in every field
+
+**Released:** YYYY-MM-DD
+
+**Applies from:** `form0-core` X.Y.Z
+
+**Act if** the code in a form calls `OFF("change")`, `OFF("focus")`, `OFF("blur")` or `OFF("click")` without a field. It
+used to stop only the functions that `ON` got without a field. It now stops those of every field too. With an event of
+rows, such as `OFF("load-repeatable")`, it's the same.
+
+**What to do:** Say what you want to stop. `OFF("change", "city")` stops the functions of one field, and
+`OFF("change", warn)` stops only `warn`. [`OFF`](/core/builtins/events/off) shows how to name a function.
+
+`OFF` with a function also stops it completely now if `ON` got it twice. Before, one of the two went on.
+
+**Check it:** Search your schemas for `OFF(`, then open the form, make each one run, and confirm that the other
+functions still do.
 
 ## `applyFormMutationBatch()` is now `applySchemaCommandBatch()`
 
