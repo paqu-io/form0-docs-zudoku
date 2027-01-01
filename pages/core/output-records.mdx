@@ -94,6 +94,9 @@ export function SavedCase({ schema, savedRecord }) {
 ```
 
 It throws an error if a field has the wrong shape, such as a choice field stored as a plain string.
+If you only need the stored record with the choice labels your schema has now, use
+`normalizeStructuredRecord(schema, record)`.
+
 To check a stored record against the schema, pass `raw_values` and `repeatable` to
 `createRecordEvaluator().prepareSubmission()`.
 

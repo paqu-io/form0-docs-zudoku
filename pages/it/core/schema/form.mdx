@@ -24,7 +24,7 @@ Solo `elements` è obbligatorio. Dai anche un `name` al tuo modulo, così si dis
 | -------------------------- | :-----: | :----------: | :----------: | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                     | string  |              |              | Nome leggibile del modulo.                                                                                                                         |
 | `description`              | string  |              |              | Descrizione del modulo.                                                                                                                            |
-| `id`                       | string  |              |              | Identificatore univoco del modulo.                                                                                                                 |
+| `id`                       | string  |              |              | Identificatore univoco del modulo. L'ideale è un UUID.                                                                                             |
 | `record_count`             | number  |              |      ✓       | Contatore operativo gestito dalla piattaforma. Numero di record del modulo.                                                                        |
 | `record_last_change_at`    | string  |              |      ✓       | Contatore operativo gestito dalla piattaforma. Data e ora dell'ultima modifica a un record (ISO 8601).                                             |
 | `form_created_at`          | string  |              |      ✓       | Data e ora di creazione del modulo (ISO 8601).                                                                                                     |
@@ -54,8 +54,6 @@ Solo `elements` è obbligatorio. Dai anche un `name` al tuo modulo, così si dis
 | `events`                   | object  |              |              | Blocco di codice degli eventi (`events.code`).                                                                                                     |
 | `form_links`               | object  |              |              | Collegamenti da e verso altri moduli (usati con `FormLinkField`, vedi [Campi meta](/it/core/fields/meta-fields#formlinkfield)).                    |
 | `elements`                 |  array  |      ✓       |              | Campi e contenitori del modulo (vedi [Elementi](/it/core/schema/elements)).                                                                        |
-
-Per i dettagli su ogni attributo, compresi i valori predefiniti e le scelte possibili, vedi [Attributi del modulo](/it/core/schema/form-attributes).
 
 ## Campi speciali
 

@@ -179,7 +179,6 @@ const documentationItems = [
       ]),
       category("Schema", [
         doc("core/schema/form", "Form object"),
-        doc("core/schema/form-attributes", "Form attributes"),
         doc("core/schema/elements", "Elements and nesting"),
         doc("core/schema/conditions-operators", "Conditions and operators"),
         doc("core/schema/validation", "Schema validation"),

@@ -99,7 +99,30 @@ Ecco perché le misure nell'immagine non sono tonde. Abbiamo disegnato la casa i
 - **Un tuo componente per i campi numerici**, in React o React Native, riceve un numero semplice nell'unità
   dell'etichetta. Per un'altezza di `8' 10"` è 8.83. form0 riporta in metri quello che il componente restituisce.
 
+### La tua schermata, senza un binding
+
+Con il solo `form0-core`, `createBuildingPlanPresentation()` ti dà quello che mostrano i binding: le parole della pianta in
+una lingua, e le sue misure nelle unità del modulo.
+
+```js
+import { createBuildingPlanPresentation, expandBuildingPlanSchema } from "form0-core"
+
+const { schema, buildingPlanMeta } = expandBuildingPlanSchema(authored)
+const plan = createBuildingPlanPresentation({
+  metadata: buildingPlanMeta,
+  measurementSystem: "imperial",
+  locale: "it",
+})
+
+// height: the room_structural_clear_height field, from schema
+plan.field(height).label // "Altezza libera strutturale [ft]"
+plan.fieldText(height, 2.7) // 8' 10 5/16"
+plan.readField(height, `8' 10"`) // 2.6924
+```
+
+`readField` dà metri, `null` se non è stato scritto niente, o `undefined` se non riesce a leggere il testo.
+
 <Callout type="info" title="La lingua è un'altra impostazione">
   Un modulo può essere in italiano e in piedi, o in inglese e in metri. La lingua la sceglie la tua
-  applicazione, con la prop [`locale`](/it/bindings/react/form-renderer#locale).
+  applicazione, con la prop [`locale`](/it/bindings/react/form-renderer#proprietà-essenziali).
 </Callout>

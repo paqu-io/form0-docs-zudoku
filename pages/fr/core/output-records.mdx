@@ -97,7 +97,12 @@ export function SavedCase({ schema, savedRecord }) {
 ```
 
 Elle lève une erreur si un champ a une forme incorrecte, comme un champ de choix stocké en texte
-simple. Pour vérifier un enregistrement stocké par rapport au schéma, passez `raw_values` et
+simple.
+
+Si vous avez seulement besoin de l’enregistrement stocké avec les libellés de choix actuels de votre schéma, utilisez
+`normalizeStructuredRecord(schema, record)`.
+
+Pour vérifier un enregistrement stocké par rapport au schéma, passez `raw_values` et
 `repeatable` à `createRecordEvaluator().prepareSubmission()`.
 
 ## Lignes vides enregistrées

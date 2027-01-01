@@ -22,26 +22,27 @@ sections, and produces structured records or restorable snapshots.
 
 ## Essential properties
 
-| Property                | Purpose                                                                                                                                                                                              |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schema`                | A form0 schema containing `form.elements`.                                                                                                                                                           |
-| `engineOptions`         | Say whether the record is new, and pass [your own functions and callbacks](/bindings/engine-options).                                                                                                |
-| `initialValues`         | Initial non-repeatable field values.                                                                                                                                                                 |
-| `initialSnapshot`       | Restore raw values, repeatable state, and timestamps together.                                                                                                                                       |
-| `overrideValues`        | Apply authoritative values over initial values.                                                                                                                                                      |
-| `onSubmit`              | Receive a validation-gated structured record and metadata.                                                                                                                                           |
-| `submissionDiagnostics` | Control [save-failure reports](/bindings/values-saving#if-saving-fails) (on) and routine validation-block messages (off).                                                                            |
-| `submissionOptions`     | Set [review options](/bindings/values-saving#rows-that-need-calculating-again), messages, and `validateHiddenValues`.                                                                                |
-| `onResolveHiddenValue`  | Let your application [fix a hidden value](/bindings/values-saving#resolve-a-hidden-value-that-fails-validation) that fails validation.                                                               |
-| `initialFreshness`      | Restore a record's saved `freshness`.                                                                                                                                                                |
-| `eventDiagnostics`      | Control [failed-event reports](/bindings/events#when-an-event-fails) (on).                                                                                                                           |
-| `onSave`                | Receive a snapshot without requiring the form to be valid.                                                                                                                                           |
-| `onSnapshotChange`      | Observe seed and user-change snapshots.                                                                                                                                                              |
-| `fieldKeyMode`          | What the saved record uses as names: `"prefer-key"` (the default) for each field's `key`, or `"data-name"`. See [Field key mode](/core/output-records#field-key-mode).                               |
-| `mode`                  | Start in `edit` or `readonly` mode.                                                                                                                                                                  |
-| `repeatableEntryMode`   | Opening mode for existing [repeatable section rows](/core/fields/containers#repeatablesection): `readonly` or `edit`; by default the record's current mode; new rows start editing.                  |
-| `keyboardToolbar`       | The bar above the keyboard, to go to the previous or next field or close the keyboard. `false` leaves it out.                                                                                        |
-| `buildingPlanGLView`    | The view that draws a building plan in 3D, such as `GLView` from `expo-gl`. Without it, the plan has no 3D. See [Building plans in React Native](/bindings/react-native/building-plans#show-a-plan). |
+| Property                | Purpose                                                                                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                | A form0 schema containing `form.elements`.                                                                                                                                                                                                         |
+| `engineOptions`         | Say whether the record is new, and pass [your own functions and callbacks](/bindings/engine-options).                                                                                                                                              |
+| `initialValues`         | Initial non-repeatable field values.                                                                                                                                                                                                               |
+| `initialSnapshot`       | Restore raw values, repeatable state, and timestamps together.                                                                                                                                                                                     |
+| `overrideValues`        | Apply authoritative values over initial values.                                                                                                                                                                                                    |
+| `onSubmit`              | Receive a validation-gated structured record and metadata.                                                                                                                                                                                         |
+| `submissionDiagnostics` | Control [save-failure reports](/bindings/values-saving#if-saving-fails) (on) and routine validation-block messages (off).                                                                                                                          |
+| `submissionOptions`     | Set [review options](/bindings/values-saving#rows-that-need-calculating-again), messages, and `validateHiddenValues`.                                                                                                                              |
+| `onResolveHiddenValue`  | Let your application [fix a hidden value](/bindings/values-saving#resolve-a-hidden-value-that-fails-validation) that fails validation.                                                                                                             |
+| `initialFreshness`      | Restore a record's saved `freshness`.                                                                                                                                                                                                              |
+| `eventDiagnostics`      | Control [failed-event reports](/bindings/events#when-an-event-fails) (on).                                                                                                                                                                         |
+| `onSave`                | Receive a snapshot without requiring the form to be valid.                                                                                                                                                                                         |
+| `onSnapshotChange`      | Observe seed and user-change snapshots.                                                                                                                                                                                                            |
+| `locale`                | The language of a [building plan's](/core/building-plans/overview) own words: `en` (the default), `es`, `fr` or `it`. A region is fine, as in `fr-CA`, and any other language gives English. You can change it while the form is open.             |
+| `fieldKeyMode`          | What the saved record uses as names: `"prefer-key"` (the default) for each field's `key`, or `"data-name"`. See [Field key mode](/core/output-records#field-key-mode).                                                                             |
+| `mode`                  | Start in `edit` or `readonly` mode.                                                                                                                                                                                                                |
+| `repeatableEntryMode`   | How the [rows](/core/fields/containers#repeatablesection) that are already there open: `readonly` or `edit`. Without it, they open like the form at that moment. In a form that's only to read, they always open to read. A new row opens to edit. |
+| `keyboardToolbar`       | The bar above the keyboard, to go to the previous or next field or close the keyboard. `false` leaves it out.                                                                                                                                      |
+| `buildingPlanGLView`    | The view that draws a building plan in 3D, such as `GLView` from `expo-gl`. Without it, the plan has no 3D. See [Building plans in React Native](/bindings/react-native/building-plans#show-a-plan).                                               |
 
 ## Integrate with your application
 
@@ -61,11 +62,3 @@ Schema event handlers run on Hermes when they are written as functions or arrow 
 
 Continue with [Values and saving](/bindings/values-saving), [Events in your application](/bindings/events), or
 [Modes and navigation](/bindings/react-native/modes-navigation).
-
-## locale
-
-`locale` is a dynamic presentation prop for BuildingPlan system labels, descriptions and choice display labels: `en` (default), `fr`, `it`, `es`, with regional variants accepted and English fallback. Pass application language directly; changing it preserves open drafts and engine sessions. Measurement units come from `schema.form.measurement_system`; stored system measurements remain metres.
-
-```jsx
-<FormRenderer schema={schema} locale={applicationLanguage} />
-```

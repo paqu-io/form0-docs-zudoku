@@ -57,4 +57,8 @@ export const REDIRECTS = [
     from: "/it/core/builtins/calculations-expressions/form",
     to: "/it/core/builtins/calculations-expressions-overview",
   },
+  { from: "/core/schema/form-attributes", to: "/core/schema/form" },
+  { from: "/es/core/schema/form-attributes", to: "/es/core/schema/form" },
+  { from: "/fr/core/schema/form-attributes", to: "/fr/core/schema/form" },
+  { from: "/it/core/schema/form-attributes", to: "/it/core/schema/form" },
 ]

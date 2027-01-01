@@ -95,7 +95,12 @@ export function SavedCase({ schema, savedRecord }) {
 ```
 
 Lanza un error si un campo tiene una forma incorrecta, como un campo de selección guardado como
-texto simple. Para comprobar un registro guardado con el esquema, pasa `raw_values` y `repeatable` a
+texto simple.
+
+Si solo necesitas el registro guardado con las etiquetas de las opciones que tiene ahora tu esquema, usa
+`normalizeStructuredRecord(schema, record)`.
+
+Para comprobar un registro guardado con el esquema, pasa `raw_values` y `repeatable` a
 `createRecordEvaluator().prepareSubmission()`.
 
 ## Filas vacías guardadas

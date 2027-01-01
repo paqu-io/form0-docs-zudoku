@@ -23,7 +23,7 @@ Solo `elements` es obligatorio. Ponle también un `name` a tu formulario, para d
 | -------------------------- | :-----: | :---------: | :-----------------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                     | string  |             |                     | Nombre legible del formulario.                                                                                                                                              |
 | `description`              | string  |             |                     | Descripción del formulario.                                                                                                                                                 |
-| `id`                       | string  |             |                     | Identificador único del formulario.                                                                                                                                         |
+| `id`                       | string  |             |                     | Identificador único del formulario. Lo mejor es un UUID.                                                                                                                    |
 | `record_count`             | number  |             |          ✓          | Contador operativo gestionado por la plataforma. Número de registros del formulario.                                                                                        |
 | `record_last_change_at`    | string  |             |          ✓          | Contador operativo gestionado por la plataforma. Fecha y hora del último cambio en un registro (ISO 8601).                                                                  |
 | `form_created_at`          | string  |             |          ✓          | Fecha y hora de creación del formulario (ISO 8601).                                                                                                                         |
@@ -53,8 +53,6 @@ Solo `elements` es obligatorio. Ponle también un `name` a tu formulario, para d
 | `events`                   | object  |             |                     | Bloque de código de eventos (`events.code`).                                                                                                                                |
 | `form_links`               | object  |             |                     | Enlaces hacia y desde otros formularios (se usan con `FormLinkField`; consulta [Campos meta](/es/core/fields/meta-fields#formlinkfield)).                                   |
 | `elements`                 |  array  |      ✓      |                     | Campos y contenedores del formulario (consulta [Elementos](/es/core/schema/elements)).                                                                                      |
-
-Para ver en detalle cada atributo, incluidos sus valores predeterminados y opciones, consulta [Atributos del formulario](/es/core/schema/form-attributes).
 
 ## Campos especiales
 

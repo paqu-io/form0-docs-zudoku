@@ -24,7 +24,7 @@ Seul `elements` est obligatoire. Donnez aussi un `name` à votre formulaire, pou
 | -------------------------- | :-----: | :---------: | :---------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                     | string  |             |             | Nom lisible du formulaire.                                                                                                                                       |
 | `description`              | string  |             |             | Description du formulaire.                                                                                                                                       |
-| `id`                       | string  |             |             | Identifiant unique du formulaire.                                                                                                                                |
+| `id`                       | string  |             |             | Identifiant unique du formulaire. Le mieux est un UUID.                                                                                                          |
 | `record_count`             | number  |             |      ✓      | Compteur opérationnel géré par la plateforme. Nombre d'enregistrements du formulaire.                                                                            |
 | `record_last_change_at`    | string  |             |      ✓      | Compteur opérationnel géré par la plateforme. Date et heure de la dernière modification d'un enregistrement (ISO 8601).                                          |
 | `form_created_at`          | string  |             |      ✓      | Date et heure de création du formulaire (ISO 8601).                                                                                                              |
@@ -54,8 +54,6 @@ Seul `elements` est obligatoire. Donnez aussi un `name` à votre formulaire, pou
 | `events`                   | object  |             |             | Bloc de code des événements (`events.code`).                                                                                                                     |
 | `form_links`               | object  |             |             | Liens vers et depuis d'autres formulaires (utilisés avec `FormLinkField`, voir [Champs méta](/fr/core/fields/meta-fields#formlinkfield)).                        |
 | `elements`                 |  array  |      ✓      |             | Champs et conteneurs du formulaire (voir [Éléments](/fr/core/schema/elements)).                                                                                  |
-
-Pour le détail de chaque attribut, y compris les valeurs par défaut et les choix possibles, voir [Attributs du formulaire](/fr/core/schema/form-attributes).
 
 ## Champs spéciaux
 

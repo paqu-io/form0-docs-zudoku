@@ -100,7 +100,30 @@ Sigue midiendo exactamente 4,10 m hasta que alguien escribe otra longitud o arra
 - **Tu propio componente para los campos numéricos**, en React o React Native, recibe un número sin más en la unidad de
   la etiqueta. Para una altura de `8' 10"` es 8.83. form0 vuelve a pasar a metros lo que el componente devuelve.
 
+### Tu propia pantalla, sin un binding
+
+Si usas solo `form0-core`, `createBuildingPlanPresentation()` te da lo que muestran los bindings: las palabras del plano en
+un idioma, y sus medidas en las unidades del formulario.
+
+```js
+import { createBuildingPlanPresentation, expandBuildingPlanSchema } from "form0-core"
+
+const { schema, buildingPlanMeta } = expandBuildingPlanSchema(authored)
+const plan = createBuildingPlanPresentation({
+  metadata: buildingPlanMeta,
+  measurementSystem: "imperial",
+  locale: "it",
+})
+
+// height: the room_structural_clear_height field, from schema
+plan.field(height).label // "Altezza libera strutturale [ft]"
+plan.fieldText(height, 2.7) // 8' 10 5/16"
+plan.readField(height, `8' 10"`) // 2.6924
+```
+
+`readField` da metros, `null` si no se escribió nada, o `undefined` si no puede leer el texto.
+
 <Callout type="info" title="El idioma es otro ajuste">
   Un formulario puede estar en italiano y en pies, o en inglés y en metros. El idioma lo elige tu
-  aplicación, con la prop [`locale`](/es/bindings/react/form-renderer#locale).
+  aplicación, con la prop [`locale`](/es/bindings/react/form-renderer#propiedades-esenciales).
 </Callout>

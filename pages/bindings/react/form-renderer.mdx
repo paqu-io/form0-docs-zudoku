@@ -23,28 +23,29 @@ sections, and produces structured records on submission.
 
 ## Essential properties
 
-| Property                         | Purpose                                                                                                                                                                             |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schema`                         | A form0 schema containing `form.elements`.                                                                                                                                          |
-| `engineOptions`                  | Say whether the record is new, and pass [your own functions and callbacks](/bindings/engine-options).                                                                               |
-| `initialValues`                  | Initial non-repeatable field values.                                                                                                                                                |
-| `initialSnapshot`                | Restore raw values, repeatable state, and timestamps together.                                                                                                                      |
-| `overrideValues`                 | Apply authoritative values over initial values.                                                                                                                                     |
-| `onSubmit`                       | Receive the structured record and submission metadata.                                                                                                                              |
-| `submissionDiagnostics`          | Control [save-failure reports](/bindings/values-saving#if-saving-fails) (on) and routine validation-block messages (off).                                                           |
-| `submissionOptions`              | Set [review options](/bindings/values-saving#rows-that-need-calculating-again), messages, and `validateHiddenValues`.                                                               |
-| `onResolveHiddenValue`           | Let your application [fix a hidden value](/bindings/values-saving#resolve-a-hidden-value-that-fails-validation) that fails validation.                                              |
-| `initialFreshness`               | Restore a record's saved `freshness`.                                                                                                                                               |
-| `eventDiagnostics`               | Control [failed-event reports](/bindings/events#when-an-event-fails) (on).                                                                                                          |
-| `onSnapshotChange`               | Observe seed and user-change snapshots.                                                                                                                                             |
-| `fieldKeyMode`                   | What the saved record uses as names: `"prefer-key"` (the default) for each field's `key`, or `"data-name"`. See [Field key mode](/core/output-records#field-key-mode).              |
-| `mode`                           | Start in `edit` or `readonly` mode.                                                                                                                                                 |
-| `repeatableEntryMode`            | Opening mode for existing [repeatable section rows](/core/fields/containers#repeatablesection): `readonly` or `edit`; by default the record's current mode; new rows start editing. |
-| `formWidth`                      | Maximum form width, such as `100%`. Defaults to `30vw`.                                                                                                                             |
-| `buildingPlanWindowSwing`        | Draw how [windows](/core/building-plans/doors-and-windows#windows) open on building plan canvases, with their flip buttons and **Front** marks. Defaults to `false`.                |
-| `buildingPlanLockedSelection`    | On a building plan canvas that cannot be edited, let a click select an element. Defaults to `false`.                                                                                |
-| `buildingPlanPageWidthOverride`  | Width of the page that shows a building plan. Defaults to `min(96vw, 2460px)`.                                                                                                      |
-| `buildingPlanModalWidthOverride` | Width of a floor, a room or an element of a plan when it's open. Defaults to `min(96vw, 2460px)`.                                                                                   |
+| Property                         | Purpose                                                                                                                                                                                                                                            |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                         | A form0 schema containing `form.elements`.                                                                                                                                                                                                         |
+| `engineOptions`                  | Say whether the record is new, and pass [your own functions and callbacks](/bindings/engine-options).                                                                                                                                              |
+| `initialValues`                  | Initial non-repeatable field values.                                                                                                                                                                                                               |
+| `initialSnapshot`                | Restore raw values, repeatable state, and timestamps together.                                                                                                                                                                                     |
+| `overrideValues`                 | Apply authoritative values over initial values.                                                                                                                                                                                                    |
+| `onSubmit`                       | Receive the structured record and submission metadata.                                                                                                                                                                                             |
+| `submissionDiagnostics`          | Control [save-failure reports](/bindings/values-saving#if-saving-fails) (on) and routine validation-block messages (off).                                                                                                                          |
+| `submissionOptions`              | Set [review options](/bindings/values-saving#rows-that-need-calculating-again), messages, and `validateHiddenValues`.                                                                                                                              |
+| `onResolveHiddenValue`           | Let your application [fix a hidden value](/bindings/values-saving#resolve-a-hidden-value-that-fails-validation) that fails validation.                                                                                                             |
+| `initialFreshness`               | Restore a record's saved `freshness`.                                                                                                                                                                                                              |
+| `eventDiagnostics`               | Control [failed-event reports](/bindings/events#when-an-event-fails) (on).                                                                                                                                                                         |
+| `onSnapshotChange`               | Observe seed and user-change snapshots.                                                                                                                                                                                                            |
+| `fieldKeyMode`                   | What the saved record uses as names: `"prefer-key"` (the default) for each field's `key`, or `"data-name"`. See [Field key mode](/core/output-records#field-key-mode).                                                                             |
+| `mode`                           | Start in `edit` or `readonly` mode.                                                                                                                                                                                                                |
+| `repeatableEntryMode`            | How the [rows](/core/fields/containers#repeatablesection) that are already there open: `readonly` or `edit`. Without it, they open like the form at that moment. In a form that's only to read, they always open to read. A new row opens to edit. |
+| `locale`                         | The language of a [building plan's](/core/building-plans/overview) own words: `en` (the default), `es`, `fr` or `it`. A region is fine, as in `fr-CA`, and any other language gives English. You can change it while the form is open.             |
+| `formWidth`                      | Maximum form width, such as `100%`. Defaults to `30vw`.                                                                                                                                                                                            |
+| `buildingPlanWindowSwing`        | Draw how [windows](/core/building-plans/doors-and-windows#windows) open on building plan canvases, with their flip buttons and **Front** marks. Defaults to `false`.                                                                               |
+| `buildingPlanLockedSelection`    | On a building plan canvas that cannot be edited, let a click select an element. Defaults to `false`.                                                                                                                                               |
+| `buildingPlanPageWidthOverride`  | Width of the page that shows a building plan. Defaults to `min(96vw, 2460px)`.                                                                                                                                                                     |
+| `buildingPlanModalWidthOverride` | Width of a floor, a room or an element of a plan when it's open. Defaults to `min(96vw, 2460px)`.                                                                                                                                                  |
 
 [Building plans in React](/bindings/react/building-plans) shows what people see and do on a plan, and what these
 four options change.
@@ -66,11 +67,3 @@ the rendered `<form>`. Do not use this path for engine configuration.
 
 Continue with [Values and saving](/bindings/values-saving), [Events in your application](/bindings/events), or
 [Modes, placement, and navigation](/bindings/react/modes-placement-navigation).
-
-## locale
-
-`locale` is a dynamic presentation prop for BuildingPlan system labels, descriptions and choice display labels: `en` (default), `fr`, `it`, `es`, with regional variants accepted and English fallback. Pass application language directly; changing it preserves open drafts and engine sessions. Measurement units come from `schema.form.measurement_system`; stored system measurements remain metres.
-
-```jsx
-<FormRenderer schema={schema} locale={applicationLanguage} />
-```

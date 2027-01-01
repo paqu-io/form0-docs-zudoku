@@ -98,7 +98,30 @@ That's why the sizes in the picture aren't round. We drew the house in metres, a
 - **Your own component for number fields**, in React or React Native, gets a plain number in the unit of the
   label. For a ceiling of `8' 10"` that's 8.83. form0 turns what it gives back into metres.
 
+### Your own screen, without a binding
+
+With `form0-core` alone, `createBuildingPlanPresentation()` gives you what the bindings show: the plan's words in a
+language, and its sizes in the form's units.
+
+```js
+import { createBuildingPlanPresentation, expandBuildingPlanSchema } from "form0-core"
+
+const { schema, buildingPlanMeta } = expandBuildingPlanSchema(authored)
+const plan = createBuildingPlanPresentation({
+  metadata: buildingPlanMeta,
+  measurementSystem: "imperial",
+  locale: "it",
+})
+
+// height: the room_structural_clear_height field, from schema
+plan.field(height).label // "Altezza libera strutturale [ft]"
+plan.fieldText(height, 2.7) // 8' 10 5/16"
+plan.readField(height, `8' 10"`) // 2.6924
+```
+
+`readField` gives metres, `null` if nothing was typed, or `undefined` if it can't read the text.
+
 <Callout type="info" title="Language is a different setting">
   A form can be in Italian and in feet, or in English and in metres. Your application chooses the
-  language, with the [`locale`](/bindings/react/form-renderer#locale) prop.
+  language, with the [`locale`](/bindings/react/form-renderer#essential-properties) prop.
 </Callout>
